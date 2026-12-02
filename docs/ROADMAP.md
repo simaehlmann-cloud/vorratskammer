@@ -1,0 +1,48 @@
+# Roadmap
+
+Grundsatz: erst Deutschland, ein Raum und eine belastbare Berechnung. Weitere Länder, Themes und Sync folgen, wenn echte Haushalte mit dem MVP zurechtkommen. Dauer pro Phase ist bewusst nicht geschätzt (Team und Zeitbudget offen).
+
+## Phase 0 – Fundament  *(läuft)*
+
+- [x] Repository, README, Konzept, Roadmap
+- [ ] Stack-Entscheidung (Empfehlung: Flutter)
+- [ ] Behördenwerte DE gegen Originalquellen prüfen, als versioniertes JSON festhalten
+- [ ] Stil des Raums festlegen (Blender-Entwurf, isometrisch, als 2D-Ebenen gerendert)
+- [ ] Klick-Prototyp des Raums (Figma oder Flutter-Spike)
+
+**Freigabe → Phase 1:** ausdrückliches „Go“ von Simon.
+
+## Phase 1 – MVP Deutschland
+
+- Onboarding unter 60 Sekunden, Haushaltsprofil
+- Ein Raum (Speisekammer) mit allen Kategorien als Klickflächen
+- Listenansicht als gleichwertige Alternative (Barrierefreiheit)
+- Chargen mit Menge, MHD, Lagerort; Ampel gelb/rot
+- Engpass-Berechnung: „X von 10 Tagen – Engpass: Wasser“
+- PDF: Lückenliste und Bestandsliste
+- Haftungshinweis, Quellen mit Stand-Datum, Datenschutzerklärung
+- Unit-Tests für die gesamte Berechnung
+
+**Freigabe → Phase 2:** Test mit einigen echten Haushalten (TestFlight / interner Test), Berechnung und Bedienung verstanden.
+
+## Phase 2 – Pro und Szenarien
+
+- Szenario Blackout (kostenlos), Trinkwasserausfall und Evakuierung (Pro)
+- Notfallrucksack und Dokumentenmappe
+- Barcode-Scan über Open Food Facts mit lokalem Cache (Pro)
+- Lokale Erinnerungen (MHD, Batterietest)
+- Einmalkauf Pro, Testphase
+- Launch im deutschen App Store und Play Store
+
+**Freigabe → Phase 3:** Launch DE erfolgt, erste Bewertungen ausgewertet.
+
+## Phase 3 – International und Komfort
+
+- Länder-Engine AT, CH, US; metrisch/imperial; Englisch
+- Familien-Sync per Datei (`.vorrat`) und QR-Code
+- Weitere Raum-Themes (Keller, Küche, Wohnmobil)
+- Home-Screen-Widget, Familien-Notfallplan, Notfall-Infoblatt
+
+## Ideen-Backlog
+
+Einkaufsmodus, Rezepte ohne Strom, Lagerort-Fotos, Pakete für Haustiere/Baby/Pflege, saisonale Erinnerungen, weitere Länder (NL, Nordics).

@@ -1,0 +1,23 @@
+# Behördenstandards je Land
+
+> **Vor dem Bau prüfen.** Die Werte stammen aus dem ursprünglichen Konzept und sind noch nicht vollständig gegen die Originalquellen verifiziert. In der App werden sie als versionierte JSON-Dateien mit Quelle und Stand-Datum hinterlegt.
+
+| Merkmal | Deutschland (BBK/BLE) | Österreich (Zivilschutzverband) | Schweiz (BWL) | USA (FEMA / Ready.gov) |
+| --- | --- | --- | --- | --- |
+| Standarddauer | 10 Tage (Minimum 3) | 7–14 Tage | 7 Tage | 3 Tage, erweiterbar auf 14 |
+| Wasser / Person / Tag | 2,0 l | 2,0 l | 3,0 l (9 l für 3 Tage) | 1 Gallone (3,78 l) |
+| Energie / Person / Tag | 2.200 kcal | 2.000–2.200 kcal | – | 2.000 kcal, Fokus ready-to-eat |
+| Besondere Items | Kurbelradio (UKW/DAB+), Dokumentenmappe, FFP2-Masken | Zivilschutz-Infoblatt, Jodtabletten-Hinweis | Jodtabletten-Hinweis | NOAA Weather Radio, Rohrzange, Haushaltsbleiche, Folie & Panzertape |
+
+## Bereits geprüft
+
+- **DE:** Die BLE/BBK-Vorratstabelle rechnet für 1 Person und 10 Tage mit 20 l Getränken (= 2 l/Tag) sowie Lebensmittelgruppen in kg (u. a. 3,3 kg Getreide/Brot/Kartoffeln, 4 kg Gemüse, 2,5 kg Obst, 2,5 kg Milchprodukte, 1,2 kg Eier/Fleisch/Fisch, 330 g Fette). Ein Vorratskalkulator steht unter ernaehrungsvorsorge.de/vorratskalkulator. Quelle: [Flyer Ernährungsvorsorge 2025](https://www.ernaehrungsvorsorge.de/fileadmin/SITE_MASTER/content/Dokumente/Flyer_Ernaehrungsvorsorge_2025.pdf)
+- **CH:** Der [BWL-Notvorratsrechner](https://www.notvorratsrechner.bwl.admin.ch/en) nutzt standardmäßig 7 Tage und fragt Erwachsene, Kinder 2–12, Baby, Haustier und Ernährungsform ab.
+
+## Offen
+
+- kcal-Werte DE (in der Vorratstabelle nicht als Tageswert genannt)
+- AT: aktuelle Empfehlung des Zivilschutzverbands
+- CH: Wassermenge laut Rechner-Ergebnis
+- US: aktuelle Ready.gov-Empfehlung (inzwischen teils „mehrere Tage“ bis 2 Wochen)
+- Jodtabletten: je Land nur als Verweis auf die Behörde, keine Einnahmeempfehlung

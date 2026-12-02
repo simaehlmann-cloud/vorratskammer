@@ -1,0 +1,82 @@
+# Architektur (Vorschlag)
+
+> Noch nicht umgesetzt. Diese Struktur ist ein Vorschlag für Phase 1 und wird erst nach „Go“ angelegt.
+
+## Stack
+
+| Baustein | Wahl | Begründung |
+| --- | --- | --- |
+| Framework | Flutter (Dart) | Eigene Render-Engine, ideal für den illustrierten Raum; eine Codebasis für iOS und Android |
+| Raum | 2D-Ebenen (SVG/WebP) + Klickflächen, Animationen mit Rive | Leicht, schnell, barrierefrei beschriftbar; kein Echtzeit-3D |
+| Assets | Blender-Szene (isometrisch) → gerenderte Ebenen | Themes aus einer Szene ableitbar |
+| Datenbank | SQLite über drift | Typsicher, Migrationen, testbar |
+| Zustand | Riverpod | Berechnung als reine Funktionen |
+| Barcode | mobile_scanner + Open Food Facts | Cache lokal, offline nach erstem Scan |
+| PDF | pdf + printing | Komplett offline |
+| Sync | gzip-JSON als Datei, qr_flutter für kleine Bestände | Kein Server |
+| Benachrichtigungen | flutter_local_notifications | Rein lokal |
+| Kauf | in_app_purchase (oder RevenueCat) | Kein eigenes Backend |
+| i18n | gen-l10n (ARB) | DE/EN, Einheiten getrennt von Sprache |
+
+## Geplante Projektstruktur
+
+```
+vorratskammer/
+├── app/                         # Flutter-App
+│   ├── lib/
+│   │   ├── core/                # Theme, Routing, Einheiten, Hilfsfunktionen
+│   │   ├── domain/              # UI-freies Herz der App
+│   │   │   ├── household/       # Haushaltsprofil, Personen, Haustiere
+│   │   │   ├── inventory/       # Artikel, Chargen, Lagerorte, MHD
+│   │   │   ├── standards/       # Laden der Länderstandards (JSON)
+│   │   │   ├── calculation/     # Bedarf, Tage, Engpass, Lücken
+│   │   │   └── scenarios/       # Standard, Blackout, Wasser, Evakuierung
+│   │   ├── data/                # drift-Datenbank, Repositories, OFF-Client
+│   │   ├── features/
+│   │   │   ├── onboarding/
+│   │   │   ├── room/            # Vorratsraum, Klickflächen, Themes
+│   │   │   ├── list/            # Listenansicht
+│   │   │   ├── detail_card/
+│   │   │   ├── go_bag/          # Notfallrucksack
+│   │   │   ├── documents/       # Dokumentenmappe
+│   │   │   ├── export_pdf/
+│   │   │   ├── sync/            # Datei/QR Import/Export
+│   │   │   ├── scanner/         # Pro
+│   │   │   └── settings/
+│   │   └── l10n/
+│   ├── assets/
+│   │   ├── rooms/               # gerenderte Raum-Ebenen je Theme
+│   │   └── standards/           # de.json, at.json, ch.json, us.json
+│   └── test/
+│       ├── domain/              # Unit-Tests der Berechnung
+│       └── golden/              # Golden-Tests des Raums
+├── design/
+│   └── blender/                 # Quelldateien der Raum-Szene
+└── docs/
+```
+
+## Datenmodell (Kern)
+
+- **Household**: country, targetDays, members[], pets[], diet, medications[]
+- **Member**: type (adult/child/baby), ageBand
+- **Pet**: species, count
+- **Item** (Artikelvorlage): id, category, name, unit, kcalPerUnit?, needsCooking, readyToEat, standardRef?
+- **Batch** (Charge): id, itemId, quantity, bestBefore?, location, updatedAt, deleted
+- **Standard** (aus JSON): version, source, asOf, waterPerPersonDay, kcalPerPersonDay, foodGroups[], specialItems[]
+
+## Berechnung (Grundsatz)
+
+```
+Tage versorgt = min(
+  Wasser-Tage,
+  Kalorien-Tage (je Szenario nur verzehrbare Lebensmittel),
+  Tage der kritischen Items (z. B. Medikamente)
+)
+Engpass = die Kategorie mit dem kleinsten Wert
+```
+
+Die Berechnung lebt in `domain/calculation` ohne Flutter-Abhängigkeit und ist vollständig durch Unit-Tests abgedeckt.
+
+## Sync-Format
+
+`.vorrat` = gzip-komprimiertes JSON mit Schema-Version. Zusammenführen pro Charge über `id` und `updatedAt` (jüngere Änderung gewinnt, Löschungen als Markierung). QR nur für kleine Bestände oder mehrteilig.

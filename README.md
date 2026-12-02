@@ -1,0 +1,45 @@
+# Vorratskammer (Arbeitstitel)
+
+**Visueller Krisenvorsorge- und Notvorratsplaner für DE / AT / CH / US**
+
+Die App macht die staatlichen Empfehlungen zur Krisenvorsorge (BBK, Zivilschutzverband AT, BWL CH, FEMA/Ready.gov) ohne Panikmache zugänglich. Herzstück ist ein illustrierter, anklickbarer Vorratsraum: Nutzer tragen ihre Vorräte ein und sehen sofort, **wie viele Tage ihr Haushalt im Ernstfall versorgt ist** und was dabei der Engpass ist.
+
+> Status: **Phase 0 – Fundament.** Dieses Repository enthält bisher nur Konzept, Roadmap und Strukturvorschlag. Es gibt noch keinen App-Code. Mit dem Bau wird erst nach ausdrücklichem „Go“ begonnen.
+
+## Grundprinzipien
+
+- **Offline-First und Privacy-First:** keine Registrierung, keine Cloud-Pflicht, alle Daten bleiben auf dem Gerät.
+- **Ohne Panik:** sachlicher Ton für Familien, Singles, Haushalte mit Kindern oder Haustieren.
+- **Fair:** werbefrei, Pro-Version als Einmalkauf statt Abo.
+- **Nachvollziehbar:** jede Empfehlung mit Quelle und Stand-Datum, klar als Richtwert gekennzeichnet.
+
+## Kernfunktionen (Überblick)
+
+| Bereich | Inhalt |
+| --- | --- |
+| Haushaltsprofil | Erwachsene, Kinder, Babys, Haustiere, Ernährungsform, Medikamente, Zielzeitraum (3 / 10 / 14+ Tage) |
+| Vorratsraum | Illustrierter Raum mit Bereichen: Wasser, Lebensmittel, Energie & Licht, Information, Hausapotheke & Hygiene, Dokumente, Notfallrucksack |
+| Detailkarten | Ist/Soll, Hintergrundwissen, Praxistipps |
+| Lebender Vorrat | Chargen mit MHD, Ampel (30 Tage / abgelaufen), lokale Erinnerungen, Barcode-Scan (Pro) |
+| Szenarien | Standard, Blackout, Trinkwasserausfall, Evakuierung |
+| Analoges Backup | PDF: Bestandsliste, Lückenliste, Notfall-Infoblatt |
+| Länder-Engine | Behördenstandards DE/AT/CH/US, metrisch/imperial |
+| Familien-Sync | Datei-Export und QR-Code, ohne Server |
+
+Details: [docs/KONZEPT.md](docs/KONZEPT.md)
+
+## Dokumentation
+
+- [docs/KONZEPT.md](docs/KONZEPT.md) – vollständiges App-Konzept inkl. Review-Anpassungen
+- [docs/ROADMAP.md](docs/ROADMAP.md) – Phasen, Freigaben, MVP-Zuschnitt
+- [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) – Stack-Empfehlung und geplante Projektstruktur
+- [docs/STANDARDS.md](docs/STANDARDS.md) – Behördenwerte je Land (vor dem Bau gegen Originalquellen zu prüfen)
+- [docs/RISIKEN.md](docs/RISIKEN.md) – Recht, Haftung, Datenquellen
+
+## Geplanter Stack (Vorschlag, noch nicht entschieden)
+
+Flutter (Dart) · drift/SQLite · Riverpod · Rive/SVG für den Raum · mobile_scanner + Open Food Facts · pdf/printing · flutter_local_notifications · in_app_purchase
+
+## Hinweis
+
+Die App orientiert sich an veröffentlichten Empfehlungen von Behörden, ist aber kein offizielles Angebot dieser Behörden. Alle Mengen sind Richtwerte ohne Gewähr.
