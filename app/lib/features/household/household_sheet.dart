@@ -13,9 +13,30 @@ Future<void> showHouseholdSheet(BuildContext context) =>
       builder: (_) => const HouseholdSheet(),
     );
 
-/// Haushaltsprofil: Personen, Haustiere, Zielzeitraum.
-class HouseholdSheet extends ConsumerWidget {
+/// Haushaltsprofil im Bottom Sheet.
+class HouseholdSheet extends StatelessWidget {
   const HouseholdSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Euer Haushalt', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          const HouseholdForm(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Eingaben zum Haushalt: Personen, Haustiere, Zielzeitraum.
+/// Wird im Bottom Sheet und im Onboarding genutzt.
+class HouseholdForm extends ConsumerWidget {
+  const HouseholdForm({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,60 +48,55 @@ class HouseholdSheet extends ConsumerWidget {
     void setPet(PetType t, int v) =>
         notifier.update((x) => x.copyWith(pets: {...x.pets, t: v}));
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Euer Haushalt', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          _Stepper(
-            label: 'Erwachsene',
-            value: h.adults,
-            min: 1,
-            onChanged: (v) => notifier.update((x) => x.copyWith(adults: v)),
-          ),
-          _Stepper(
-            label: 'Kinder (2–12 Jahre)',
-            value: h.children,
-            onChanged: (v) => notifier.update((x) => x.copyWith(children: v)),
-          ),
-          _Stepper(
-            label: 'Babys und Kleinkinder',
-            value: h.babies,
-            onChanged: (v) => notifier.update((x) => x.copyWith(babies: v)),
-          ),
-          _Stepper(
-            label: 'Hunde',
-            value: h.pets[PetType.dog] ?? 0,
-            onChanged: (v) => setPet(PetType.dog, v),
-          ),
-          _Stepper(
-            label: 'Katzen',
-            value: h.pets[PetType.cat] ?? 0,
-            onChanged: (v) => setPet(PetType.cat, v),
-          ),
-          const SizedBox(height: 16),
-          Text('Vorsorge für', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final d in standard?.dayOptions ?? const [3, 10, 14])
-                ChoiceChip(
-                  label: Text(
-                    d == standard?.defaultDays
-                        ? '$d Tage (Empfehlung)'
-                        : '$d Tage',
-                  ),
-                  selected: h.targetDays == d,
-                  onSelected: (_) =>
-                      notifier.update((x) => x.copyWith(targetDays: d)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Stepper(
+          label: 'Erwachsene',
+          value: h.adults,
+          min: 1,
+          onChanged: (v) => notifier.update((x) => x.copyWith(adults: v)),
+        ),
+        _Stepper(
+          label: 'Kinder (2–12 Jahre)',
+          value: h.children,
+          onChanged: (v) => notifier.update((x) => x.copyWith(children: v)),
+        ),
+        _Stepper(
+          label: 'Babys und Kleinkinder',
+          value: h.babies,
+          onChanged: (v) => notifier.update((x) => x.copyWith(babies: v)),
+        ),
+        _Stepper(
+          label: 'Hunde',
+          value: h.pets[PetType.dog] ?? 0,
+          onChanged: (v) => setPet(PetType.dog, v),
+        ),
+        _Stepper(
+          label: 'Katzen',
+          value: h.pets[PetType.cat] ?? 0,
+          onChanged: (v) => setPet(PetType.cat, v),
+        ),
+        const SizedBox(height: 16),
+        Text('Vorsorge für', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final d in standard?.dayOptions ?? const [3, 10, 14])
+              ChoiceChip(
+                label: Text(
+                  d == standard?.defaultDays
+                      ? '$d Tage (Empfehlung)'
+                      : '$d Tage',
                 ),
-            ],
-          ),
-        ],
-      ),
+                selected: h.targetDays == d,
+                onSelected: (_) =>
+                    notifier.update((x) => x.copyWith(targetDays: d)),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

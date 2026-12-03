@@ -25,9 +25,13 @@ Getestet mit Flutter 3.50.1 (Dart 3.14).
 | `assets/standards/de.json` | Behördenstandard DE mit Quelle, Stand und Prüfstatus |
 | `assets/catalog/de.json` | Standardartikel mit Richtwerten pro Einheit |
 
-## Bewusste Grenzen von Phase 0
+## Stand
 
-- Bestand nur im Speicher (Persistenz mit drift/SQLite in Phase 1)
+- Phase 1: lokale Speicherung, Onboarding, Chargen mit MHD/Lagerort, PDF-Export, Quellen-Seite
 - Raum als gezeichneter Platzhalter; gerenderte Blender-Ebenen ersetzen ihn später über `RoomLayout`
 - Nur Szenarien Standard und Stromausfall; nur Deutschland
+
+## Web-Build lokal testen
+
+`flutter build web --no-web-resources-cdn` bündelt CanvasKit, damit der Build ohne Google-CDN läuft.
 - Werte mit `"verified": false` in `de.json` sind Annahmen und werden in der App als ungeprüft gekennzeichnet

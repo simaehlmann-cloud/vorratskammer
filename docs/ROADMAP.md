@@ -2,7 +2,7 @@
 
 Grundsatz: erst Deutschland, ein Raum und eine belastbare Berechnung. Weitere Länder, Themes und Sync folgen, wenn echte Haushalte mit dem MVP zurechtkommen. Dauer pro Phase ist bewusst nicht geschätzt (Team und Zeitbudget offen).
 
-## Phase 0 – Fundament  *(Pull Request offen)*
+## Phase 0 – Fundament  *(abgeschlossen)*
 
 - [x] Repository, README, Konzept, Roadmap
 - [x] Stack-Entscheidung: Flutter + Riverpod
@@ -15,7 +15,18 @@ Grundsatz: erst Deutschland, ein Raum und eine belastbare Berechnung. Weitere L�
 
 **Freigabe → Phase 1:** ausdrückliches „Go“ von Simon.
 
-## Phase 1 – MVP Deutschland
+## Phase 1 – MVP Deutschland  *(Pull Request offen)*
+
+Umgesetzt:
+
+- [x] Lokale Speicherung (Haushalt, Chargen, Onboarding-Status), robust gegen beschädigte Daten
+- [x] Onboarding: Haushalt festlegen, sofort loslegen
+- [x] Chargen mit Menge, MHD und Lagerort bearbeiten
+- [x] PDF: Einkaufsliste zum Abhaken und Bestandsliste mit MHD/Lagerort
+- [x] Seite „Quellen & Hinweise“ mit Haftungshinweis und ungeprüften Werten
+- [x] Lückenliste je Artikel, Einheiten im Plural
+
+Ursprünglicher Plan:
 
 - Onboarding unter 60 Sekunden, Haushaltsprofil
 - Ein Raum (Speisekammer) mit allen Kategorien als Klickflächen

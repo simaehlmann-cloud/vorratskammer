@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/app_data.dart';
+import '../data/persistence/app_store.dart';
 import '../domain/calculation/supply_calculator.dart';
 import '../domain/household/household.dart';
 import '../domain/inventory/batch.dart';
@@ -15,9 +16,30 @@ final appDataProvider = FutureProvider<AppData>(
 /// Heutiges Datum. In Tests per Override fixierbar.
 final todayProvider = Provider<DateTime>((ref) => DateTime.now());
 
+/// Lokaler Speicher. `main()` setzt den echten Speicher ein, Tests nutzen
+/// den In-Memory-Speicher.
+final appStoreProvider = Provider<AppStore>((ref) => InMemoryStore());
+
+/// Beim Start geladener Zustand. `main()` lädt ihn vor `runApp`, damit die
+/// App ohne Ladeflackern mit den gespeicherten Daten startet.
+final initialStateProvider = Provider<PersistedState>(
+  (ref) => const PersistedState(),
+);
+
+class OnboardedNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.read(initialStateProvider).onboarded;
+
+  void complete() => state = true;
+}
+
+final onboardedProvider = NotifierProvider<OnboardedNotifier, bool>(
+  OnboardedNotifier.new,
+);
+
 class HouseholdNotifier extends Notifier<Household> {
   @override
-  Household build() => const Household();
+  Household build() => ref.read(initialStateProvider).household;
 
   void update(Household Function(Household) change) => state = change(state);
 }
@@ -37,13 +59,51 @@ final scenarioProvider = NotifierProvider<ScenarioNotifier, Scenario>(
   ScenarioNotifier.new,
 );
 
-/// Bestand als Liste von Chargen. Phase 0 hält ihn nur im Speicher;
-/// Persistenz (drift/SQLite) folgt in Phase 1.
+/// Bestand als Liste von Chargen. Wird über [persistenceProvider] lokal
+/// gespeichert.
 class InventoryNotifier extends Notifier<List<Batch>> {
   int _seq = 0;
 
   @override
-  List<Batch> build() => const [];
+  List<Batch> build() => ref.read(initialStateProvider).batches;
+
+  /// Neue Charge, z. B. „6 Flaschen, MHD 05/2027, Keller“.
+  void addBatch(
+    String itemId,
+    double quantity, {
+    DateTime? bestBefore,
+    String? location,
+  }) {
+    if (quantity <= 0) return;
+    state = [
+      ...state,
+      Batch(
+        id: _newId(),
+        itemId: itemId,
+        quantity: quantity,
+        bestBefore: bestBefore,
+        location: _clean(location),
+      ),
+    ];
+  }
+
+  /// Ersetzt eine Charge gleicher ID. Menge 0 entfernt sie.
+  void updateBatch(Batch updated) {
+    state = [
+      for (final b in state)
+        if (b.id != updated.id) b else if (updated.quantity > 0) updated,
+    ];
+  }
+
+  void removeBatch(String id) => state = [
+    for (final b in state)
+      if (b.id != id) b,
+  ];
+
+  static String? _clean(String? s) {
+    final t = s?.trim();
+    return t == null || t.isEmpty ? null : t;
+  }
 
   String _newId() => 'b${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
 
@@ -120,6 +180,30 @@ class InventoryNotifier extends Notifier<List<Batch>> {
 final inventoryProvider = NotifierProvider<InventoryNotifier, List<Batch>>(
   InventoryNotifier.new,
 );
+
+/// Speichert Haushalt, Bestand und Onboarding-Status bei jeder Änderung.
+/// Schreibvorgänge laufen nacheinander, damit ein älterer Stand nie einen
+/// neueren überschreibt.
+final persistenceProvider = Provider<void>((ref) {
+  final store = ref.watch(appStoreProvider);
+  var queue = Future<void>.value();
+
+  void save() {
+    final snapshot = PersistedState(
+      household: ref.read(householdProvider),
+      batches: ref.read(inventoryProvider),
+      onboarded: ref.read(onboardedProvider),
+    );
+    queue = queue.then((_) => store.save(snapshot)).catchError((Object _) {
+      // Speichern ist best effort; der nächste Änderungsvorgang versucht
+      // es erneut. Ein Fehler darf die Bedienung nicht blockieren.
+    });
+  }
+
+  ref.listen(householdProvider, (_, _) => save());
+  ref.listen(inventoryProvider, (_, _) => save());
+  ref.listen(onboardedProvider, (_, _) => save());
+});
 
 /// Abgeleitetes Ergebnis. `null`, solange die Stammdaten laden.
 final supplyResultProvider = Provider<SupplyResult?>((ref) {

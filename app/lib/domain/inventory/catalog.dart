@@ -22,17 +22,24 @@ class CatalogItem {
     required this.category,
     required this.name,
     required this.unit,
+    String? unitPlural,
     this.liters = 0,
     this.kcal = 0,
     this.needsCooking = false,
     this.role = ItemRole.none,
     this.target,
-  });
+  }) : _unitPlural = unitPlural ?? unit;
 
   final String id;
   final Category category;
   final String name;
+
+  /// Einheit im Singular („Flasche“).
   final String unit;
+  final String _unitPlural;
+
+  /// Einheit passend zur Menge: 1 Flasche, 2 Flaschen, 1,5 Flaschen.
+  String unitFor(double quantity) => quantity == 1 ? unit : _unitPlural;
 
   /// Liter Trinkwasser pro Einheit.
   final double liters;
@@ -54,6 +61,7 @@ class CatalogItem {
     category: Category.values.byName(json['category'] as String),
     name: json['name'] as String,
     unit: json['unit'] as String,
+    unitPlural: json['unitPlural'] as String?,
     liters: (json['liters'] as num?)?.toDouble() ?? 0,
     kcal: (json['kcal'] as num?)?.toDouble() ?? 0,
     needsCooking: json['needsCooking'] as bool? ?? false,

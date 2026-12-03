@@ -9,4 +9,11 @@ void main() {
     expect(formatInt(33609.2), '33.610');
     expect(formatInt(1234567), '1.234.567');
   });
+
+  test('Menge und Datum', () {
+    expect(formatQty(3), '3');
+    expect(formatQty(2.5), '2,5');
+    expect(formatDate(DateTime(2027, 1, 5)), '05.01.2027');
+    expect(isoDate(DateTime(2027, 1, 5, 23)), '2027-01-05');
+  });
 }

@@ -5,12 +5,16 @@ import '../../core/theme.dart';
 import '../../domain/calculation/supply_calculator.dart';
 import '../../domain/scenarios/scenario.dart';
 import '../gaps/gaps_card.dart';
+import '../about/about_screen.dart';
+import '../export_pdf/pdf_export.dart';
 import '../household/household_sheet.dart';
 import '../list/inventory_list_view.dart';
 import '../room/room_view.dart';
 import '../../state/providers.dart';
 
 enum _View { room, list }
+
+enum _Menu { shoppingPdf, inventoryPdf, about, demo, clear }
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -21,6 +25,56 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   _View _view = _View.room;
+
+  Future<void> _onMenu(_Menu m) async {
+    final inv = ref.read(inventoryProvider.notifier);
+    switch (m) {
+      case _Menu.shoppingPdf:
+        await exportPdf(context, ref, PdfKind.shopping);
+      case _Menu.inventoryPdf:
+        await exportPdf(context, ref, PdfKind.inventory);
+      case _Menu.about:
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const AboutScreen()));
+      case _Menu.demo:
+        if (ref.read(inventoryProvider).isEmpty ||
+            await _confirm(
+              'Beispielvorrat laden?',
+              'Dein aktueller Vorrat wird dabei ersetzt.',
+            )) {
+          inv.loadDemo(ref.read(todayProvider));
+        }
+      case _Menu.clear:
+        if (await _confirm(
+          'Vorrat leeren?',
+          'Alle erfassten Vorräte werden gelöscht. Das lässt sich nicht '
+              'rückgängig machen.',
+        )) {
+          inv.clear();
+        }
+    }
+  }
+
+  Future<bool> _confirm(String title, String text) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(text),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ja'),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,16 +100,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             icon: const Icon(Icons.groups_outlined),
             onPressed: () => showHouseholdSheet(context),
           ),
-          PopupMenuButton<String>(
+          PopupMenuButton<_Menu>(
             tooltip: 'Mehr',
-            onSelected: (v) {
-              final inv = ref.read(inventoryProvider.notifier);
-              if (v == 'demo') inv.loadDemo(ref.read(todayProvider));
-              if (v == 'clear') inv.clear();
-            },
+            onSelected: _onMenu,
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'demo', child: Text('Beispielvorrat laden')),
-              PopupMenuItem(value: 'clear', child: Text('Vorrat leeren')),
+              PopupMenuItem(
+                value: _Menu.shoppingPdf,
+                child: Text('Einkaufsliste als PDF'),
+              ),
+              PopupMenuItem(
+                value: _Menu.inventoryPdf,
+                child: Text('Bestandsliste als PDF'),
+              ),
+              PopupMenuDivider(),
+              PopupMenuItem(
+                value: _Menu.about,
+                child: Text('Quellen & Hinweise'),
+              ),
+              PopupMenuDivider(),
+              PopupMenuItem(
+                value: _Menu.demo,
+                child: Text('Beispielvorrat laden'),
+              ),
+              PopupMenuItem(value: _Menu.clear, child: Text('Vorrat leeren')),
             ],
           ),
         ],

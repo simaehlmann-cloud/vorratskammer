@@ -1,33 +1,29 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vorratskammer/data/app_data.dart';
-import 'package:vorratskammer/domain/inventory/catalog.dart';
-import 'package:vorratskammer/domain/standards/country_standard.dart';
 import 'package:vorratskammer/main.dart';
+import 'package:vorratskammer/data/persistence/app_store.dart';
 import 'package:vorratskammer/state/providers.dart';
+
+import '../helpers.dart';
 
 void main() {
   final today = DateTime(2026, 12, 3);
-  Map<String, dynamic> json(String p) =>
-      jsonDecode(File(p).readAsStringSync()) as Map<String, dynamic>;
-  // Stammdaten synchron aus den echten Asset-Dateien, damit der Test nicht
-  // auf asynchrones Asset-Laden warten muss.
-  final appData = AppData(
-    standard: CountryStandard.fromJson(json('assets/standards/de.json')),
-    catalog: Catalog.fromJson(json('assets/catalog/de.json')),
-  );
+  final appData = loadTestAppData();
 
-  Future<ProviderContainer> pumpApp(WidgetTester tester) async {
+  Future<ProviderContainer> pumpApp(
+    WidgetTester tester, {
+    bool onboarded = true,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(430, 932));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final container = ProviderContainer(
       overrides: [
         todayProvider.overrideWithValue(today),
         appDataProvider.overrideWithValue(AsyncValue.data(appData)),
+        initialStateProvider.overrideWithValue(
+          PersistedState(onboarded: onboarded),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -106,5 +102,75 @@ void main() {
       find.widgetWithIcon(IconButton, Icons.remove_circle_outline).first,
     );
     expect(minus.onPressed, isNull);
+  });
+
+  testWidgets('erster Start zeigt Onboarding, danach die Startseite', (
+    tester,
+  ) async {
+    await pumpApp(tester, onboarded: false);
+    expect(find.text('Notvorrat einfach planen'), findsOneWidget);
+    await tester.tap(find.byTooltip('Kinder (2–12 Jahre) erhöhen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Los geht’s'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 von 10 Tagen versorgt'), findsOneWidget);
+    expect(find.text('3 Personen'), findsOneWidget);
+  });
+
+  testWidgets('Charge bearbeiten: neue Charge, Lagerort, löschen', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('hotspot-water')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Wasserkanister 10 l'));
+    await tester.pumpAndSettle();
+    expect(find.text('Noch nichts erfasst.'), findsOneWidget);
+
+    await tester.tap(find.text('Neue Charge'));
+    await tester.pumpAndSettle();
+    expect(c.read(inventoryProvider).single.quantity, 1);
+
+    await tester.enterText(find.byType(TextField), 'Keller');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(c.read(inventoryProvider).single.location, 'Keller');
+
+    await tester.tap(find.byTooltip('Charge löschen'));
+    await tester.pumpAndSettle();
+    expect(c.read(inventoryProvider), isEmpty);
+  });
+
+  testWidgets('Vorrat leeren fragt vorher nach', (tester) async {
+    final c = await pumpApp(tester);
+    c.read(inventoryProvider.notifier).loadDemo(today);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Mehr'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vorrat leeren'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abbrechen'));
+    await tester.pumpAndSettle();
+    expect(c.read(inventoryProvider), isNotEmpty);
+
+    await tester.tap(find.byTooltip('Mehr'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vorrat leeren'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ja'));
+    await tester.pumpAndSettle();
+    expect(c.read(inventoryProvider), isEmpty);
+  });
+
+  testWidgets('Quellen-Seite nennt Quelle und ungeprüfte Werte', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Mehr'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quellen & Hinweise'));
+    await tester.pumpAndSettle();
+    expect(find.text('Haftungshinweis'), findsOneWidget);
+    expect(find.textContaining('Kalorien pro Tag'), findsOneWidget);
   });
 }
