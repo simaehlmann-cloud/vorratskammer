@@ -1,3 +1,4 @@
+import '../standards/countries.dart';
 import '../standards/country_standard.dart';
 
 /// Haushaltsprofil: wer versorgt werden muss und für wie lange.
@@ -8,6 +9,7 @@ class Household {
     this.babies = 0,
     this.pets = const {},
     this.targetDays = 10,
+    this.country = 'de',
   }) : assert(adults >= 0 && children >= 0 && babies >= 0),
        assert(targetDays > 0);
 
@@ -16,6 +18,9 @@ class Household {
   final int babies;
   final Map<PetType, int> pets;
   final int targetDays;
+
+  /// Ländercode (`de`, `at`, `ch`) für Behördenwerte.
+  final String country;
 
   int get people => adults + children + babies;
 
@@ -31,12 +36,14 @@ class Household {
     int? babies,
     Map<PetType, int>? pets,
     int? targetDays,
+    String? country,
   }) => Household(
     adults: adults ?? this.adults,
     children: children ?? this.children,
     babies: babies ?? this.babies,
     pets: pets ?? this.pets,
     targetDays: targetDays ?? this.targetDays,
+    country: country ?? this.country,
   );
 
   Map<String, dynamic> toJson() => {
@@ -45,6 +52,7 @@ class Household {
     'babies': babies,
     'pets': {for (final e in pets.entries) e.key.name: e.value},
     'targetDays': targetDays,
+    'country': country,
   };
 
   /// Liest gespeicherte Daten tolerant: unbekannte Haustiere und
@@ -71,6 +79,9 @@ class Household {
       babies: read('babies', 0),
       pets: pets,
       targetDays: read('targetDays', 10, min: 1),
+      country: countryByCode(
+        json['country'] is String ? json['country'] as String : 'de',
+      ).code,
     );
   }
 }

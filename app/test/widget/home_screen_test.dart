@@ -140,6 +140,11 @@ void main() {
     expect(find.text('Notvorrat einfach planen'), findsOneWidget);
     await tester.tap(find.byTooltip('Kinder (2–12 Jahre) erhöhen'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Los geht’s'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Los geht’s'));
     await tester.pumpAndSettle();
     expect(find.text('0 von 10 Tagen versorgt'), findsOneWidget);
@@ -442,5 +447,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.restores, 1);
     expect(find.textContaining('Kein früherer Kauf'), findsOneWidget);
+  });
+
+  testWidgets('Haushalt: Land wechseln übernimmt dessen Empfehlung', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await tester.tap(find.byTooltip('Haushalt'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Österreich'));
+    await tester.pump();
+    expect(c.read(householdProvider).country, 'at');
+    expect(c.read(householdProvider).targetDays, 14);
+    expect(c.read(countryProvider), 'at');
   });
 }

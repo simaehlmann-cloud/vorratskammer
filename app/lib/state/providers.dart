@@ -16,7 +16,13 @@ import '../domain/scenarios/scenario.dart';
 
 /// Stammdaten (Standard + Katalog). In Tests per Override ersetzbar.
 final appDataProvider = FutureProvider<AppData>(
-  (ref) => AppData.load(rootBundle),
+  (ref) => AppData.load(rootBundle, country: ref.watch(countryProvider)),
+);
+
+/// Gewähltes Land; nur der Ländercode, damit Änderungen an der
+/// Personenzahl die Stammdaten nicht neu laden.
+final countryProvider = Provider<String>(
+  (ref) => ref.watch(householdProvider.select((h) => h.country)),
 );
 
 /// Heutiges Datum. In Tests per Override fixierbar.

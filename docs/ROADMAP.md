@@ -66,6 +66,8 @@ Ursprünglicher Plan:
 
 ## Phase 3 – International und Komfort
 
+- [x] Länder AT und CH (Behördenwerte mit Quelle, Auswahl im Haushalt/Onboarding)
+
 - Länder-Engine AT, CH, US; metrisch/imperial; Englisch
 - Familien-Sync per Datei (`.vorrat`) und QR-Code
 - Weitere Raum-Themes (Keller, Küche, Wohnmobil)

@@ -1,0 +1,36 @@
+{
+  "country": "AT",
+  "version": "2026-12-03",
+  "source": {
+    "name": "oesterreich.gv.at (BMI) – Verhalten bei Blackout",
+    "url": "https://www.oesterreich.gv.at/de/themen/notfaelle_unfaelle_und_kriminalitaet/katastrophenfaelle/1/Seite.29500329.html",
+    "asOf": "2026-02"
+  },
+  "defaultDays": 14,
+  "minDays": 7,
+  "dayOptions": [7, 10, 14],
+  "water": {
+    "litersPerAdultDay": 2.5,
+    "verified": true,
+    "note": "„Der Referenzwert liegt bei 2,5 l Wasser pro Tag und Person“; Vorrat „für mindestens 10 - 14 Tage“."
+  },
+  "energy": {
+    "kcalPerAdultDay": 2200,
+    "verified": false,
+    "note": "Kein Tageswert in der Quelle. Zivilschutz Steiermark nennt allgemein 2.000 kcal (Frauen) bis 2.500 kcal (Männer)."
+  },
+  "memberFactors": {
+    "verified": false,
+    "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
+    "adult": { "water": 1.0, "energy": 1.0 },
+    "child": { "water": 0.75, "energy": 0.75 },
+    "baby": { "water": 0.5, "energy": 0.4 }
+  },
+  "pets": {
+    "verified": false,
+    "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
+    "dog": { "waterLitersPerDay": 0.6 },
+    "cat": { "waterLitersPerDay": 0.2 },
+    "small": { "waterLitersPerDay": 0.05 }
+  }
+}
