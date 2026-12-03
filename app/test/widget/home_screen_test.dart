@@ -222,6 +222,8 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byTooltip('Mehr'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Über Vorratskammer'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Quellen & Hinweise'));
     await tester.pumpAndSettle();
     expect(find.text('Haftungshinweis'), findsOneWidget);

@@ -237,7 +237,7 @@ class S {
       _t('Einkaufsliste als PDF', 'Shopping list as PDF');
   String get menuInventoryPdf =>
       _t('Bestandsliste als PDF', 'Inventory as PDF');
-  String get menuAbout => _t('Quellen & Hinweise', 'Sources & notes');
+  String get menuAbout => _t('Über Vorratskammer', 'About Vorratskammer');
   String get menuDemo => _t('Beispielvorrat laden', 'Load sample supplies');
   String get menuClear => _t('Vorrat leeren', 'Clear supplies');
   String get confirmDemoTitle =>
@@ -894,4 +894,29 @@ class S {
         'database is under the Open Database License (ODbL), individual '
         'contents under the Database Contents License. No guarantee.',
   );
+
+  // ---------------------------------------------------------------------
+  // Über Vorratskammer, Impressum, Datenschutz
+
+  String get aboutAppTitle => _t('Über Vorratskammer', 'About Vorratskammer');
+  String get aboutAppTagline =>
+      _t('Notvorrat einfach planen', 'Plan your emergency supply with ease');
+  String aboutAppVersion(String v) => 'Version $v';
+  String get aboutAppIntro => _t(
+    'Vorratskammer zeigt, wie lange dein Vorrat reicht und was fehlt, auf '
+        'Grundlage behördlicher Empfehlungen. Die App funktioniert offline, '
+        'ohne Konto, und deine Daten bleiben auf diesem Gerät.',
+    'Vorratskammer shows how long your supplies last and what is missing, '
+        'based on official recommendations. It works offline, without an '
+        'account, and keeps your data on this device.',
+  );
+  String get aboutSourcesSubtitle => _t(
+    'Empfehlungen, Haftungshinweis, Produktdaten',
+    'Recommendations, disclaimer, product data',
+  );
+  String get privacyPolicyTitle => _t('Datenschutz', 'Privacy policy');
+  String get imprintTitle => _t('Impressum', 'Legal notice');
+  String get licensesTitle =>
+      _t('Open-Source-Lizenzen', 'Open-source licences');
+  String get contactTitle => _t('Kontakt', 'Contact');
 }
