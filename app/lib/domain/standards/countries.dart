@@ -1,5 +1,5 @@
-/// Unterstützte Länder. Der Katalog ist für den deutschsprachigen Raum
-/// gemeinsam (`de`), die Behördenwerte liegen je Land in
+/// Unterstützte Länder. Der Katalog ist vorerst für alle Länder gemeinsam
+/// (`de`), die Behördenwerte liegen je Land in
 /// `assets/standards/<code>.json`.
 class Country {
   const Country(this.code, this.name, {required this.defaultDays});
@@ -17,6 +17,7 @@ const countries = [
   Country('de', 'Deutschland', defaultDays: 10),
   Country('at', 'Österreich', defaultDays: 14),
   Country('ch', 'Schweiz', defaultDays: 7),
+  Country('us', 'USA', defaultDays: 3),
 ];
 
 Country countryByCode(String code) =>
