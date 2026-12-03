@@ -1,0 +1,58 @@
+{
+  "country": "US",
+  "version": "2026-12-03",
+  "source": {
+    "name": "FEMA – Ready.gov: Build A Kit",
+    "url": "https://www.ready.gov/kit",
+    "asOf": "2026-12",
+    "name_en": "FEMA – Ready.gov: Build A Kit"
+  },
+  "defaultDays": 3,
+  "minDays": 3,
+  "dayOptions": [
+    3,
+    7,
+    14
+  ],
+  "water": {
+    "litersPerAdultDay": 3.785,
+    "verified": true,
+    "note": "Ready.gov: „one gallon per person per day for several days, for drinking and sanitation“. 1 US-Gallone = 3,785 l."
+  },
+  "energy": {
+    "kcalPerAdultDay": 2000,
+    "verified": false,
+    "note": "Ready.gov nennt nur „at least a several-day supply of non-perishable food“, keinen Tageswert."
+  },
+  "memberFactors": {
+    "verified": false,
+    "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
+    "adult": {
+      "water": 1.0,
+      "energy": 1.0
+    },
+    "child": {
+      "water": 0.75,
+      "energy": 0.75
+    },
+    "baby": {
+      "water": 0.5,
+      "energy": 0.4
+    }
+  },
+  "pets": {
+    "verified": false,
+    "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
+    "dog": {
+      "waterLitersPerDay": 0.6
+    },
+    "cat": {
+      "waterLitersPerDay": 0.2
+    },
+    "small": {
+      "waterLitersPerDay": 0.05
+    }
+  },
+  "hint": "US-Empfehlung (Ready.gov): 1 Gallone (≈ 3,8 l) Wasser pro Person und Tag, Trinken und Hygiene zusammen. Daher deutlich mehr als in Deutschland (2 l, nur Trinken). Ready.gov nennt „mehrere Tage“, die App startet mit 3.",
+  "hint_en": "US recommendation (Ready.gov): one gallon of water per person per day, for drinking and sanitation together. That is much more than in Germany (2 l, drinking only). Ready.gov says “several days”; the app starts with 3."
+}

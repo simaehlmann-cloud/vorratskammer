@@ -2,52 +2,906 @@
   "version": "2026-12-03b",
   "note": "Standardartikel mit Richtwerten pro Einheit (Packungsangaben gängiger Produkte, gerundet).",
   "items": [
-    {"id": "water_bottle_1_5", "category": "water", "name": "Wasser 1,5 l", "unit": "Flasche", "unitPlural": "Flaschen", "liters": 1.5},
-    {"id": "water_canister_10", "category": "water", "name": "Wasserkanister 10 l", "unit": "Kanister", "liters": 10},
-    {"id": "pasta_500", "category": "food", "name": "Nudeln 500 g", "unit": "Packung", "unitPlural": "Packungen", "kcal": 1750, "needsCooking": true},
-    {"id": "rice_500", "category": "food", "name": "Reis 500 g", "unit": "Packung", "unitPlural": "Packungen", "kcal": 1750, "needsCooking": true},
-    {"id": "oats_500", "category": "food", "name": "Haferflocken 500 g", "unit": "Packung", "unitPlural": "Packungen", "kcal": 1850},
-    {"id": "crispbread_250", "category": "food", "name": "Knäckebrot 250 g", "unit": "Packung", "unitPlural": "Packungen", "kcal": 950},
-    {"id": "stew_800", "category": "food", "name": "Eintopf-Konserve 800 g", "unit": "Dose", "unitPlural": "Dosen", "kcal": 640},
-    {"id": "beans_400", "category": "food", "name": "Bohnen-Konserve 400 g", "unit": "Dose", "unitPlural": "Dosen", "kcal": 300},
-    {"id": "fruit_can_400", "category": "food", "name": "Obst-Konserve 400 g", "unit": "Dose", "unitPlural": "Dosen", "kcal": 280},
-    {"id": "fish_can_200", "category": "food", "name": "Fisch-Konserve 200 g", "unit": "Dose", "unitPlural": "Dosen", "kcal": 400},
-    {"id": "nuts_200", "category": "food", "name": "Nüsse 200 g", "unit": "Packung", "unitPlural": "Packungen", "kcal": 1250},
-    {"id": "oil_1000", "category": "food", "name": "Speiseöl 1 l", "unit": "Flasche", "unitPlural": "Flaschen", "kcal": 8200},
-    {"id": "stove", "category": "energy", "name": "Campingkocher", "unit": "Stück", "role": "stove"},
-    {"id": "gas_cartridge", "category": "energy", "name": "Gaskartusche", "unit": "Stück", "role": "fuel"},
-    {"id": "flashlight", "category": "energy", "name": "Taschenlampe", "unit": "Stück", "target": 1},
-    {"id": "candles", "category": "energy", "name": "Kerzen", "unit": "Stück", "target": 10},
-    {"id": "batteries_aa", "category": "energy", "name": "Batterien AA", "unit": "Stück", "target": 12},
-    {"id": "powerbank", "category": "energy", "name": "Powerbank", "unit": "Stück", "target": 1},
-    {"id": "crank_radio", "category": "info", "name": "Kurbel-/Batterieradio", "unit": "Stück", "target": 1},
-    {"id": "first_aid_kit", "category": "health", "name": "Erste-Hilfe-Set", "unit": "Stück", "target": 1},
-    {"id": "thermometer", "category": "health", "name": "Fieberthermometer", "unit": "Stück", "target": 1},
-    {"id": "toilet_paper", "category": "health", "name": "Toilettenpapier", "unit": "Rolle", "unitPlural": "Rollen", "target": 10},
-    {"id": "soap", "category": "health", "name": "Seife", "unit": "Stück", "target": 2},
-    {"id": "wet_wipes", "category": "health", "name": "Feuchttücher", "unit": "Packung", "unitPlural": "Packungen", "target": 3, "scenarios": ["waterOutage"]},
-    {"id": "disposable_dishes", "category": "health", "name": "Einweggeschirr", "unit": "Packung", "unitPlural": "Packungen", "target": 2, "scenarios": ["waterOutage"]},
-    {"id": "doc_folder", "category": "documents", "name": "Dokumentenmappe angelegt", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "doc_id", "category": "documents", "name": "Ausweise / Reisepässe (Kopien)", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "doc_certificates", "category": "documents", "name": "Geburts- und Heiratsurkunden", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "doc_insurance", "category": "documents", "name": "Versicherungspolicen", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "doc_vaccination", "category": "documents", "name": "Impfpass, wichtige Befunde", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "doc_home", "category": "documents", "name": "Miet- oder Grundbuchunterlagen", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "doc_bank", "category": "documents", "name": "Bank- und Rentenunterlagen", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "cash_reserve", "category": "documents", "name": "Bargeldreserve", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_ready", "category": "goBag", "name": "Rucksack griffbereit", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_first_aid", "category": "goBag", "name": "Kleines Erste-Hilfe-Set", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_meds", "category": "goBag", "name": "Persönliche Medikamente", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_water", "category": "goBag", "name": "Trinkflasche mit Wasser", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_food", "category": "goBag", "name": "Proviant für 2 Tage", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_light", "category": "goBag", "name": "Taschenlampe mit Batterien", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_radio", "category": "goBag", "name": "Batterieradio", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_clothes", "category": "goBag", "name": "Wechselkleidung und Regenschutz", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_blanket", "category": "goBag", "name": "Schlafsack oder Decke", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_hygiene", "category": "goBag", "name": "Hygieneartikel", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_docs", "category": "goBag", "name": "Dokumentenmappe oder Kopien", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_cash", "category": "goBag", "name": "Bargeld", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_power", "category": "goBag", "name": "Powerbank und Ladekabel", "unit": "erledigt", "kind": "check", "target": 1},
-    {"id": "bag_masks", "category": "goBag", "name": "Atemschutzmasken (FFP2)", "unit": "erledigt", "kind": "check", "target": 1}
+    {
+      "id": "water_bottle_1_5",
+      "category": "water",
+      "name": "Wasser 1,5 l",
+      "unit": "Flasche",
+      "unitPlural": "Flaschen",
+      "liters": 1.5,
+      "en": {
+        "name": "Water 1.5 l",
+        "unit": "bottle",
+        "unitPlural": "bottles"
+      }
+    },
+    {
+      "id": "water_canister_10",
+      "category": "water",
+      "name": "Wasserkanister 10 l",
+      "unit": "Kanister",
+      "liters": 10,
+      "en": {
+        "name": "Water container 10 l",
+        "unit": "container",
+        "unitPlural": "containers"
+      }
+    },
+    {
+      "id": "pasta_500",
+      "category": "food",
+      "name": "Nudeln 500 g",
+      "unit": "Packung",
+      "unitPlural": "Packungen",
+      "kcal": 1750,
+      "needsCooking": true,
+      "en": {
+        "name": "Pasta 500 g",
+        "unit": "pack",
+        "unitPlural": "packs"
+      }
+    },
+    {
+      "id": "rice_500",
+      "category": "food",
+      "name": "Reis 500 g",
+      "unit": "Packung",
+      "unitPlural": "Packungen",
+      "kcal": 1750,
+      "needsCooking": true,
+      "en": {
+        "name": "Rice 500 g",
+        "unit": "pack",
+        "unitPlural": "packs"
+      }
+    },
+    {
+      "id": "oats_500",
+      "category": "food",
+      "name": "Haferflocken 500 g",
+      "unit": "Packung",
+      "unitPlural": "Packungen",
+      "kcal": 1850,
+      "en": {
+        "name": "Rolled oats 500 g",
+        "unit": "pack",
+        "unitPlural": "packs"
+      }
+    },
+    {
+      "id": "crispbread_250",
+      "category": "food",
+      "name": "Knäckebrot 250 g",
+      "unit": "Packung",
+      "unitPlural": "Packungen",
+      "kcal": 950,
+      "en": {
+        "name": "Crispbread 250 g",
+        "unit": "pack",
+        "unitPlural": "packs"
+      }
+    },
+    {
+      "id": "stew_800",
+      "category": "food",
+      "name": "Eintopf-Konserve 800 g",
+      "unit": "Dose",
+      "unitPlural": "Dosen",
+      "kcal": 640,
+      "en": {
+        "name": "Canned stew 800 g",
+        "unit": "can",
+        "unitPlural": "cans"
+      }
+    },
+    {
+      "id": "beans_400",
+      "category": "food",
+      "name": "Bohnen-Konserve 400 g",
+      "unit": "Dose",
+      "unitPlural": "Dosen",
+      "kcal": 300,
+      "en": {
+        "name": "Canned beans 400 g",
+        "unit": "can",
+        "unitPlural": "cans"
+      }
+    },
+    {
+      "id": "fruit_can_400",
+      "category": "food",
+      "name": "Obst-Konserve 400 g",
+      "unit": "Dose",
+      "unitPlural": "Dosen",
+      "kcal": 280,
+      "en": {
+        "name": "Canned fruit 400 g",
+        "unit": "can",
+        "unitPlural": "cans"
+      }
+    },
+    {
+      "id": "fish_can_200",
+      "category": "food",
+      "name": "Fisch-Konserve 200 g",
+      "unit": "Dose",
+      "unitPlural": "Dosen",
+      "kcal": 400,
+      "en": {
+        "name": "Canned fish 200 g",
+        "unit": "can",
+        "unitPlural": "cans"
+      }
+    },
+    {
+      "id": "nuts_200",
+      "category": "food",
+      "name": "Nüsse 200 g",
+      "unit": "Packung",
+      "unitPlural": "Packungen",
+      "kcal": 1250,
+      "en": {
+        "name": "Nuts 200 g",
+        "unit": "pack",
+        "unitPlural": "packs"
+      }
+    },
+    {
+      "id": "oil_1000",
+      "category": "food",
+      "name": "Speiseöl 1 l",
+      "unit": "Flasche",
+      "unitPlural": "Flaschen",
+      "kcal": 8200,
+      "en": {
+        "name": "Cooking oil 1 l",
+        "unit": "bottle",
+        "unitPlural": "bottles"
+      }
+    },
+    {
+      "id": "stove",
+      "category": "energy",
+      "name": "Campingkocher",
+      "unit": "Stück",
+      "role": "stove",
+      "en": {
+        "name": "Camping stove",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Use indoors only with good ventilation and if the maker allows it, never unattended. Carbon monoxide is odorless and deadly."
+      },
+      "cookingSet": "camping",
+      "note": "Nur bei guter Belüftung und nach Herstellerangabe drinnen nutzen, nie unbeaufsichtigt. Kohlenmonoxid ist geruchlos und lebensgefährlich."
+    },
+    {
+      "id": "gas_cartridge",
+      "category": "energy",
+      "name": "Gaskartusche",
+      "unit": "Stück",
+      "role": "fuel",
+      "en": {
+        "name": "Gas canister",
+        "unit": "piece",
+        "unitPlural": "pieces"
+      },
+      "cookingSet": "camping"
+    },
+    {
+      "id": "spirit_stove",
+      "category": "energy",
+      "name": "Spirituskocher / Fondue-Rechaud",
+      "unit": "Stück",
+      "role": "stove",
+      "cookingSet": "spirit",
+      "note": "Kleine Kochstelle, die je nach Modell auch drinnen erlaubt ist. Fenster öffnen, feuerfeste Unterlage, nie unbeaufsichtigt.",
+      "en": {
+        "name": "Alcohol stove / fondue burner",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "A small stove that some models allow indoors. Open a window, use a fireproof base, never leave unattended."
+      }
+    },
+    {
+      "id": "spirit_fuel",
+      "category": "energy",
+      "name": "Brennspiritus oder Brennpaste",
+      "unit": "Flasche",
+      "unitPlural": "Flaschen",
+      "role": "fuel",
+      "cookingSet": "spirit",
+      "note": "Kühl, aufrecht und außer Reichweite von Kindern lagern.",
+      "en": {
+        "name": "Stove fuel or fuel gel",
+        "unit": "bottle",
+        "unitPlural": "bottles",
+        "note": "Store cool, upright and out of reach of children."
+      }
+    },
+    {
+      "id": "gas_grill",
+      "category": "energy",
+      "name": "Gasgrill (nur im Freien)",
+      "unit": "Stück",
+      "role": "stove",
+      "cookingSet": "grill",
+      "origin": "C",
+      "note": "Ersetzt mit gefüllter Gasflasche den Campingkocher. Nur im Freien betreiben, nie in Wohnung, Garage, Zelt oder Wintergarten: Kohlenmonoxid ist geruchlos und tödlich. Nie zum Heizen verwenden.",
+      "en": {
+        "name": "Gas grill (outdoors only)",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "With a full propane tank it replaces the camping stove. Only use outdoors, never in the home, garage, tent or sunroom: carbon monoxide is odorless and deadly. Never use it for heating."
+      }
+    },
+    {
+      "id": "propane_bottle",
+      "category": "energy",
+      "name": "Gasflasche (gefüllt)",
+      "unit": "Stück",
+      "role": "fuel",
+      "cookingSet": "grill",
+      "origin": "C",
+      "note": "Aufrecht, kühl und gut belüftet lagern, nicht im Keller oder unter Erdgleiche: Gas ist schwerer als Luft.",
+      "en": {
+        "name": "Propane tank (full)",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Store upright, cool and well ventilated, not in a basement or below ground level: the gas is heavier than air."
+      }
+    },
+    {
+      "id": "flashlight",
+      "category": "energy",
+      "name": "Taschenlampe",
+      "unit": "Stück",
+      "target": 1,
+      "en": {
+        "name": "Flashlight",
+        "unit": "piece",
+        "unitPlural": "pieces"
+      }
+    },
+    {
+      "id": "candles",
+      "category": "energy",
+      "name": "Kerzen",
+      "unit": "Stück",
+      "target": 10,
+      "en": {
+        "name": "Candles",
+        "unit": "piece",
+        "unitPlural": "pieces"
+      }
+    },
+    {
+      "id": "matches",
+      "category": "energy",
+      "name": "Streichhölzer oder Feuerzeug",
+      "unit": "Stück",
+      "target": 2,
+      "note": "Zum Anzünden von Kerzen und Kocher. Kerzen nie unbeaufsichtigt brennen lassen.",
+      "en": {
+        "name": "Matches or lighter",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "For lighting candles and stoves. Never leave candles burning unattended."
+      }
+    },
+    {
+      "id": "batteries_aa",
+      "category": "energy",
+      "name": "Batterien AA",
+      "unit": "Stück",
+      "target": 12,
+      "en": {
+        "name": "AA batteries",
+        "unit": "piece",
+        "unitPlural": "pieces"
+      }
+    },
+    {
+      "id": "powerbank",
+      "category": "energy",
+      "name": "Powerbank",
+      "unit": "Stück",
+      "target": 1,
+      "en": {
+        "name": "Power bank",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Recharge every few months; do not store fully charged or empty for long. Stop using damaged batteries. The half-yearly supply check reminds you."
+      },
+      "note": "Alle paar Monate nachladen, nicht dauerhaft voll oder leer lagern. Beschädigte Akkus nicht mehr verwenden. Die App erinnert beim halbjährlichen Vorrats-Check daran."
+    },
+    {
+      "id": "blankets",
+      "category": "energy",
+      "name": "Warme Decken oder Schlafsäcke",
+      "unit": "Stück",
+      "target": 2,
+      "note": "Fällt die Heizung aus, einen Raum gemeinsam warm halten. Das ist sicherer als jedes Ersatzheizen.",
+      "en": {
+        "name": "Warm blankets or sleeping bags",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "If the heating fails, keep one room warm together. That is safer than any improvised heating."
+      }
+    },
+    {
+      "id": "fire_extinguisher",
+      "category": "energy",
+      "name": "Feuerlöscher oder Löschspray",
+      "unit": "Stück",
+      "target": 1,
+      "note": "Mit Kerzen und Ersatzkochern steigt das Brandrisiko. Rauchmelder mit Batterie funktionieren auch ohne Strom.",
+      "en": {
+        "name": "Fire extinguisher or spray",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Candles and backup stoves raise the fire risk. Battery smoke alarms work without power."
+      }
+    },
+    {
+      "id": "co_detector",
+      "category": "energy",
+      "name": "CO-Melder (Batterie)",
+      "unit": "Stück",
+      "optional": true,
+      "note": "Warnt vor Kohlenmonoxid. Sinnvoll bei Kaminofen, Gasgeräten oder Notstromaggregat in der Nähe.",
+      "en": {
+        "name": "CO detector (battery)",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Warns of carbon monoxide. Useful with a wood stove, gas appliances or a generator nearby."
+      }
+    },
+    {
+      "id": "power_station",
+      "category": "energy",
+      "name": "Powerstation (Akku), ggf. mit Solarpanel",
+      "unit": "Stück",
+      "optional": true,
+      "origin": "C",
+      "note": "Lädt Handy, Radio und Lampen leise und ohne Abgase. Für Wohnungen meist die bessere Wahl als ein Aggregat. Nicht in praller Sonne lagern, halb geladen aufbewahren.",
+      "en": {
+        "name": "Portable power station, ideally with solar panel",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Charges phones, radio and lamps quietly and without fumes. Usually a better choice than a generator for apartments. Do not store in direct sun; keep it half charged."
+      }
+    },
+    {
+      "id": "generator",
+      "category": "energy",
+      "name": "Notstromaggregat",
+      "unit": "Stück",
+      "optional": true,
+      "origin": "C",
+      "note": "Nur im Freien mit Abstand zu Fenstern und Türen betreiben (Kohlenmonoxid). Ins Hausnetz nur über eine vom Fachbetrieb installierte Einspeisung. Kraftstoffvorrat und Lärm bedenken.",
+      "en": {
+        "name": "Generator",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Only run it outdoors, away from windows and doors (carbon monoxide). Connect to the house wiring only through a transfer switch installed by an electrician. Plan for fuel and noise."
+      }
+    },
+    {
+      "id": "fuel_canister",
+      "category": "energy",
+      "name": "Kraftstoff im Reservekanister",
+      "unit": "Kanister",
+      "unitPlural": "Kanister",
+      "optional": true,
+      "note": "Nur zugelassene Kanister. Die erlaubte Menge in Garage und Keller ist begrenzt (in Deutschland meist bis 20 l in der Garage, in Wohnräumen deutlich weniger). Benzin altert: regelmäßig verbrauchen und ersetzen. Tank im Auto nie fast leer fahren.",
+      "en": {
+        "name": "Fuel in a spare can",
+        "unit": "can",
+        "unitPlural": "cans",
+        "note": "Use approved cans only. The amount you may store in a garage or basement is limited by local rules. Gasoline ages: use and replace it regularly. Never let the car tank run nearly empty."
+      }
+    },
+    {
+      "id": "firewood",
+      "category": "energy",
+      "name": "Brennholz für vorhandenen Kaminofen",
+      "unit": "Kiste",
+      "unitPlural": "Kisten",
+      "optional": true,
+      "note": "Nur sinnvoll, wenn ein Kamin- oder Kachelofen da ist. Die meisten Gas- und Ölheizungen brauchen Strom für Pumpe und Steuerung. CO-Melder dazu, regelmäßig lüften. Nie mit Grill, Heizpilz oder Campingkocher drinnen heizen.",
+      "en": {
+        "name": "Firewood for an existing wood stove",
+        "unit": "box",
+        "note": "Only useful if you have a wood or tiled stove. Most gas and oil heating systems need power for pumps and controls. Add a CO detector and air the room regularly. Never heat indoors with a grill, patio heater or camping stove.",
+        "unitPlural": "boxes"
+      }
+    },
+    {
+      "id": "cooler_box",
+      "category": "energy",
+      "name": "Kühlbox mit Kühlakkus",
+      "unit": "Stück",
+      "optional": true,
+      "note": "Eine geschlossene Gefriertruhe hält etwa 1 bis 2 Tage. Truhe zu lassen, Aufgetautes zuerst verbrauchen und nicht wieder einfrieren.",
+      "en": {
+        "name": "Cooler with ice packs",
+        "unit": "piece",
+        "note": "A closed freezer stays cold for about 1 to 2 days. Keep it shut, use thawed food first and do not refreeze it.",
+        "unitPlural": "pieces"
+      }
+    },
+    {
+      "id": "crank_radio",
+      "category": "info",
+      "name": "Kurbel-/Batterieradio",
+      "unit": "Stück",
+      "target": 1,
+      "en": {
+        "name": "Hand-crank or battery radio",
+        "unit": "piece",
+        "unitPlural": "pieces"
+      }
+    },
+    {
+      "id": "pmr_radios",
+      "category": "info",
+      "name": "PMR-Funkgeräte",
+      "unit": "Paar",
+      "unitPlural": "Paare",
+      "optional": true,
+      "origin": "C",
+      "note": "Kontakt in Familie und Nachbarschaft ohne Handynetz, über kurze Strecken. In der EU nur PMR446-Geräte verwenden.",
+      "en": {
+        "name": "Two-way radios (PMR/FRS)",
+        "unit": "pair",
+        "unitPlural": "pairs",
+        "note": "Short-range contact with family and neighbors without a cell network. In the EU use PMR446 devices only."
+      }
+    },
+    {
+      "id": "first_aid_kit",
+      "category": "health",
+      "name": "Erste-Hilfe-Set",
+      "unit": "Stück",
+      "target": 1,
+      "en": {
+        "name": "First aid kit",
+        "unit": "piece",
+        "unitPlural": "pieces"
+      }
+    },
+    {
+      "id": "thermometer",
+      "category": "health",
+      "name": "Fieberthermometer",
+      "unit": "Stück",
+      "target": 1,
+      "en": {
+        "name": "Thermometer",
+        "unit": "piece",
+        "unitPlural": "pieces"
+      }
+    },
+    {
+      "id": "toilet_paper",
+      "category": "health",
+      "name": "Toilettenpapier",
+      "unit": "Rolle",
+      "unitPlural": "Rollen",
+      "target": 10,
+      "en": {
+        "name": "Toilet paper",
+        "unit": "roll",
+        "unitPlural": "rolls"
+      }
+    },
+    {
+      "id": "soap",
+      "category": "health",
+      "name": "Seife",
+      "unit": "Stück",
+      "target": 2,
+      "en": {
+        "name": "Soap",
+        "unit": "piece",
+        "unitPlural": "pieces"
+      }
+    },
+    {
+      "id": "wet_wipes",
+      "category": "health",
+      "name": "Feuchttücher",
+      "unit": "Packung",
+      "unitPlural": "Packungen",
+      "target": 3,
+      "scenarios": [
+        "waterOutage"
+      ],
+      "en": {
+        "name": "Wet wipes",
+        "unit": "pack",
+        "unitPlural": "packs"
+      }
+    },
+    {
+      "id": "disposable_dishes",
+      "category": "health",
+      "name": "Einweggeschirr",
+      "unit": "Packung",
+      "unitPlural": "Packungen",
+      "target": 2,
+      "scenarios": [
+        "waterOutage"
+      ],
+      "en": {
+        "name": "Disposable dishes",
+        "unit": "pack",
+        "unitPlural": "packs"
+      }
+    },
+    {
+      "id": "toilet_bags",
+      "category": "health",
+      "name": "Notfall-Toilettenbeutel",
+      "unit": "Packung",
+      "unitPlural": "Packungen",
+      "target": 1,
+      "note": "Ohne Wasser oder Strom kann die Toilettenspülung ausfallen, in Hochhäusern auch durch fehlende Pumpen. Beutel dicht verschließen.",
+      "en": {
+        "name": "Emergency toilet bags",
+        "unit": "pack",
+        "unitPlural": "packs",
+        "note": "Without water or power the toilet may not flush, in high-rises also because pumps stop. Seal the bags tightly."
+      }
+    },
+    {
+      "id": "masks",
+      "category": "health",
+      "name": "Atemschutzmasken (FFP2)",
+      "unit": "Stück",
+      "target": 10,
+      "note": "Bei Rauch, Staub und Infekten.",
+      "en": {
+        "name": "Face masks (N95/FFP2)",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "For smoke, dust and infections."
+      }
+    },
+    {
+      "id": "water_filter",
+      "category": "water",
+      "name": "Wasserfilter oder Entkeimungstabletten",
+      "unit": "Stück",
+      "optional": true,
+      "origin": "C",
+      "note": "Macht Regen- oder Leitungswasser hygienisch nutzbarer. Filter entfernen keine Chemikalien. Behörden empfehlen vor allem Abkochen.",
+      "en": {
+        "name": "Water filter or purification tablets",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Makes rain or tap water safer to use. Filters do not remove chemicals. Authorities mainly recommend boiling."
+      }
+    },
+    {
+      "id": "doc_folder",
+      "category": "documents",
+      "name": "Dokumentenmappe angelegt",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Document folder set up",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "doc_id",
+      "category": "documents",
+      "name": "Ausweise / Reisepässe (Kopien)",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "IDs / passports (copies)",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "doc_certificates",
+      "category": "documents",
+      "name": "Geburts- und Heiratsurkunden",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Birth and marriage certificates",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "doc_insurance",
+      "category": "documents",
+      "name": "Versicherungspolicen",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Insurance policies",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "doc_vaccination",
+      "category": "documents",
+      "name": "Impfpass, wichtige Befunde",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Vaccination records, key medical reports",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "doc_home",
+      "category": "documents",
+      "name": "Miet- oder Grundbuchunterlagen",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Lease or property documents",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "doc_bank",
+      "category": "documents",
+      "name": "Bank- und Rentenunterlagen",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Bank and pension documents",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "doc_phone_numbers",
+      "category": "documents",
+      "name": "Wichtige Telefonnummern auf Papier",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "note": "Notruf, Hausarzt, Giftnotruf, Familie und Nachbarn. Das Handy kann leer sein.",
+      "en": {
+        "name": "Important phone numbers on paper",
+        "unit": "done",
+        "note": "Emergency numbers, doctor, poison control, family and neighbors. Your phone may be dead."
+      }
+    },
+    {
+      "id": "plan_meeting_point",
+      "category": "documents",
+      "name": "Treffpunkt vereinbart, falls das Handynetz ausfällt",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "note": "Ein Ort in der Nähe und einer außerhalb des Viertels. Alle im Haushalt kennen beide.",
+      "en": {
+        "name": "Meeting point agreed in case phones are down",
+        "unit": "done",
+        "note": "One place nearby and one outside your neighborhood. Everyone in the household knows both."
+      }
+    },
+    {
+      "id": "plan_kids",
+      "category": "documents",
+      "name": "Geklärt, wer die Kinder abholt",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "note": "Mit Schule, Kita und einer Vertrauensperson absprechen, falls ihr nicht erreichbar seid.",
+      "en": {
+        "name": "Agreed who picks up the children",
+        "unit": "done",
+        "note": "Arrange it with school, daycare and a trusted person in case you cannot be reached."
+      }
+    },
+    {
+      "id": "plan_neighbors",
+      "category": "documents",
+      "name": "Nachbarn mit Hilfebedarf bedacht",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "note": "Ältere oder kranke Nachbarn, die allein leben, brauchen im Ernstfall oft Unterstützung. Kurz absprechen, wer nach wem schaut.",
+      "en": {
+        "name": "Neighbors who may need help considered",
+        "unit": "done",
+        "note": "Older or ill neighbors who live alone often need help in an emergency. Agree briefly who checks on whom."
+      }
+    },
+    {
+      "id": "cash_reserve",
+      "category": "documents",
+      "name": "Bargeldreserve",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Cash reserve",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_ready",
+      "category": "goBag",
+      "name": "Rucksack griffbereit",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Bag within reach",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_first_aid",
+      "category": "goBag",
+      "name": "Kleines Erste-Hilfe-Set",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Small first aid kit",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_meds",
+      "category": "goBag",
+      "name": "Persönliche Medikamente",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Personal medication",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_water",
+      "category": "goBag",
+      "name": "Trinkflasche mit Wasser",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Water bottle, filled",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_food",
+      "category": "goBag",
+      "name": "Proviant für 2 Tage",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Food for 2 days",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_light",
+      "category": "goBag",
+      "name": "Taschenlampe mit Batterien",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Flashlight with batteries",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_radio",
+      "category": "goBag",
+      "name": "Batterieradio",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Battery radio",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_clothes",
+      "category": "goBag",
+      "name": "Wechselkleidung und Regenschutz",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Change of clothes and rain gear",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_blanket",
+      "category": "goBag",
+      "name": "Schlafsack oder Decke",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Sleeping bag or blanket",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_hygiene",
+      "category": "goBag",
+      "name": "Hygieneartikel",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Hygiene items",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_docs",
+      "category": "goBag",
+      "name": "Dokumentenmappe oder Kopien",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Document folder or copies",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_cash",
+      "category": "goBag",
+      "name": "Bargeld",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Cash",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_power",
+      "category": "goBag",
+      "name": "Powerbank und Ladekabel",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Power bank and charging cable",
+        "unit": "done"
+      }
+    },
+    {
+      "id": "bag_masks",
+      "category": "goBag",
+      "name": "Atemschutzmasken (FFP2)",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "en": {
+        "name": "Face masks (N95/FFP2)",
+        "unit": "done"
+      }
+    }
   ]
 }

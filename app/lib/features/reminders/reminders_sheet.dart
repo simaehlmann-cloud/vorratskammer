@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/format.dart';
 import '../../domain/reminders/reminder_planner.dart';
 import '../../state/providers.dart';
 
@@ -40,10 +39,7 @@ class _RemindersSheetState extends ConsumerState<RemindersSheet> {
     if (!mounted) return;
     setState(() {
       _busy = false;
-      _note = granted
-          ? null
-          : 'Benachrichtigungen sind nicht erlaubt. Du kannst sie in den '
-                'Einstellungen deines Telefons für Vorratskammer erlauben.';
+      _note = granted ? null : ref.read(stringsProvider).remindersDenied;
     });
     if (granted) notifier.set(true);
   }
@@ -54,6 +50,7 @@ class _RemindersSheetState extends ConsumerState<RemindersSheet> {
     final scheduler = ref.watch(reminderSchedulerProvider);
     final enabled = ref.watch(remindersEnabledProvider);
     final planned = ref.watch(plannedRemindersProvider);
+    final s = ref.watch(stringsProvider);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -61,19 +58,13 @@ class _RemindersSheetState extends ConsumerState<RemindersSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Erinnerungen', style: theme.textTheme.titleLarge),
+            Text(s.reminders, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
-            const Text(
-              'Die App erinnert dich 30 Tage vor dem MHD und am MHD-Tag um '
-              '9 Uhr, gebündelt pro Tag. Dazu zweimal im Jahr (1. März und '
-              '1. September) an den Vorrats-Check. Alles wird auf dem Gerät '
-              'geplant, ohne Server.',
-            ),
+            Text(s.remindersIntro),
             const SizedBox(height: 8),
             if (!scheduler.supported)
               Text(
-                'Im Browser gibt es keine geplanten Erinnerungen. Nutze dafür '
-                'die App auf Android oder iPhone.',
+                s.remindersWeb,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.error,
                 ),
@@ -81,7 +72,7 @@ class _RemindersSheetState extends ConsumerState<RemindersSheet> {
             else
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('MHD-Erinnerungen'),
+                title: Text(s.remindersSwitch),
                 value: enabled,
                 onChanged: _busy ? null : _toggle,
               ),
@@ -93,12 +84,12 @@ class _RemindersSheetState extends ConsumerState<RemindersSheet> {
                 ),
               ),
             const SizedBox(height: 16),
-            Text('Als Nächstes', style: theme.textTheme.titleMedium),
+            Text(s.upNext, style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             for (final r in planned.take(5)) _ReminderTile(reminder: r),
             if (planned.length > 5)
               Text(
-                'und ${planned.length - 5} weitere',
+                s.andMore(planned.length - 5),
                 style: theme.textTheme.bodySmall,
               ),
           ],
@@ -108,20 +99,22 @@ class _RemindersSheetState extends ConsumerState<RemindersSheet> {
   }
 }
 
-class _ReminderTile extends StatelessWidget {
+class _ReminderTile extends ConsumerWidget {
   const _ReminderTile({required this.reminder});
 
   final PlannedReminder reminder;
 
   @override
-  Widget build(BuildContext context) => ListTile(
+  Widget build(BuildContext context, WidgetRef ref) => ListTile(
     contentPadding: EdgeInsets.zero,
     leading: Icon(switch (reminder.kind) {
       ReminderKind.soon => Icons.schedule,
       ReminderKind.expires => Icons.event_busy_outlined,
       ReminderKind.checkup => Icons.fact_check_outlined,
     }),
-    title: Text('${formatDate(reminder.at)} · ${reminder.title}'),
+    title: Text(
+      '${ref.watch(stringsProvider).date(reminder.at)} · ${reminder.title}',
+    ),
     subtitle: Text(reminder.body),
   );
 }

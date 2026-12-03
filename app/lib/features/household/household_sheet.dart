@@ -15,17 +15,20 @@ Future<void> showHouseholdSheet(BuildContext context) =>
     );
 
 /// Haushaltsprofil im Bottom Sheet.
-class HouseholdSheet extends StatelessWidget {
+class HouseholdSheet extends ConsumerWidget {
   const HouseholdSheet({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Euer Haushalt', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            ref.watch(stringsProvider).household,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 8),
           const HouseholdForm(),
         ],
@@ -45,6 +48,7 @@ class HouseholdForm extends ConsumerWidget {
     final notifier = ref.read(householdProvider.notifier);
     final standard = ref.watch(appDataProvider).value?.standard;
     final theme = Theme.of(context);
+    final s = ref.watch(stringsProvider);
 
     void setPet(PetType t, int v) =>
         notifier.update((x) => x.copyWith(pets: {...x.pets, t: v}));
@@ -52,14 +56,14 @@ class HouseholdForm extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Land', style: theme.textTheme.titleMedium),
+        Text(s.country, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           children: [
             for (final c in countries)
               ChoiceChip(
-                label: Text(c.name),
+                label: Text(s.countryName(c.code)),
                 selected: h.country == c.code,
                 // Neues Land: Empfehlung des Landes als Dauer übernehmen.
                 onSelected: (_) => notifier.update(
@@ -88,33 +92,33 @@ class HouseholdForm extends ConsumerWidget {
         ],
         const SizedBox(height: 16),
         _Stepper(
-          label: 'Erwachsene',
+          label: s.adults,
           value: h.adults,
           min: 1,
           onChanged: (v) => notifier.update((x) => x.copyWith(adults: v)),
         ),
         _Stepper(
-          label: 'Kinder (2–12 Jahre)',
+          label: s.children,
           value: h.children,
           onChanged: (v) => notifier.update((x) => x.copyWith(children: v)),
         ),
         _Stepper(
-          label: 'Babys und Kleinkinder',
+          label: s.babies,
           value: h.babies,
           onChanged: (v) => notifier.update((x) => x.copyWith(babies: v)),
         ),
         _Stepper(
-          label: 'Hunde',
+          label: s.dogs,
           value: h.pets[PetType.dog] ?? 0,
           onChanged: (v) => setPet(PetType.dog, v),
         ),
         _Stepper(
-          label: 'Katzen',
+          label: s.cats,
           value: h.pets[PetType.cat] ?? 0,
           onChanged: (v) => setPet(PetType.cat, v),
         ),
         const SizedBox(height: 16),
-        Text('Vorsorge für', style: theme.textTheme.titleMedium),
+        Text(s.planFor, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -122,9 +126,7 @@ class HouseholdForm extends ConsumerWidget {
             for (final d in standard?.dayOptions ?? const [3, 10, 14])
               ChoiceChip(
                 label: Text(
-                  d == standard?.defaultDays
-                      ? '$d Tage (Empfehlung)'
-                      : '$d Tage',
+                  s.dayOption(d, recommended: d == standard?.defaultDays),
                 ),
                 selected: h.targetDays == d,
                 onSelected: (_) =>
@@ -137,7 +139,7 @@ class HouseholdForm extends ConsumerWidget {
   }
 }
 
-class _Stepper extends StatelessWidget {
+class _Stepper extends ConsumerWidget {
   const _Stepper({
     required this.label,
     required this.value,
@@ -153,12 +155,13 @@ class _Stepper extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
     return Row(
       children: [
         Expanded(child: Text(label)),
         IconButton(
-          tooltip: '$label verringern',
+          tooltip: s.decrease(label),
           onPressed: value > min ? () => onChanged(value - 1) : null,
           icon: const Icon(Icons.remove_circle_outline),
         ),
@@ -171,7 +174,7 @@ class _Stepper extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: '$label erhöhen',
+          tooltip: s.increase(label),
           onPressed: value < max ? () => onChanged(value + 1) : null,
           icon: const Icon(Icons.add_circle_outline),
         ),

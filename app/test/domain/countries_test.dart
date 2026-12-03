@@ -48,6 +48,7 @@ void main() {
     expect(days('de'), 10); // 2 l/Tag
     expect(days('at'), 8); // 2,5 l/Tag
     expect(days('ch'), 6); // 3 l/Tag
+    expect(days('us'), 5); // 1 Gallone = 3,785 l/Tag
   });
 
   test('Land wird gespeichert, Unbekanntes fällt auf DE zurück', () {

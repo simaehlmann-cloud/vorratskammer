@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../domain/inventory/batch.dart';
 import '../../domain/inventory/catalog.dart';
@@ -31,6 +30,8 @@ class BatchEditor extends ConsumerWidget {
         if (b.itemId == item.id) b,
     ]..sort(_byExpiry);
     final theme = Theme.of(context);
+    final s = ref.watch(stringsProvider);
+    final total = quantityOf(batches, item.id);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -50,7 +51,7 @@ class BatchEditor extends ConsumerWidget {
                 ),
                 if (item.isCustom)
                   IconButton(
-                    tooltip: 'Artikel bearbeiten',
+                    tooltip: s.editItem,
                     onPressed: () {
                       // Blatt schließen, dann mit dem weiterlebenden
                       // Navigator das Formular öffnen.
@@ -68,10 +69,12 @@ class BatchEditor extends ConsumerWidget {
             ),
             Text(
               batches.isEmpty
-                  ? 'Noch nichts erfasst.'
-                  : 'Insgesamt ${formatQty(quantityOf(batches, item.id))} '
-                        '${item.unitFor(quantityOf(batches, item.id))} in ${batches.length} '
-                        '${batches.length == 1 ? 'Charge' : 'Chargen'}',
+                  ? s.nothingYet
+                  : s.batchTotal(
+                      s.qty(total),
+                      item.unitFor(total),
+                      batches.length,
+                    ),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
@@ -87,7 +90,7 @@ class BatchEditor extends ConsumerWidget {
               onPressed: () =>
                   ref.read(inventoryProvider.notifier).addBatch(item.id, 1),
               icon: const Icon(Icons.add),
-              label: const Text('Neue Charge'),
+              label: Text(s.newBatch),
             ),
           ],
         ),
@@ -140,7 +143,7 @@ class _BatchTileState extends ConsumerState<_BatchTile> {
       initialDate: current ?? widget.today.add(const Duration(days: 365)),
       firstDate: DateTime(widget.today.year - 5),
       lastDate: DateTime(widget.today.year + 30),
-      helpText: 'Mindesthaltbarkeitsdatum',
+      helpText: ref.read(stringsProvider).bestBefore,
     );
     if (picked == null || !mounted) return;
     // Während der Dialog offen war, kann sich die Charge geändert haben:
@@ -164,6 +167,7 @@ class _BatchTileState extends ConsumerState<_BatchTile> {
   @override
   Widget build(BuildContext context) {
     final b = widget.batch;
+    final s = ref.watch(stringsProvider);
     final status = b.statusOn(widget.today);
     final color = switch (status) {
       BestBeforeStatus.expired => AppColors.bad,
@@ -181,12 +185,12 @@ class _BatchTileState extends ConsumerState<_BatchTile> {
               children: [
                 Expanded(
                   child: Text(
-                    '${formatQty(b.quantity)} ${widget.item.unitFor(b.quantity)}',
+                    '${s.qty(b.quantity)} ${widget.item.unitFor(b.quantity)}',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Menge verringern',
+                  tooltip: s.quantityDecrease,
                   onPressed: () => _inv.updateBatch(
                     b.copyWith(
                       quantity: b.quantity - 1 < 0 ? 0 : b.quantity - 1,
@@ -195,13 +199,13 @@ class _BatchTileState extends ConsumerState<_BatchTile> {
                   icon: const Icon(Icons.remove_circle_outline),
                 ),
                 IconButton(
-                  tooltip: 'Menge erhöhen',
+                  tooltip: s.quantityIncrease,
                   onPressed: () =>
                       _inv.updateBatch(b.copyWith(quantity: b.quantity + 1)),
                   icon: const Icon(Icons.add_circle_outline),
                 ),
                 IconButton(
-                  tooltip: 'Charge löschen',
+                  tooltip: s.deleteBatch,
                   onPressed: () => _inv.removeBatch(b.id),
                   icon: const Icon(Icons.delete_outline),
                 ),
@@ -219,15 +223,17 @@ class _BatchTileState extends ConsumerState<_BatchTile> {
                     icon: const Icon(Icons.event_outlined, size: 18),
                     label: Text(
                       b.bestBefore == null
-                          ? 'MHD setzen'
-                          : 'MHD ${formatDate(b.bestBefore!)}'
-                                '${status == BestBeforeStatus.expired ? ' (abgelaufen)' : ''}',
+                          ? s.setBestBefore
+                          : s.bestBeforeOn(
+                              b.bestBefore!,
+                              expired: status == BestBeforeStatus.expired,
+                            ),
                     ),
                   ),
                 ),
                 if (b.bestBefore != null)
                   IconButton(
-                    tooltip: 'MHD entfernen',
+                    tooltip: s.removeBestBefore,
                     onPressed: () => _inv.updateBatch(b.withoutBestBefore()),
                     icon: const Icon(Icons.close),
                   ),
@@ -238,11 +244,11 @@ class _BatchTileState extends ConsumerState<_BatchTile> {
               padding: const EdgeInsets.only(right: 8),
               child: TextField(
                 controller: _location,
-                decoration: const InputDecoration(
-                  labelText: 'Lagerort',
-                  hintText: 'z. B. Keller, Regal hinten rechts',
+                decoration: InputDecoration(
+                  labelText: s.location,
+                  hintText: s.locationHint,
                   isDense: true,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _saveLocation(),

@@ -4,7 +4,8 @@
   "source": {
     "name": "BWL – Kluger Rat: Notvorrat (über Kanton Aargau)",
     "url": "https://www.ag.ch/notvorrat",
-    "asOf": "2026-01"
+    "asOf": "2026-01",
+    "name_en": "FONES – Wise advice: emergency supplies (via Canton of Aargau)"
   },
   "defaultDays": 7,
   "minDays": 3,
@@ -52,5 +53,6 @@
       "waterLitersPerDay": 0.05
     }
   },
-  "hint": "Schweizer Empfehlung (BWL): 3 Liter Wasser pro Person und Tag. Deutschland rechnet mit 2 Liter, Österreich mit 2,5 Liter – die Schweiz ist hier strenger."
+  "hint": "Schweizer Empfehlung (BWL): 3 Liter Wasser pro Person und Tag. Deutschland rechnet mit 2 Liter, Österreich mit 2,5 Liter – die Schweiz ist hier strenger.",
+  "hint_en": "Swiss recommendation (FONES): 3 liters of water per person per day. Germany uses 2 liters and Austria 2.5 liters, so Switzerland is stricter here."
 }

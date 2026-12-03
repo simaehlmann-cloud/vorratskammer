@@ -20,7 +20,9 @@ Future<void> exportPdf(
   final catalog = ref.read(catalogProvider);
   if (data == null || result == null || catalog == null) return;
   final today = ref.read(todayProvider);
+  final s = ref.read(stringsProvider);
   final docs = PdfDocuments(
+    strings: s,
     standard: data.standard,
     catalog: catalog,
     household: ref.read(householdProvider),
@@ -36,16 +38,15 @@ Future<void> exportPdf(
       ),
     };
     final name = switch (kind) {
-      PdfKind.shopping => 'Einkaufsliste',
-      PdfKind.inventory => 'Bestandsliste',
+      PdfKind.shopping => s.shoppingList,
+      PdfKind.inventory => s.inventoryList,
     };
     await Printing.sharePdf(
       bytes: bytes,
-      filename: 'Vorratskammer-$name-${isoDate(today)}.pdf',
+      filename:
+          'Vorratskammer-${name.replaceAll(' ', '-')}-${isoDate(today)}.pdf',
     );
   } catch (e) {
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Das PDF konnte nicht erstellt werden.')),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(s.pdfFailed)));
   }
 }

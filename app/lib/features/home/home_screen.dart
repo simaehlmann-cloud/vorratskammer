@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../domain/inventory/catalog.dart';
 import '../pro/pro_sheet.dart';
@@ -10,8 +9,8 @@ import '../../domain/calculation/supply_calculator.dart';
 import '../../domain/scenarios/scenario.dart';
 import '../../domain/scenarios/scenario_impact.dart';
 import '../custom_items/custom_item_screen.dart';
+import '../legal/about_app_screen.dart';
 import '../gaps/gaps_card.dart';
-import '../about/about_screen.dart';
 import '../export_pdf/pdf_export.dart';
 import '../household/household_sheet.dart';
 import '../list/inventory_list_view.dart';
@@ -19,6 +18,7 @@ import '../reminders/reminders_sheet.dart';
 import '../room/room_view.dart';
 import '../sync/sync_sheet.dart';
 import '../../state/providers.dart';
+import '../settings/language_flag.dart';
 
 enum _View { room, list }
 
@@ -46,9 +46,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _onMenu(_Menu m) async {
     final inv = ref.read(inventoryProvider.notifier);
+    final s = ref.read(stringsProvider);
     switch (m) {
       case _Menu.addItem:
-        if (requirePro(context, ref, reason: 'Eigene Artikel anlegen')) {
+        if (requirePro(context, ref, reason: s.proReasonCustom)) {
           await showCustomItemScreen(context, scanOnOpen: !kIsWeb);
         }
       case _Menu.reminders:
@@ -62,28 +63,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case _Menu.inventoryPdf:
         await exportPdf(context, ref, PdfKind.inventory);
       case _Menu.about:
-        await Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const AboutScreen()));
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const AboutAppScreen()));
       case _Menu.demo:
         if (ref.read(inventoryProvider).isEmpty ||
-            await _confirm(
-              'Beispielvorrat laden?',
-              'Dein aktueller Vorrat wird dabei ersetzt.',
-            )) {
+            await _confirm(s.confirmDemoTitle, s.confirmDemoText)) {
           inv.loadDemo(ref.read(todayProvider));
         }
       case _Menu.clear:
-        if (await _confirm(
-          'Vorrat leeren?',
-          'Alle erfassten Vorräte werden gelöscht. Das lässt sich nicht '
-              'rückgängig machen.',
-        )) {
+        if (await _confirm(s.confirmClearTitle, s.confirmClearText)) {
           inv.clear();
         }
     }
   }
 
   Future<bool> _confirm(String title, String text) async {
+    final s = ref.read(stringsProvider);
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -92,11 +88,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Abbrechen'),
+            child: Text(s.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ja'),
+            child: Text(s.yes),
           ),
         ],
       ),
@@ -107,13 +103,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(appDataProvider);
+    final s = ref.watch(stringsProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Vorratskammer'),
+        title: Text(s.appName),
         actions: [
+          const LanguageFlagButton(),
           IconButton(
-            tooltip: _view == _View.room ? 'Liste' : 'Raum',
+            tooltip: _view == _View.room ? s.menuList : s.menuRoom,
             icon: Icon(
               _view == _View.room
                   ? Icons.view_list_outlined
@@ -124,46 +122,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Haushalt',
+            tooltip: s.menuHousehold,
             icon: const Icon(Icons.groups_outlined),
             onPressed: () => showHouseholdSheet(context),
           ),
           PopupMenuButton<_Menu>(
-            tooltip: 'Mehr',
+            tooltip: s.more,
             onSelected: _onMenu,
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: _Menu.addItem,
-                child: Text('Eigenen Artikel / Barcode'),
-              ),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: _Menu.addItem, child: Text(s.menuAddItem)),
               PopupMenuItem(
                 value: _Menu.reminders,
-                child: Text('Erinnerungen'),
+                child: Text(s.menuReminders),
               ),
-              PopupMenuItem(
-                value: _Menu.sync,
-                child: Text('Mit Familie teilen'),
-              ),
-              PopupMenuItem(value: _Menu.pro, child: Text('Vorratskammer Pro')),
+              PopupMenuItem(value: _Menu.sync, child: Text(s.menuSync)),
+              PopupMenuItem(value: _Menu.pro, child: Text(s.menuPro)),
               PopupMenuItem(
                 value: _Menu.shoppingPdf,
-                child: Text('Einkaufsliste als PDF'),
+                child: Text(s.menuShoppingPdf),
               ),
               PopupMenuItem(
                 value: _Menu.inventoryPdf,
-                child: Text('Bestandsliste als PDF'),
+                child: Text(s.menuInventoryPdf),
               ),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: _Menu.about,
-                child: Text('Quellen & Hinweise'),
-              ),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: _Menu.demo,
-                child: Text('Beispielvorrat laden'),
-              ),
-              PopupMenuItem(value: _Menu.clear, child: Text('Vorrat leeren')),
+              const PopupMenuDivider(),
+              PopupMenuItem(value: _Menu.about, child: Text(s.menuAbout)),
+              const PopupMenuDivider(),
+              PopupMenuItem(value: _Menu.demo, child: Text(s.menuDemo)),
+              PopupMenuItem(value: _Menu.clear, child: Text(s.menuClear)),
             ],
           ),
         ],
@@ -173,7 +159,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Die Empfehlungen konnten nicht geladen werden.\n$e'),
+            child: Text(s.loadError(e)),
           ),
         ),
         data: (_) => SafeArea(
@@ -224,6 +210,7 @@ class _SummaryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final r = ref.watch(supplyResultProvider);
     final household = ref.watch(householdProvider);
+    final s = ref.watch(stringsProvider);
     if (r == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
 
@@ -236,24 +223,24 @@ class _SummaryCard extends ConsumerWidget {
       final docs = r.equipment[Category.documents];
       ratio = r.coverageOf(Category.goBag);
       ringText = '${(ratio * 100).round()}';
-      title = 'Notfallrucksack zu ${(ratio * 100).round()} % gepackt';
-      hint =
-          '${bag?.complete ?? 0} von ${bag?.items ?? 0} Punkten erledigt · '
-          'Dokumente ${docs?.complete ?? 0} von ${docs?.items ?? 0}';
+      title = s.goBagPacked(ratio);
+      hint = s.goBagHint(
+        bag?.complete ?? 0,
+        bag?.items ?? 0,
+        docs?.complete ?? 0,
+        docs?.items ?? 0,
+      );
     } else {
       ratio = (r.daysCovered / r.targetDays).clamp(0.0, 1.0);
       ringText = '${r.daysCovered}';
-      title = '${r.daysCovered} von ${r.targetDays} Tagen versorgt';
+      title = s.daysCovered(r.daysCovered, r.targetDays);
       hint = switch (r.bottleneck) {
-        Bottleneck.none => 'Ziel erreicht. Prima!',
-        Bottleneck.water =>
-          'Engpass: Wasser – es fehlen ${r.waterMissing.ceil()} l',
+        Bottleneck.none => s.goalReached,
+        Bottleneck.water => s.bottleneckWater(r.waterMissing),
         Bottleneck.food =>
           r.kcalExcludedByScenario > 0
-              ? 'Engpass: Essen – ohne Kocher und Brennstoff bleibt '
-                    'Kochbares liegen'
-              : 'Engpass: Essen – es fehlen ca. '
-                    '${formatInt(r.kcalMissing)} kcal',
+              ? s.bottleneckFoodNoStove
+              : s.bottleneckFood(r.kcalMissing),
       };
     }
     final color = AppColors.forRatio(ratio);
@@ -300,8 +287,7 @@ class _SummaryCard extends ConsumerWidget {
                   const SizedBox(height: 2),
                   Text(hint, style: theme.textTheme.bodySmall),
                   Text(
-                    '${household.people} Personen'
-                    '${pets > 0 ? ' + Haustiere' : ''}',
+                    s.people(household.people, pets: pets > 0),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -332,6 +318,7 @@ class _ScenarioSwitch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(scenarioProvider);
     final pro = ref.watch(proProvider);
+    final strings = ref.watch(stringsProvider);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -345,13 +332,18 @@ class _ScenarioSwitch extends ConsumerWidget {
                     s.pro && !pro ? Icons.lock_outline : _icons[s],
                     size: 18,
                   ),
-                  label: Text(s.label),
+                  label: Text(strings.scenario(s)),
                   selected: current == s,
                   showCheckmark: false,
-                  tooltip: s.pro && !pro ? '${s.label} (Pro)' : s.label,
+                  tooltip: s.pro && !pro
+                      ? strings.scenarioLocked(strings.scenario(s))
+                      : strings.scenario(s),
                   onSelected: (_) {
                     if (!ref.read(scenarioProvider.notifier).select(s)) {
-                      showProSheet(context, reason: 'Das Szenario ${s.label}');
+                      showProSheet(
+                        context,
+                        reason: strings.scenarioProReason(strings.scenario(s)),
+                      );
                       return;
                     }
                     // Gewählten Chip ganz ins Bild holen (schmale Displays).
@@ -380,7 +372,8 @@ class _ScenarioInfo extends ConsumerWidget {
     final r = ref.watch(supplyResultProvider);
     final std = ref.watch(standardResultProvider);
     final theme = Theme.of(context);
-    final impact = r != null && std != null ? scenarioImpact(r, std) : null;
+    final s = ref.watch(stringsProvider);
+    final impact = r != null && std != null ? scenarioImpact(r, std, s) : null;
     return AnimatedSize(
       duration: const Duration(milliseconds: 200),
       alignment: Alignment.topCenter,
@@ -399,7 +392,10 @@ class _ScenarioInfo extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(scenario.description, style: theme.textTheme.bodySmall),
+              Text(
+                s.scenarioDescription(scenario),
+                style: theme.textTheme.bodySmall,
+              ),
               if (impact != null) ...[
                 const SizedBox(height: 4),
                 Text(
@@ -424,12 +420,15 @@ class _Disclaimer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final std = ref.watch(appDataProvider).value?.standard;
     if (std == null) return const SizedBox.shrink();
+    final s = ref.watch(stringsProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Text(
-        'Richtwerte ohne Gewähr, orientiert an: ${std.sourceName} '
-        '(Stand ${std.sourceAsOf}).'
-        '${std.unverifiedValues.isNotEmpty ? ' Prototyp: einige Werte noch ungeprüft.' : ''}',
+        s.disclaimer(
+          std.sourceName,
+          std.sourceAsOf,
+          unverified: std.unverifiedValues.isNotEmpty,
+        ),
         style: Theme.of(context).textTheme.bodySmall
             ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         textAlign: TextAlign.center,

@@ -227,13 +227,50 @@ void main() {
     });
 
     test('jeder Artikel zählt gleich, unabhängig von seiner Sollmenge', () {
-      // Energie: Kocher, Kartusche, Taschenlampe, Kerzen (10), AA (12),
-      // Powerbank. Nur Taschenlampe vollständig, Kerzen zur Hälfte.
-      final r = run([b('flashlight', 1), b('candles', 5)]);
+      // Energie: Kochstelle (ein Punkt), Taschenlampe, Kerzen (10),
+      // Streichhölzer, AA (12), Powerbank, Decken, Feuerlöscher.
+      // Ergänzungen (Aggregat usw.) zählen nicht. Nur Taschenlampe
+      // vollständig, Kerzen zur Hälfte.
+      final r = run([b('flashlight', 1), b('candles', 5), b('generator', 1)]);
       final e = r.equipment[Category.energy]!;
-      expect(e.items, 6);
+      expect(e.items, 8);
       expect(e.complete, 1);
-      expect(e.ratio, closeTo(1.5 / 6, 1e-9));
+      expect(e.ratio, closeTo(1.5 / 8, 1e-9));
+    });
+
+    test(
+      'Kochstelle: Gasgrill + Gasflasche oder Spirituskocher + Spiritus',
+      () {
+        expect(
+          run([b('gas_grill', 1), b('propane_bottle', 1)]).hasCookingSetup,
+          isTrue,
+        );
+        expect(
+          run([b('spirit_stove', 1), b('spirit_fuel', 1)]).hasCookingSetup,
+          isTrue,
+        );
+        expect(
+          run([b('gas_grill', 1), b('gas_cartridge', 1)]).hasCookingSetup,
+          isFalse,
+        );
+        expect(
+          run([b('stove', 1), b('propane_bottle', 1)]).hasCookingSetup,
+          isFalse,
+        );
+      },
+    );
+
+    test('Notfallplan: drei neue Abhak-Punkte in der Dokumentenmappe', () {
+      final r = run([
+        b('plan_meeting_point', 1),
+        b('plan_kids', 1),
+        b('plan_neighbors', 1),
+      ]);
+      expect(r.equipment[Category.documents]!.complete, 3);
+      expect(r.equipment[Category.documents]!.items, 12);
+      // Kühlbox und Brennholz sind Ergänzungen.
+      final e = run([b('cooler_box', 1), b('firewood', 1)]);
+      expect(e.equipment[Category.energy]!.complete, 0);
     });
 
     test('leerer Bereich hat 0 % Abdeckung', () {

@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../batches/batch_editor.dart';
 import '../custom_items/custom_item_screen.dart';
@@ -26,12 +25,15 @@ class ItemRow extends ConsumerWidget {
     final status = worstStatusOf(batches, item.id, today);
     final notifier = ref.read(inventoryProvider.notifier);
     final theme = Theme.of(context);
+    final s = ref.watch(stringsProvider);
 
     final notes = <String>[
-      if (item.liters > 0) '${formatQty(item.liters)} l je ${item.unit}',
-      if (item.kcal > 0) '${formatInt(item.kcal)} kcal je ${item.unit}',
-      if (item.target != null) 'Soll: ${item.target}',
+      if (item.liters > 0) s.perUnitWater(item.liters, item.unit),
+      if (item.kcal > 0) s.perUnitKcal(item.kcal, item.unit),
+      if (item.target != null && !item.optional) s.target(item.target!),
+      if (item.optional) s.optionalTag,
     ];
+    final info = item.note == null ? null : _InfoButton(item: item);
 
     final blackoutBlocked =
         scenario == Scenario.blackout &&
@@ -47,11 +49,11 @@ class ItemRow extends ConsumerWidget {
         title: Text(item.name),
         secondary: item.isCustom
             ? IconButton(
-                tooltip: '${item.name} bearbeiten',
+                tooltip: s.edit(item.name),
                 onPressed: () => showCustomItemScreen(context, existing: item),
                 icon: const Icon(Icons.edit_outlined),
               )
-            : null,
+            : info,
         onChanged: (v) {
           if (v == true && !done) notifier.adjust(item.id, 1);
           if (v == false && done) notifier.adjust(item.id, -qty);
@@ -67,35 +69,80 @@ class ItemRow extends ConsumerWidget {
       subtitle: Text(
         [
           ...notes,
-          if (status == BestBeforeStatus.expired) 'abgelaufen',
-          if (status == BestBeforeStatus.soon) 'MHD bald erreicht',
-          if (blackoutBlocked) 'ohne Kocher nicht nutzbar',
+          if (status == BestBeforeStatus.expired) s.expired,
+          if (status == BestBeforeStatus.soon) s.expiresSoon,
+          if (blackoutBlocked) s.unusableWithoutStove,
         ].join(' · '),
         style: theme.textTheme.bodySmall,
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          ?info,
           IconButton(
-            tooltip: '${item.name} verringern',
+            tooltip: s.decrease(item.name),
             onPressed: qty > 0 ? () => notifier.adjust(item.id, -1) : null,
             icon: const Icon(Icons.remove_circle_outline),
           ),
           SizedBox(
             width: 32,
             child: Text(
-              formatQty(qty),
+              s.qty(qty),
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
-              semanticsLabel: '${formatQty(qty)} ${item.unitFor(qty)}',
+              semanticsLabel: '${s.qty(qty)} ${item.unitFor(qty)}',
             ),
           ),
           IconButton(
-            tooltip: '${item.name} erhöhen',
+            tooltip: s.increase(item.name),
             onPressed: () => notifier.adjust(item.id, 1),
             icon: const Icon(Icons.add_circle_outline),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Zeigt Erläuterung bzw. Sicherheitshinweis und die Herkunft der
+/// Empfehlung.
+class _InfoButton extends ConsumerWidget {
+  const _InfoButton({required this.item});
+
+  final CatalogItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return IconButton(
+      tooltip: s.about(item.name),
+      visualDensity: VisualDensity.compact,
+      icon: const Icon(Icons.info_outline),
+      onPressed: () => showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(item.name),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(item.note!),
+              const SizedBox(height: 12),
+              Text(
+                item.origin == ItemOrigin.community
+                    ? s.originCommunity
+                    : s.originAuthority,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(s.ok),
+            ),
+          ],
+        ),
       ),
     );
   }

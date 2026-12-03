@@ -18,6 +18,7 @@ class PersistedState {
     this.customItems = const [],
     this.remindersEnabled = false,
     this.proPurchased = false,
+    this.language,
   });
 
   static const schemaVersion = 1;
@@ -37,6 +38,9 @@ class PersistedState {
   /// Pro auch offline gilt; Wiederherstellen fragt den Store erneut.
   final bool proPurchased;
 
+  /// Gewählte Sprache (`de`, `en`); `null` = wie das Gerät.
+  final String? language;
+
   Map<String, dynamic> toJson() => {
     'schema': schemaVersion,
     'onboarded': onboarded,
@@ -45,6 +49,7 @@ class PersistedState {
     'customItems': [for (final i in customItems) i.toJson()],
     'remindersEnabled': remindersEnabled,
     'proPurchased': proPurchased,
+    if (language != null) 'language': language,
   };
 
   /// Liest tolerant: beschädigte Chargen werden übersprungen, ein
@@ -57,6 +62,7 @@ class PersistedState {
       onboarded: json['onboarded'] == true,
       remindersEnabled: json['remindersEnabled'] == true,
       proPurchased: json['proPurchased'] == true,
+      language: json['language'] is String ? json['language'] as String : null,
       household: h is Map<String, dynamic>
           ? Household.fromJson(h)
           : const Household(),

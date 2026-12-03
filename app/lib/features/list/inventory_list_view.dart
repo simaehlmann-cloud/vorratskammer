@@ -17,6 +17,7 @@ class InventoryListView extends ConsumerWidget {
     final catalog = ref.watch(catalogProvider);
     final result = ref.watch(supplyResultProvider);
     final scenario = ref.watch(scenarioProvider);
+    final s = ref.watch(stringsProvider);
     if (catalog == null || result == null) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -34,10 +35,13 @@ class InventoryListView extends ConsumerWidget {
                   Icon(categoryInfo[c]!.icon, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(c.label, style: theme.textTheme.titleMedium),
+                    child: Text(
+                      s.category(c),
+                      style: theme.textTheme.titleMedium,
+                    ),
                   ),
                   Text(
-                    '${(result.coverageOf(c) * 100).round()} %',
+                    s.percent(result.coverageOf(c)),
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: AppColors.forRatio(result.coverageOf(c)),
                     ),
@@ -47,7 +51,10 @@ class InventoryListView extends ConsumerWidget {
             ),
           ),
           for (final item in catalog.inCategory(c))
-            if (item.relevantIn(scenario)) ItemRow(item: item),
+            if (item.relevantIn(scenario) && !item.optional)
+              ItemRow(item: item),
+          for (final item in catalog.inCategory(c))
+            if (item.relevantIn(scenario) && item.optional) ItemRow(item: item),
         ],
       ],
     );

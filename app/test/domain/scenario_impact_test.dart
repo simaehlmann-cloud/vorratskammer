@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vorratskammer/l10n/strings.dart';
 import 'package:vorratskammer/domain/calculation/supply_calculator.dart';
 import 'package:vorratskammer/domain/household/household.dart';
 import 'package:vorratskammer/domain/inventory/batch.dart';
@@ -64,12 +65,16 @@ void main() {
   test('Evakuierung: Rucksack und Dokumente', () {
     final t = impact([b('bag_ready', 1), b('doc_id', 1)], Scenario.evacuation)!;
     expect(t, contains('Notfallrucksack 7 %'));
-    expect(t, contains('Dokumente 1 von 8'));
+    expect(t, contains('Dokumente 1 von 12'));
   });
 
-  test('jedes Szenario hat eine Erklärung', () {
-    for (final s in Scenario.values) {
-      expect(s.description, isNotEmpty);
+  test('jedes Szenario hat Name und Erklärung in beiden Sprachen', () {
+    for (final strings in const [S.de, S.en]) {
+      for (final s in Scenario.values) {
+        expect(strings.scenario(s), isNotEmpty);
+        expect(strings.scenarioDescription(s), isNotEmpty);
+      }
     }
+    expect(S.en.scenarioDescription(Scenario.blackout), startsWith('No power'));
   });
 }

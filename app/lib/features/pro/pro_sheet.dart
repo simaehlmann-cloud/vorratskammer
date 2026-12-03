@@ -33,12 +33,6 @@ class ProSheet extends ConsumerStatefulWidget {
 class _ProSheetState extends ConsumerState<ProSheet> {
   late final Future<String?> _price = ref.read(proStoreProvider).price();
 
-  static const _features = [
-    'Szenarien Trinkwasserausfall und Evakuierung',
-    'Eigene Artikel und Barcode-Scan',
-    'Weitere Raum-Designs (in Arbeit)',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -46,6 +40,7 @@ class _ProSheetState extends ConsumerState<ProSheet> {
     final purchased = ref.watch(proPurchasedProvider);
     final purchase = ref.watch(proPurchaseProvider);
     final store = ref.watch(proStoreProvider);
+    final s = ref.watch(stringsProvider);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -56,15 +51,11 @@ class _ProSheetState extends ConsumerState<ProSheet> {
           Text('Vorratskammer Pro', style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           if (pro)
-            Text(
-              purchased
-                  ? 'Pro ist freigeschaltet. Danke!'
-                  : 'Pro ist in dieser Testversion freigeschaltet.',
-            )
+            Text(purchased ? s.proUnlocked : s.proUnlockedTest)
           else if (widget.reason != null)
-            Text('${widget.reason} ist Teil von Pro.'),
+            Text(s.proReason(widget.reason!)),
           const SizedBox(height: 16),
-          for (final f in _features)
+          for (final f in s.proFeatures)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(
@@ -80,11 +71,7 @@ class _ProSheetState extends ConsumerState<ProSheet> {
               ),
             ),
           const SizedBox(height: 8),
-          Text(
-            'Einmalkauf, kein Abo, keine Werbung. Stromausfall, Erinnerungen '
-            'und PDF-Export bleiben kostenlos.',
-            style: theme.textTheme.bodySmall,
-          ),
+          Text(s.proTerms, style: theme.textTheme.bodySmall),
           if (purchase.message != null) ...[
             const SizedBox(height: 12),
             Text(
@@ -110,10 +97,10 @@ class _ProSheetState extends ConsumerState<ProSheet> {
                         : () => ref.read(proPurchaseProvider.notifier).buy(),
                     child: Text(
                       waiting
-                          ? 'Preis wird geladen …'
+                          ? s.priceLoading
                           : unavailable
-                          ? 'Im Store noch nicht verfügbar'
-                          : 'Pro für $price freischalten',
+                          ? s.notInStore
+                          : s.unlockFor(price!),
                     ),
                   ),
                 );
@@ -126,20 +113,17 @@ class _ProSheetState extends ConsumerState<ProSheet> {
                 onPressed: purchase.busy
                     ? null
                     : () => ref.read(proPurchaseProvider.notifier).restore(),
-                child: const Text('Kauf wiederherstellen'),
+                child: Text(s.restorePurchase),
               ),
             ),
           ] else if (!purchased && !pro)
-            Text(
-              'Der Kauf ist in der App auf Android und iPhone möglich.',
-              style: theme.textTheme.bodySmall,
-            ),
+            Text(s.buyInApp, style: theme.textTheme.bodySmall),
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(pro ? 'Schließen' : 'Später'),
+              child: Text(pro ? s.close : s.later),
             ),
           ),
         ],

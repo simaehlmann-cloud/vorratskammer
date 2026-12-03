@@ -7,6 +7,7 @@ import '../../core/format.dart';
 import '../../data/open_food_facts/off_client.dart';
 import '../../domain/inventory/catalog.dart';
 import '../../domain/inventory/custom_item.dart';
+import '../../l10n/strings.dart';
 import '../../state/providers.dart';
 import 'scanner_screen.dart';
 
@@ -49,7 +50,7 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
   final _formKey = GlobalKey<FormState>();
   final _barcode = TextEditingController();
   final _name = TextEditingController();
-  final _unit = TextEditingController(text: 'Stück');
+  late final _unit = TextEditingController(text: _s.defaultUnit);
   final _liters = TextEditingController();
   final _kcal = TextEditingController();
   final _target = TextEditingController(text: '1');
@@ -61,6 +62,8 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
   bool _looking = false;
   String? _lookupNote;
   bool _fromOff = false;
+
+  S get _s => ref.read(stringsProvider);
 
   @override
   void initState() {
@@ -79,8 +82,8 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
     _barcode.text = e.barcode ?? '';
     _name.text = e.name;
     _unit.text = e.unit;
-    _liters.text = e.liters > 0 ? formatQty(e.liters) : '';
-    _kcal.text = e.kcal > 0 ? formatQty(e.kcal) : '';
+    _liters.text = e.liters > 0 ? _s.qty(e.liters) : '';
+    _kcal.text = e.kcal > 0 ? _s.qty(e.kcal) : '';
     _target.text = '${e.target ?? 1}';
     _needsCooking = e.needsCooking;
   }
@@ -104,11 +107,7 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
   Future<void> _lookup() async {
     final code = _barcode.text.trim();
     if (!isValidGtin(code)) {
-      setState(
-        () => _lookupNote =
-            'Bitte eine gültige EAN (8 oder 13 '
-            'Ziffern) eingeben.',
-      );
+      setState(() => _lookupNote = _s.invalidEan);
       return;
     }
     final known = ref
@@ -118,7 +117,7 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
     if (known != null) {
       setState(() {
         _load(known);
-        _lookupNote = 'Diesen Artikel hast du schon angelegt.';
+        _lookupNote = _s.alreadyCreated;
       });
       return;
     }
@@ -139,24 +138,22 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
               (product.kcalPerUnit == null || product.kcalPerUnit! < 5);
           if (water) {
             _category = Category.water;
-            _liters.text = formatQty(product.litersPerUnit!);
-            _unit.text = 'Flasche';
+            _liters.text = _s.qty(product.litersPerUnit!);
+            _unit.text = _s.unitBottle;
           } else {
             _category = Category.food;
-            _unit.text = 'Packung';
+            _unit.text = _s.unitPack;
             if (product.kcalPerUnit != null) {
-              _kcal.text = formatQty(product.kcalPerUnit!);
+              _kcal.text = _s.qty(product.kcalPerUnit!);
             }
           }
           _lookupNote = product.kcalPerUnit == null && !water
-              ? 'Gefunden. Kalorien pro Packung bitte ergänzen.'
-              : 'Gefunden. Bitte Angaben kurz prüfen.';
+              ? _s.foundAddKcal
+              : _s.foundCheck;
         case OffNotFound():
-          _lookupNote = 'Nicht in Open Food Facts. Bitte von Hand ausfüllen.';
+          _lookupNote = _s.notInOff;
         case OffFailed():
-          _lookupNote =
-              'Gerade keine Verbindung. Du kannst alles von Hand '
-              'ausfüllen.';
+          _lookupNote = _s.offOffline;
       }
     });
   }
@@ -175,6 +172,8 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
       category: _category,
       name: _name.text,
       unit: _unit.text,
+      fallbackUnit: _s.defaultUnit,
+      doneUnit: _s.isEn ? 'done' : 'erledigt',
       liters: parseDecimal(_liters.text) ?? 0,
       kcal: parseDecimal(_kcal.text) ?? 0,
       needsCooking: _needsCooking,
@@ -194,19 +193,16 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('„${e.name}“ löschen?'),
-        content: const Text(
-          'Der Artikel und alle seine Chargen werden '
-          'entfernt.',
-        ),
+        title: Text(_s.deleteItemTitle(e.name)),
+        content: Text(_s.deleteItemText),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Abbrechen'),
+            child: Text(_s.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Löschen'),
+            child: Text(_s.delete),
           ),
         ],
       ),
@@ -219,17 +215,18 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final s = ref.watch(stringsProvider);
     final editing = _existing != null;
     final checklist = isChecklistCategory(_category);
     final decimal = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(editing ? 'Artikel bearbeiten' : 'Eigener Artikel'),
+        title: Text(editing ? s.editItem : s.ownItem),
         actions: [
           if (editing)
             IconButton(
-              tooltip: 'Artikel löschen',
+              tooltip: s.deleteItem,
               onPressed: _delete,
               icon: const Icon(Icons.delete_outline),
             ),
@@ -249,15 +246,15 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     maxLength: 14,
-                    decoration: const InputDecoration(
-                      labelText: 'Barcode (optional)',
-                      helperText: 'Nummer unter dem Strichcode',
+                    decoration: InputDecoration(
+                      labelText: s.barcodeOptional,
+                      helperText: s.barcodeHelper,
                       counterText: '',
                     ),
                     validator: (v) {
-                      final s = v?.trim() ?? '';
-                      if (s.isEmpty || isValidGtin(s)) return null;
-                      return 'Kein gültiger Barcode';
+                      final code = v?.trim() ?? '';
+                      if (code.isEmpty || isValidGtin(code)) return null;
+                      return s.barcodeInvalid;
                     },
                     onChanged: (_) => setState(() {}),
                     onFieldSubmitted: (_) => _lookup(),
@@ -274,14 +271,14 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
                   )
                 else
                   IconButton.filledTonal(
-                    tooltip: 'Online nachschlagen',
+                    tooltip: s.lookupOnline,
                     onPressed: _lookup,
                     icon: const Icon(Icons.search),
                   ),
                 if (!kIsWeb) ...[
                   const SizedBox(width: 4),
                   IconButton.filledTonal(
-                    tooltip: 'Barcode scannen',
+                    tooltip: s.scanBarcode,
                     onPressed: _looking ? null : _scan,
                     icon: const Icon(Icons.qr_code_scanner),
                   ),
@@ -303,21 +300,18 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
               controller: _name,
               textCapitalization: TextCapitalization.sentences,
               maxLength: 60,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                counterText: '',
-              ),
+              decoration: InputDecoration(labelText: s.name, counterText: ''),
               validator: (v) =>
-                  (v?.trim().isEmpty ?? true) ? 'Bitte einen Namen' : null,
+                  (v?.trim().isEmpty ?? true) ? s.nameMissing : null,
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<Category>(
               initialValue: _category,
               key: ValueKey(_category),
-              decoration: const InputDecoration(labelText: 'Bereich'),
+              decoration: InputDecoration(labelText: s.area),
               items: [
                 for (final c in Category.values)
-                  DropdownMenuItem(value: c, child: Text(c.label)),
+                  DropdownMenuItem(value: c, child: Text(s.category(c))),
               ],
               onChanged: (c) => setState(() => _category = c ?? _category),
             ),
@@ -327,9 +321,9 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
                 controller: _unit,
                 maxLength: 20,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  labelText: 'Einheit',
-                  helperText: 'z. B. Flasche, Dose, Packung, Stück',
+                decoration: InputDecoration(
+                  labelText: s.unit,
+                  helperText: s.unitHelper,
                   counterText: '',
                 ),
               ),
@@ -342,12 +336,12 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
                 ),
                 inputFormatters: decimal,
                 decoration: InputDecoration(
-                  labelText: 'Liter pro ${_unitLabel()}',
+                  labelText: s.litersPer(_unitLabel()),
                 ),
                 validator: (v) {
                   final x = parseDecimal(v ?? '');
-                  if (x == null || x <= 0) return 'Bitte Liter angeben';
-                  if (x > 1000) return 'Bitte prüfen (höchstens 1000 l)';
+                  if (x == null || x <= 0) return s.litersMissing;
+                  if (x > 1000) return s.litersTooHigh;
                   return null;
                 },
               ),
@@ -361,20 +355,20 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
                 ),
                 inputFormatters: decimal,
                 decoration: InputDecoration(
-                  labelText: 'Kilokalorien pro ${_unitLabel()}',
-                  helperText: 'steht auf der Packung (kcal je 100 g × Gewicht)',
+                  labelText: s.kcalPer(_unitLabel()),
+                  helperText: s.kcalHelper,
                 ),
                 validator: (v) {
                   final x = parseDecimal(v ?? '');
-                  if (x == null || x <= 0) return 'Bitte kcal angeben';
-                  if (x > 50000) return 'Bitte prüfen (sehr hoch)';
+                  if (x == null || x <= 0) return s.kcalMissing;
+                  if (x > 50000) return s.kcalTooHigh;
                   return null;
                 },
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Muss gekocht werden'),
-                subtitle: const Text('zählt bei Stromausfall nur mit Kocher'),
+                title: Text(s.needsCooking),
+                subtitle: Text(s.needsCookingHint),
                 value: _needsCooking,
                 onChanged: (v) => setState(() => _needsCooking = v),
               ),
@@ -387,14 +381,14 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
                 controller: _target,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Sollmenge',
-                  helperText: 'wie viele du vorrätig haben möchtest',
+                decoration: InputDecoration(
+                  labelText: s.targetQty,
+                  helperText: s.targetQtyHelper,
                 ),
                 validator: (v) {
                   final x = int.tryParse(v?.trim() ?? '');
-                  if (x == null || x < 1) return 'Mindestens 1';
-                  if (x > 999) return 'Höchstens 999';
+                  if (x == null || x < 1) return s.atLeastOne;
+                  if (x > 999) return s.atMost999;
                   return null;
                 },
               ),
@@ -403,9 +397,9 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Expanded(child: Text('Davon jetzt vorhanden')),
+                  Expanded(child: Text(s.haveNow)),
                   IconButton(
-                    tooltip: 'Weniger',
+                    tooltip: s.less,
                     onPressed: _initialQty > 0
                         ? () => setState(() => _initialQty--)
                         : null,
@@ -420,7 +414,7 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Mehr',
+                    tooltip: s.more,
                     onPressed: _initialQty < 99
                         ? () => setState(() => _initialQty++)
                         : null,
@@ -432,15 +426,11 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _looking ? null : _save,
-              child: Text(editing ? 'Speichern' : 'Artikel anlegen'),
+              child: Text(editing ? s.save : s.createItem),
             ),
             if (_fromOff || _barcode.text.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text(
-                'Produktdaten: Open Food Facts, Datenbank unter Open '
-                'Database License (ODbL). Angaben ohne Gewähr.',
-                style: theme.textTheme.bodySmall,
-              ),
+              Text(s.offLicense, style: theme.textTheme.bodySmall),
             ],
           ],
         ),
@@ -450,6 +440,6 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
 
   String _unitLabel() {
     final u = _unit.text.trim();
-    return u.isEmpty ? 'Stück' : u;
+    return u.isEmpty ? _s.defaultUnit : u;
   }
 }
