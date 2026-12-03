@@ -49,4 +49,30 @@ void main() {
       expect(rect.width * rect.height, greaterThan(0.004));
     }
   });
+
+  test('Füllstufen aus der Abdeckung', () {
+    expect(fillLevel(0), 0);
+    expect(fillLevel(0.1), 1);
+    expect(fillLevel(0.5), 2);
+    expect(fillLevel(0.8), 3);
+    expect(fillLevel(1), 4);
+    expect(fillLevel(1.7), 4);
+  });
+
+  test('Jede Füllstands-Ebene existiert als WebP, alles zusammen klein', () {
+    expect(pantryLayout.fillLayers.keys, containsAll(Category.values));
+    var total = File(pantryLayout.background!).lengthSync();
+    for (final category in pantryLayout.fillLayers.keys) {
+      expect(pantryLayout.fillLayerAsset(category, 0), isNull);
+      for (var level = 1; level <= 4; level++) {
+        final file = File(pantryLayout.fillLayerAsset(category, level)!);
+        expect(file.existsSync(), isTrue, reason: file.path);
+        final bytes = file.readAsBytesSync();
+        expect(String.fromCharCodes(bytes.sublist(8, 12)), 'WEBP');
+        total += bytes.length;
+      }
+    }
+    // Web (GitHub Pages): Raum samt Ebenen unter 1,5 MB.
+    expect(total, lessThan(1536 * 1024));
+  });
 }
