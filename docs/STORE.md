@@ -14,7 +14,7 @@ Der Code für den Kauf ist fertig. Damit echte Käufe funktionieren, braucht es 
 
 ## App Store Connect
 
-1. App anlegen (Bundle-ID wie in Xcode, derzeit `de.vorratskammer.vorratskammer`).
+1. App anlegen (Bundle-ID wie in Xcode, `de.vorratskammer.app`).
 2. Funktionen → In-App-Käufe → „+“ → Nicht-Verbrauchsartikel, Produkt-ID `pro`.
 3. Preis, Lokalisierung (Deutsch) und einen Screenshot für die Prüfung hinterlegen.
 4. In Xcode beim Target „Runner“ unter *Signing & Capabilities* die Fähigkeit **In-App Purchase** hinzufügen.
@@ -22,7 +22,7 @@ Der Code für den Kauf ist fertig. Damit echte Käufe funktionieren, braucht es 
 
 ## Google Play Console
 
-1. App anlegen (Paketname `de.vorratskammer.vorratskammer`).
+1. App anlegen (Paketname `de.vorratskammer.app`).
 2. Einen ersten Build in einen internen Test-Track hochladen (Play zeigt Produkte erst danach an).
 3. Monetarisieren → Produkte → In-App-Produkte → Produkt-ID `pro`, Preis 6,99 €, aktivieren.
 4. Unter *Lizenztests* das eigene Google-Konto eintragen, damit Testkäufe nichts kosten.
