@@ -7,6 +7,9 @@ import '../detail_card/category_info.dart';
 import '../detail_card/detail_sheet.dart';
 import '../../domain/scenarios/scenario.dart';
 import '../../state/providers.dart';
+import '../kitchen/kitchen_screen.dart';
+import '../medicine/medicine_cabinet_screen.dart';
+import '../outdoor/outdoor_screen.dart';
 import 'pantry_painter.dart';
 import 'room_layout.dart';
 
@@ -107,6 +110,16 @@ class RoomView extends ConsumerWidget {
                             ratio: result?.coverageOf(category) ?? 0,
                           ),
                         ),
+                      ),
+                    // Türen zu Küche und Außenbereich liegen obenauf.
+                    for (final MapEntry(key: door, value: rect)
+                        in room.doors.entries)
+                      Positioned(
+                        left: rect.left * size.width,
+                        top: rect.top * size.height,
+                        width: rect.width * size.width,
+                        height: rect.height * size.height,
+                        child: _DoorHotspot(door: door),
                       ),
                   ],
                 ),
@@ -214,7 +227,11 @@ class _Hotspot extends ConsumerWidget {
         child: InkWell(
           key: ValueKey('hotspot-${category.name}'),
           borderRadius: BorderRadius.circular(12),
-          onTap: () => showCategorySheet(context, category),
+          // Die Hausapotheke öffnet den Schrank, alle anderen Bereiche die
+          // Detailkarte.
+          onTap: () => category == Category.health
+              ? showMedicineCabinet(context)
+              : showCategorySheet(context, category),
           child: Ink(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
@@ -264,6 +281,86 @@ class _Hotspot extends ConsumerWidget {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tür im Raumbild: dezentes Schild mit Symbol und Namen des Nebenraums.
+class _DoorHotspot extends ConsumerWidget {
+  const _DoorHotspot({required this.door});
+
+  final RoomDoor door;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final (name, icon) = switch (door) {
+      RoomDoor.kitchen => (s.doorKitchen, Icons.soup_kitchen_outlined),
+      RoomDoor.outdoor => (s.doorOutdoor, Icons.yard_outlined),
+    };
+    return Semantics(
+      button: true,
+      label: s.doorLabel(name),
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: ValueKey('door-${door.name}'),
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => switch (door) {
+            RoomDoor.kitchen => showKitchen(context),
+            RoomDoor.outdoor => showOutdoor(context),
+          },
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // Schmale Türen (Handy): nur das Symbol, der Name steht im
+              // Tooltip und für Screenreader im Label.
+              final compact = box.maxWidth < 64;
+              return Align(
+                alignment: const Alignment(0, -0.2),
+                child: Tooltip(
+                  message: name,
+                  // Langer Name auf mittlerer Breite: verkleinern statt
+                  // überlaufen.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 5 : 7,
+                        vertical: compact ? 5 : 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xEBFFFFFF),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x33000000), blurRadius: 4),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(icon, size: 15, color: AppColors.seed),
+                          if (!compact) ...[
+                            const SizedBox(width: 3),
+                            Text(
+                              name,
+                              style: const TextStyle(
+                                color: Color(0xFF2F3B2E),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),

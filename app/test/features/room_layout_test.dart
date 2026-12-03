@@ -75,4 +75,28 @@ void main() {
     // Web (GitHub Pages): Raum samt Ebenen unter 1,5 MB.
     expect(total, lessThan(1536 * 1024));
   });
+
+  test(
+    'Türen zu Küche und Draußen liegen im Bild und verdecken kaum etwas',
+    () {
+      expect(pantryLayout.doors.keys, containsAll(RoomDoor.values));
+      for (final door in pantryLayout.doors.values) {
+        expect(door.left, greaterThanOrEqualTo(0));
+        expect(door.top, greaterThanOrEqualTo(0));
+        expect(door.right, lessThanOrEqualTo(1));
+        expect(door.bottom, lessThanOrEqualTo(1));
+        // Groß genug zum Antippen: auf einem 360 dp breiten Handy ≥ 28 dp.
+        expect(door.width * 360, greaterThanOrEqualTo(28));
+        for (final spot in pantryLayout.hotspots.values) {
+          final overlap = door.intersect(spot);
+          if (overlap.width <= 0 || overlap.height <= 0) continue;
+          // Höchstens ein schmaler Rand überlappt mit einem Bereich.
+          expect(
+            overlap.width * overlap.height,
+            lessThan(0.05 * spot.width * spot.height),
+          );
+        }
+      }
+    },
+  );
 }
