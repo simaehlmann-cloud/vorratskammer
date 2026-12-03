@@ -8,11 +8,15 @@
   },
   "defaultDays": 7,
   "minDays": 3,
-  "dayOptions": [3, 7, 14],
+  "dayOptions": [
+    3,
+    7,
+    14
+  ],
   "water": {
     "litersPerAdultDay": 3.0,
-    "verified": false,
-    "note": "BWL: „9 Liter Wasser pro Person“ (3 Tage à 3 l) plus weitere Getränke, Notvorrat „für sieben Tage“. Die App rechnet 3 l pro Tag über die ganze Dauer – strenger als das BWL, vor Release abstimmen."
+    "verified": true,
+    "note": "BWL: „9 Liter Wasser pro Person“ = 3 Tage à 3 l (Mindestbedarf zum Trinken und Kochen). Die App rechnet die 3 l/Tag über die gewählte Dauer."
   },
   "energy": {
     "kcalPerAdultDay": 2200,
@@ -22,15 +26,31 @@
   "memberFactors": {
     "verified": false,
     "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
-    "adult": { "water": 1.0, "energy": 1.0 },
-    "child": { "water": 0.75, "energy": 0.75 },
-    "baby": { "water": 0.5, "energy": 0.4 }
+    "adult": {
+      "water": 1.0,
+      "energy": 1.0
+    },
+    "child": {
+      "water": 0.75,
+      "energy": 0.75
+    },
+    "baby": {
+      "water": 0.5,
+      "energy": 0.4
+    }
   },
   "pets": {
     "verified": false,
     "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
-    "dog": { "waterLitersPerDay": 0.6 },
-    "cat": { "waterLitersPerDay": 0.2 },
-    "small": { "waterLitersPerDay": 0.05 }
-  }
+    "dog": {
+      "waterLitersPerDay": 0.6
+    },
+    "cat": {
+      "waterLitersPerDay": 0.2
+    },
+    "small": {
+      "waterLitersPerDay": 0.05
+    }
+  },
+  "hint": "Schweizer Empfehlung (BWL): 3 Liter Wasser pro Person und Tag. Deutschland rechnet mit 2 Liter, Österreich mit 2,5 Liter – die Schweiz ist hier strenger."
 }

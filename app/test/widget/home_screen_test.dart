@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:vorratskammer/data/app_data.dart';
 import 'package:vorratskammer/data/open_food_facts/off_client.dart';
 import 'package:vorratskammer/data/purchase/pro_store.dart';
 import 'package:vorratskammer/data/reminders/reminder_scheduler.dart';
@@ -29,13 +30,16 @@ void main() {
     http.Client? off,
     ReminderScheduler? scheduler,
     ProStore? proStore,
+    AppData? appDataOverride,
   }) async {
     await tester.binding.setSurfaceSize(const Size(430, 932));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final container = ProviderContainer(
       overrides: [
         todayProvider.overrideWithValue(today),
-        appDataProvider.overrideWithValue(AsyncValue.data(appData)),
+        appDataProvider.overrideWithValue(
+          AsyncValue.data(appDataOverride ?? appData),
+        ),
         initialStateProvider.overrideWithValue(
           PersistedState(onboarded: onboarded),
         ),
@@ -460,5 +464,19 @@ void main() {
     expect(c.read(householdProvider).country, 'at');
     expect(c.read(householdProvider).targetDays, 14);
     expect(c.read(countryProvider), 'at');
+  });
+
+  testWidgets('Schweiz zeigt Hinweis zur strengeren Wasserempfehlung', (
+    tester,
+  ) async {
+    final ch = loadTestAppData(country: 'ch');
+    final c = await pumpApp(tester, appDataOverride: ch);
+    c
+        .read(householdProvider.notifier)
+        .update((h) => h.copyWith(country: 'ch', targetDays: 7));
+    await tester.tap(find.byTooltip('Haushalt'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Schweizer Empfehlung'), findsOneWidget);
+    expect(find.textContaining('Österreich mit 2,5 Liter'), findsOneWidget);
   });
 }
