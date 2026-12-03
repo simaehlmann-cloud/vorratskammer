@@ -51,7 +51,10 @@ class InventoryListView extends ConsumerWidget {
             ),
           ),
           for (final item in catalog.inCategory(c))
-            if (item.relevantIn(scenario)) ItemRow(item: item),
+            if (item.relevantIn(scenario) && !item.optional)
+              ItemRow(item: item),
+          for (final item in catalog.inCategory(c))
+            if (item.relevantIn(scenario) && item.optional) ItemRow(item: item),
         ],
       ],
     );

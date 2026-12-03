@@ -108,8 +108,19 @@ class CategoryDetail extends ConsumerWidget {
         for (final item
             in catalog
                 .inCategory(category)
-                .where((i) => i.relevantIn(scenario)))
+                .where((i) => i.relevantIn(scenario) && !i.optional))
           ItemRow(item: item),
+        if (catalog.inCategory(category).any((i) => i.optional)) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text(s.optionalHeader, style: theme.textTheme.titleSmall),
+          ),
+          for (final item
+              in catalog
+                  .inCategory(category)
+                  .where((i) => i.relevantIn(scenario) && i.optional))
+            ItemRow(item: item),
+        ],
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: OutlinedButton.icon(

@@ -48,18 +48,6 @@ List<Gap> computeGaps({
     );
   }
 
-  if (scenario == Scenario.blackout &&
-      !result.hasCookingSetup &&
-      result.kcalExcludedByScenario > 0) {
-    gaps.add(
-      Gap(
-        category: Category.energy,
-        title: s.gapStoveTitle,
-        hint: s.gapStoveHint,
-      ),
-    );
-  }
-
   if (focus.contains(Category.food) && result.kcalMissing > 0) {
     gaps.add(
       Gap(
@@ -73,13 +61,24 @@ List<Gap> computeGaps({
     );
   }
 
+  if (focus.contains(Category.energy) && !result.hasCookingSetup) {
+    gaps.add(
+      Gap(
+        category: Category.energy,
+        title: s.gapStoveTitle,
+        hint: s.gapStoveHint,
+      ),
+    );
+  }
+
   // Ausstattung: jeder Artikel mit Soll einzeln, damit die Liste
   // direkt im Laden abgehakt werden kann.
   for (final c in Category.values) {
     if (c == Category.water || c == Category.food) continue;
     if (!focus.contains(c)) continue;
     for (final item in catalog.inCategory(c)) {
-      if (!item.relevantIn(scenario)) continue;
+      if (!item.relevantIn(scenario) || item.optional) continue;
+      if (item.role != ItemRole.none) continue; // Kochstelle, s. o.
       final target = item.target ?? 1;
       var have = 0.0;
       for (final b in batches) {

@@ -168,8 +168,11 @@
       "en": {
         "name": "Camping stove",
         "unit": "piece",
-        "unitPlural": "pieces"
-      }
+        "unitPlural": "pieces",
+        "note": "Use indoors only with good ventilation and if the maker allows it, never unattended. Carbon monoxide is odorless and deadly."
+      },
+      "cookingSet": "camping",
+      "note": "Nur bei guter Belüftung und nach Herstellerangabe drinnen nutzen, nie unbeaufsichtigt. Kohlenmonoxid ist geruchlos und lebensgefährlich."
     },
     {
       "id": "gas_cartridge",
@@ -181,6 +184,70 @@
         "name": "Gas canister",
         "unit": "piece",
         "unitPlural": "pieces"
+      },
+      "cookingSet": "camping"
+    },
+    {
+      "id": "spirit_stove",
+      "category": "energy",
+      "name": "Spirituskocher / Fondue-Rechaud",
+      "unit": "Stück",
+      "role": "stove",
+      "cookingSet": "spirit",
+      "note": "Kleine Kochstelle, die je nach Modell auch drinnen erlaubt ist. Fenster öffnen, feuerfeste Unterlage, nie unbeaufsichtigt.",
+      "en": {
+        "name": "Alcohol stove / fondue burner",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "A small stove that some models allow indoors. Open a window, use a fireproof base, never leave unattended."
+      }
+    },
+    {
+      "id": "spirit_fuel",
+      "category": "energy",
+      "name": "Brennspiritus oder Brennpaste",
+      "unit": "Flasche",
+      "unitPlural": "Flaschen",
+      "role": "fuel",
+      "cookingSet": "spirit",
+      "note": "Kühl, aufrecht und außer Reichweite von Kindern lagern.",
+      "en": {
+        "name": "Stove fuel or fuel gel",
+        "unit": "bottle",
+        "unitPlural": "bottles",
+        "note": "Store cool, upright and out of reach of children."
+      }
+    },
+    {
+      "id": "gas_grill",
+      "category": "energy",
+      "name": "Gasgrill (nur im Freien)",
+      "unit": "Stück",
+      "role": "stove",
+      "cookingSet": "grill",
+      "origin": "C",
+      "note": "Ersetzt mit gefüllter Gasflasche den Campingkocher. Nur im Freien betreiben, nie in Wohnung, Garage, Zelt oder Wintergarten: Kohlenmonoxid ist geruchlos und tödlich. Nie zum Heizen verwenden.",
+      "en": {
+        "name": "Gas grill (outdoors only)",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "With a full propane tank it replaces the camping stove. Only use outdoors, never in the home, garage, tent or sunroom: carbon monoxide is odorless and deadly. Never use it for heating."
+      }
+    },
+    {
+      "id": "propane_bottle",
+      "category": "energy",
+      "name": "Gasflasche (gefüllt)",
+      "unit": "Stück",
+      "role": "fuel",
+      "cookingSet": "grill",
+      "origin": "C",
+      "note": "Aufrecht, kühl und gut belüftet lagern, nicht im Keller oder unter Erdgleiche: Gas ist schwerer als Luft.",
+      "en": {
+        "name": "Propane tank (full)",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Store upright, cool and well ventilated, not in a basement or below ground level: the gas is heavier than air."
       }
     },
     {
@@ -208,6 +275,20 @@
       }
     },
     {
+      "id": "matches",
+      "category": "energy",
+      "name": "Streichhölzer oder Feuerzeug",
+      "unit": "Stück",
+      "target": 2,
+      "note": "Zum Anzünden von Kerzen und Kocher. Kerzen nie unbeaufsichtigt brennen lassen.",
+      "en": {
+        "name": "Matches or lighter",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "For lighting candles and stoves. Never leave candles burning unattended."
+      }
+    },
+    {
       "id": "batteries_aa",
       "category": "energy",
       "name": "Batterien AA",
@@ -228,7 +309,96 @@
       "en": {
         "name": "Power bank",
         "unit": "piece",
-        "unitPlural": "pieces"
+        "unitPlural": "pieces",
+        "note": "Recharge every few months; do not store fully charged or empty for long. Stop using damaged batteries. The half-yearly supply check reminds you."
+      },
+      "note": "Alle paar Monate nachladen, nicht dauerhaft voll oder leer lagern. Beschädigte Akkus nicht mehr verwenden. Die App erinnert beim halbjährlichen Vorrats-Check daran."
+    },
+    {
+      "id": "blankets",
+      "category": "energy",
+      "name": "Warme Decken oder Schlafsäcke",
+      "unit": "Stück",
+      "target": 2,
+      "note": "Fällt die Heizung aus, einen Raum gemeinsam warm halten. Das ist sicherer als jedes Ersatzheizen.",
+      "en": {
+        "name": "Warm blankets or sleeping bags",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "If the heating fails, keep one room warm together. That is safer than any improvised heating."
+      }
+    },
+    {
+      "id": "fire_extinguisher",
+      "category": "energy",
+      "name": "Feuerlöscher oder Löschspray",
+      "unit": "Stück",
+      "target": 1,
+      "note": "Mit Kerzen und Ersatzkochern steigt das Brandrisiko. Rauchmelder mit Batterie funktionieren auch ohne Strom.",
+      "en": {
+        "name": "Fire extinguisher or spray",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Candles and backup stoves raise the fire risk. Battery smoke alarms work without power."
+      }
+    },
+    {
+      "id": "co_detector",
+      "category": "energy",
+      "name": "CO-Melder (Batterie)",
+      "unit": "Stück",
+      "optional": true,
+      "note": "Warnt vor Kohlenmonoxid. Sinnvoll bei Kaminofen, Gasgeräten oder Notstromaggregat in der Nähe.",
+      "en": {
+        "name": "CO detector (battery)",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Warns of carbon monoxide. Useful with a wood stove, gas appliances or a generator nearby."
+      }
+    },
+    {
+      "id": "power_station",
+      "category": "energy",
+      "name": "Powerstation (Akku), ggf. mit Solarpanel",
+      "unit": "Stück",
+      "optional": true,
+      "origin": "C",
+      "note": "Lädt Handy, Radio und Lampen leise und ohne Abgase. Für Wohnungen meist die bessere Wahl als ein Aggregat. Nicht in praller Sonne lagern, halb geladen aufbewahren.",
+      "en": {
+        "name": "Portable power station, ideally with solar panel",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Charges phones, radio and lamps quietly and without fumes. Usually a better choice than a generator for apartments. Do not store in direct sun; keep it half charged."
+      }
+    },
+    {
+      "id": "generator",
+      "category": "energy",
+      "name": "Notstromaggregat",
+      "unit": "Stück",
+      "optional": true,
+      "origin": "C",
+      "note": "Nur im Freien mit Abstand zu Fenstern und Türen betreiben (Kohlenmonoxid). Ins Hausnetz nur über eine vom Fachbetrieb installierte Einspeisung. Kraftstoffvorrat und Lärm bedenken.",
+      "en": {
+        "name": "Generator",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Only run it outdoors, away from windows and doors (carbon monoxide). Connect to the house wiring only through a transfer switch installed by an electrician. Plan for fuel and noise."
+      }
+    },
+    {
+      "id": "fuel_canister",
+      "category": "energy",
+      "name": "Kraftstoff im Reservekanister",
+      "unit": "Kanister",
+      "unitPlural": "Kanister",
+      "optional": true,
+      "note": "Nur zugelassene Kanister. Die erlaubte Menge in Garage und Keller ist begrenzt (in Deutschland meist bis 20 l in der Garage, in Wohnräumen deutlich weniger). Benzin altert: regelmäßig verbrauchen und ersetzen. Tank im Auto nie fast leer fahren.",
+      "en": {
+        "name": "Fuel in a spare can",
+        "unit": "can",
+        "unitPlural": "cans",
+        "note": "Use approved cans only. The amount you may store in a garage or basement is limited by local rules. Gasoline ages: use and replace it regularly. Never let the car tank run nearly empty."
       }
     },
     {
@@ -241,6 +411,22 @@
         "name": "Hand-crank or battery radio",
         "unit": "piece",
         "unitPlural": "pieces"
+      }
+    },
+    {
+      "id": "pmr_radios",
+      "category": "info",
+      "name": "PMR-Funkgeräte",
+      "unit": "Paar",
+      "unitPlural": "Paare",
+      "optional": true,
+      "origin": "C",
+      "note": "Kontakt in Familie und Nachbarschaft ohne Handynetz, über kurze Strecken. In der EU nur PMR446-Geräte verwenden.",
+      "en": {
+        "name": "Two-way radios (PMR/FRS)",
+        "unit": "pair",
+        "unitPlural": "pairs",
+        "note": "Short-range contact with family and neighbors without a cell network. In the EU use PMR446 devices only."
       }
     },
     {
@@ -325,6 +511,50 @@
       }
     },
     {
+      "id": "toilet_bags",
+      "category": "health",
+      "name": "Notfall-Toilettenbeutel",
+      "unit": "Packung",
+      "unitPlural": "Packungen",
+      "target": 1,
+      "note": "Ohne Wasser oder Strom kann die Toilettenspülung ausfallen, in Hochhäusern auch durch fehlende Pumpen. Beutel dicht verschließen.",
+      "en": {
+        "name": "Emergency toilet bags",
+        "unit": "pack",
+        "unitPlural": "packs",
+        "note": "Without water or power the toilet may not flush, in high-rises also because pumps stop. Seal the bags tightly."
+      }
+    },
+    {
+      "id": "masks",
+      "category": "health",
+      "name": "Atemschutzmasken (FFP2)",
+      "unit": "Stück",
+      "target": 10,
+      "note": "Bei Rauch, Staub und Infekten.",
+      "en": {
+        "name": "Face masks (N95/FFP2)",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "For smoke, dust and infections."
+      }
+    },
+    {
+      "id": "water_filter",
+      "category": "water",
+      "name": "Wasserfilter oder Entkeimungstabletten",
+      "unit": "Stück",
+      "optional": true,
+      "origin": "C",
+      "note": "Macht Regen- oder Leitungswasser hygienisch nutzbarer. Filter entfernen keine Chemikalien. Behörden empfehlen vor allem Abkochen.",
+      "en": {
+        "name": "Water filter or purification tablets",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Makes rain or tap water safer to use. Filters do not remove chemicals. Authorities mainly recommend boiling."
+      }
+    },
+    {
       "id": "doc_folder",
       "category": "documents",
       "name": "Dokumentenmappe angelegt",
@@ -406,6 +636,20 @@
       "en": {
         "name": "Bank and pension documents",
         "unit": "done"
+      }
+    },
+    {
+      "id": "doc_phone_numbers",
+      "category": "documents",
+      "name": "Wichtige Telefonnummern auf Papier",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "note": "Notruf, Hausarzt, Giftnotruf, Familie und Nachbarn. Das Handy kann leer sein.",
+      "en": {
+        "name": "Important phone numbers on paper",
+        "unit": "done",
+        "note": "Emergency numbers, doctor, poison control, family and neighbors. Your phone may be dead."
       }
     },
     {

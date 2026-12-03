@@ -17,6 +17,9 @@ enum Category {
 /// Besondere Rolle eines Artikels in der Berechnung.
 enum ItemRole { none, stove, fuel }
 
+/// Woher die Empfehlung stammt: Behörde oder Vorsorge-Community.
+enum ItemOrigin { authority, community }
+
 /// Artikelvorlage aus dem Katalog (`assets/catalog/<land>.json`).
 class CatalogItem {
   const CatalogItem({
@@ -34,6 +37,10 @@ class CatalogItem {
     this.scenarios = const {},
     this.isCustom = false,
     this.barcode,
+    this.cookingSet,
+    this.optional = false,
+    this.note,
+    this.origin = ItemOrigin.authority,
   }) : _unitPlural = unitPlural ?? unit;
 
   final String id;
@@ -78,6 +85,20 @@ class CatalogItem {
   /// EAN/GTIN, wenn per Barcode angelegt.
   final String? barcode;
 
+  /// Kocher und Brennstoff gehören zusammen (z. B. `camping`: Kocher +
+  /// Kartusche, `grill`: Gasgrill + Gasflasche). Kochen ohne Strom geht,
+  /// sobald zu einem Set beides da ist.
+  final String? cookingSet;
+
+  /// Ergänzung: erklärt und erfassbar, zählt aber nicht zur Abdeckung und
+  /// erscheint nicht als Lücke (z. B. Notstromaggregat).
+  final bool optional;
+
+  /// Erläuterung oder Sicherheitshinweis, in der Sprache des Katalogs.
+  final String? note;
+
+  final ItemOrigin origin;
+
   String get unitPlural => _unitPlural;
 
   Map<String, dynamic> toJson() => {
@@ -95,6 +116,10 @@ class CatalogItem {
     if (scenarios.isNotEmpty) 'scenarios': [for (final s in scenarios) s.name],
     if (isCustom) 'custom': true,
     if (barcode != null) 'barcode': barcode,
+    if (cookingSet != null) 'cookingSet': cookingSet,
+    if (optional) 'optional': true,
+    if (note != null) 'note': note,
+    if (origin == ItemOrigin.community) 'origin': 'C',
   };
 
   /// `null`, wenn der Eintrag beschädigt ist (nur für gespeicherte eigene
@@ -126,6 +151,10 @@ class CatalogItem {
     },
     isCustom: json['custom'] == true,
     barcode: json['barcode'] as String?,
+    cookingSet: json['cookingSet'] as String?,
+    optional: json['optional'] == true,
+    note: json['note'] as String?,
+    origin: json['origin'] == 'C' ? ItemOrigin.community : ItemOrigin.authority,
   );
 }
 
@@ -168,7 +197,7 @@ class Catalog {
     if (overlay is! Map<String, dynamic>) return item;
     return {
       ...item,
-      for (final key in const ['name', 'unit', 'unitPlural'])
+      for (final key in const ['name', 'unit', 'unitPlural', 'note'])
         if (overlay[key] is String) key: overlay[key],
       // Ohne eigene Mehrzahl gilt die Einzahl der Übersetzung.
       if (overlay['unit'] is String && overlay['unitPlural'] is! String)

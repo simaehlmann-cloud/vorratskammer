@@ -267,6 +267,12 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).last,
     );
+    // Mittig holen, nicht unter dem Hinweis am unteren Rand antippen.
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Rucksack griffbereit')),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Rucksack griffbereit'));
     await tester.pumpAndSettle();
     expect(c.read(inventoryProvider).single.itemId, 'bag_ready');
@@ -632,5 +638,31 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('language-flag')));
     await tester.pumpAndSettle();
     expect(find.text('0 von 10 Tagen versorgt'), findsOneWidget);
+  });
+
+  testWidgets('Ergänzungen mit Hinweis: Aggregat zählt nicht zum Ziel', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('hotspot-energy')));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Notstromaggregat'),
+      300,
+      scrollable: sheet,
+    );
+    expect(find.text('Ergänzungen (zählen nicht zum Ziel)'), findsOneWidget);
+    await tester.tap(find.byTooltip('Hinweis zu Notstromaggregat'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nur im Freien'), findsOneWidget);
+    expect(find.textContaining('Vorsorge-Community'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    final before = c.read(supplyResultProvider)!.coverageOf(Category.energy);
+    c.read(inventoryProvider.notifier).adjust('generator', 1);
+    await tester.pumpAndSettle();
+    expect(c.read(supplyResultProvider)!.coverageOf(Category.energy), before);
   });
 }

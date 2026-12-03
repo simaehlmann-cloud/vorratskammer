@@ -30,8 +30,10 @@ class ItemRow extends ConsumerWidget {
     final notes = <String>[
       if (item.liters > 0) s.perUnitWater(item.liters, item.unit),
       if (item.kcal > 0) s.perUnitKcal(item.kcal, item.unit),
-      if (item.target != null) s.target(item.target!),
+      if (item.target != null && !item.optional) s.target(item.target!),
+      if (item.optional) s.optionalTag,
     ];
+    final info = item.note == null ? null : _InfoButton(item: item);
 
     final blackoutBlocked =
         scenario == Scenario.blackout &&
@@ -51,7 +53,7 @@ class ItemRow extends ConsumerWidget {
                 onPressed: () => showCustomItemScreen(context, existing: item),
                 icon: const Icon(Icons.edit_outlined),
               )
-            : null,
+            : info,
         onChanged: (v) {
           if (v == true && !done) notifier.adjust(item.id, 1);
           if (v == false && done) notifier.adjust(item.id, -qty);
@@ -76,6 +78,7 @@ class ItemRow extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          ?info,
           IconButton(
             tooltip: s.decrease(item.name),
             onPressed: qty > 0 ? () => notifier.adjust(item.id, -1) : null,
@@ -96,6 +99,50 @@ class ItemRow extends ConsumerWidget {
             icon: const Icon(Icons.add_circle_outline),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Zeigt Erläuterung bzw. Sicherheitshinweis und die Herkunft der
+/// Empfehlung.
+class _InfoButton extends ConsumerWidget {
+  const _InfoButton({required this.item});
+
+  final CatalogItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return IconButton(
+      tooltip: s.about(item.name),
+      visualDensity: VisualDensity.compact,
+      icon: const Icon(Icons.info_outline),
+      onPressed: () => showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(item.name),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(item.note!),
+              const SizedBox(height: 12),
+              Text(
+                item.origin == ItemOrigin.community
+                    ? s.originCommunity
+                    : s.originAuthority,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(s.ok),
+            ),
+          ],
+        ),
       ),
     );
   }
