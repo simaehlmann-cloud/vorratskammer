@@ -15,6 +15,7 @@ class CountryStandard {
     required this.memberFactors,
     required this.petWaterLitersPerDay,
     required this.unverifiedValues,
+    this.hint,
   });
 
   final String country;
@@ -37,6 +38,10 @@ class CountryStandard {
   /// Namen der Werteblöcke, die noch nicht gegen die Quelle geprüft sind.
   /// Die UI zeigt dazu einen Hinweis an.
   final List<String> unverifiedValues;
+
+  /// Optionaler Hinweis, der beim Land angezeigt wird (z. B. wie es sich
+  /// von anderen Ländern unterscheidet).
+  final String? hint;
 
   factory CountryStandard.fromJson(Map<String, dynamic> json) {
     final source = json['source'] as Map<String, dynamic>;
@@ -89,6 +94,7 @@ class CountryStandard {
         PetType.small: petWater('small'),
       },
       unverifiedValues: unverified,
+      hint: json['hint'] as String?,
     );
   }
 }

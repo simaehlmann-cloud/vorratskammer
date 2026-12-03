@@ -49,6 +49,10 @@ class AboutScreen extends ConsumerWidget {
           if (std != null)
             section('Quelle der Empfehlungen', [
               Text(std.sourceName),
+              if (std.hint != null) ...[
+                const SizedBox(height: 4),
+                Text(std.hint!),
+              ],
               const SizedBox(height: 4),
               SelectableText(std.sourceUrl, style: theme.textTheme.bodySmall),
               const SizedBox(height: 4),
