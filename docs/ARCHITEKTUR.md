@@ -1,6 +1,6 @@
 # Architektur (Vorschlag)
 
-> Noch nicht umgesetzt. Diese Struktur ist ein Vorschlag für Phase 1 und wird erst nach „Go“ angelegt.
+> Seit Phase 0 teilweise umgesetzt in `app/`. Hinweis: Ab Flutter 3.50 kommt Material als Paket `material_ui` (`import 'package:material_ui/material_ui.dart'`).
 
 ## Stack
 

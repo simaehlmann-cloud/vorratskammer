@@ -2,13 +2,16 @@
 
 Grundsatz: erst Deutschland, ein Raum und eine belastbare Berechnung. Weitere Länder, Themes und Sync folgen, wenn echte Haushalte mit dem MVP zurechtkommen. Dauer pro Phase ist bewusst nicht geschätzt (Team und Zeitbudget offen).
 
-## Phase 0 – Fundament  *(läuft)*
+## Phase 0 – Fundament  *(Pull Request offen)*
 
 - [x] Repository, README, Konzept, Roadmap
-- [ ] Stack-Entscheidung (Empfehlung: Flutter)
-- [ ] Behördenwerte DE gegen Originalquellen prüfen, als versioniertes JSON festhalten
+- [x] Stack-Entscheidung: Flutter + Riverpod
+- [x] Behördenwerte DE als versioniertes JSON mit Quelle und Prüfstatus (`app/assets/standards/de.json`)
+- [ ] Offene Werte DE prüfen (kcal, Faktoren Kinder/Babys, Haustiere)
 - [ ] Stil des Raums festlegen (Blender-Entwurf, isometrisch, als 2D-Ebenen gerendert)
-- [ ] Klick-Prototyp des Raums (Figma oder Flutter-Spike)
+- [x] Klick-Prototyp des Raums in Flutter (gezeichneter Platzhalter), Listenansicht, Detailkarten
+- [x] Engpass-Berechnung inkl. Szenario Stromausfall, mit Unit- und Widget-Tests
+- [x] CI: Format, Analyse, Tests bei jedem Pull Request
 
 **Freigabe → Phase 1:** ausdrückliches „Go“ von Simon.
 

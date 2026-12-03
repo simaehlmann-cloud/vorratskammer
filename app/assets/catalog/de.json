@@ -1,0 +1,38 @@
+{
+  "version": "2026-12-03",
+  "note": "Standardartikel mit Richtwerten pro Einheit (Packungsangaben gängiger Produkte, gerundet).",
+  "items": [
+    { "id": "water_bottle_1_5", "category": "water", "name": "Wasser 1,5 l", "unit": "Flasche", "liters": 1.5 },
+    { "id": "water_canister_10", "category": "water", "name": "Wasserkanister 10 l", "unit": "Kanister", "liters": 10 },
+
+    { "id": "pasta_500", "category": "food", "name": "Nudeln 500 g", "unit": "Packung", "kcal": 1750, "needsCooking": true },
+    { "id": "rice_500", "category": "food", "name": "Reis 500 g", "unit": "Packung", "kcal": 1750, "needsCooking": true },
+    { "id": "oats_500", "category": "food", "name": "Haferflocken 500 g", "unit": "Packung", "kcal": 1850 },
+    { "id": "crispbread_250", "category": "food", "name": "Knäckebrot 250 g", "unit": "Packung", "kcal": 950 },
+    { "id": "stew_800", "category": "food", "name": "Eintopf-Konserve 800 g", "unit": "Dose", "kcal": 640 },
+    { "id": "beans_400", "category": "food", "name": "Bohnen-Konserve 400 g", "unit": "Dose", "kcal": 300 },
+    { "id": "fruit_can_400", "category": "food", "name": "Obst-Konserve 400 g", "unit": "Dose", "kcal": 280 },
+    { "id": "fish_can_200", "category": "food", "name": "Fisch-Konserve 200 g", "unit": "Dose", "kcal": 400 },
+    { "id": "nuts_200", "category": "food", "name": "Nüsse 200 g", "unit": "Packung", "kcal": 1250 },
+    { "id": "oil_1000", "category": "food", "name": "Speiseöl 1 l", "unit": "Flasche", "kcal": 8200 },
+
+    { "id": "stove", "category": "energy", "name": "Campingkocher", "unit": "Stück", "role": "stove" },
+    { "id": "gas_cartridge", "category": "energy", "name": "Gaskartusche", "unit": "Stück", "role": "fuel" },
+    { "id": "flashlight", "category": "energy", "name": "Taschenlampe", "unit": "Stück", "target": 1 },
+    { "id": "candles", "category": "energy", "name": "Kerzen", "unit": "Stück", "target": 10 },
+    { "id": "batteries_aa", "category": "energy", "name": "Batterien AA", "unit": "Stück", "target": 12 },
+    { "id": "powerbank", "category": "energy", "name": "Powerbank", "unit": "Stück", "target": 1 },
+
+    { "id": "crank_radio", "category": "info", "name": "Kurbel-/Batterieradio", "unit": "Stück", "target": 1 },
+
+    { "id": "first_aid_kit", "category": "health", "name": "Erste-Hilfe-Set", "unit": "Stück", "target": 1 },
+    { "id": "thermometer", "category": "health", "name": "Fieberthermometer", "unit": "Stück", "target": 1 },
+    { "id": "toilet_paper", "category": "health", "name": "Toilettenpapier", "unit": "Rolle", "target": 10 },
+    { "id": "soap", "category": "health", "name": "Seife", "unit": "Stück", "target": 2 },
+
+    { "id": "doc_folder", "category": "documents", "name": "Dokumentenmappe", "unit": "Stück", "target": 1 },
+    { "id": "cash_reserve", "category": "documents", "name": "Bargeldreserve", "unit": "vorhanden", "target": 1 },
+
+    { "id": "go_bag", "category": "goBag", "name": "Notfallrucksack gepackt", "unit": "Stück", "target": 1 }
+  ]
+}

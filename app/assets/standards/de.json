@@ -1,0 +1,36 @@
+{
+  "country": "DE",
+  "version": "2026-12-03",
+  "source": {
+    "name": "BLE/BBK – Vorratstabelle Ernährungsvorsorge (Flyer 2025)",
+    "url": "https://www.ernaehrungsvorsorge.de/fileadmin/SITE_MASTER/content/Dokumente/Flyer_Ernaehrungsvorsorge_2025.pdf",
+    "asOf": "2025-11"
+  },
+  "defaultDays": 10,
+  "minDays": 3,
+  "dayOptions": [3, 10, 14],
+  "water": {
+    "litersPerAdultDay": 2.0,
+    "verified": true,
+    "note": "Vorratstabelle: 20 l Getränke für 1 Person und 10 Tage."
+  },
+  "energy": {
+    "kcalPerAdultDay": 2200,
+    "verified": false,
+    "note": "Richtwert aus dem Konzept. In der Vorratstabelle nicht als Tageswert genannt – vor Release prüfen."
+  },
+  "memberFactors": {
+    "verified": false,
+    "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
+    "adult": { "water": 1.0, "energy": 1.0 },
+    "child": { "water": 0.75, "energy": 0.75 },
+    "baby": { "water": 0.5, "energy": 0.4 }
+  },
+  "pets": {
+    "verified": false,
+    "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
+    "dog": { "waterLitersPerDay": 0.6 },
+    "cat": { "waterLitersPerDay": 0.2 },
+    "small": { "waterLitersPerDay": 0.05 }
+  }
+}

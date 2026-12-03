@@ -1,0 +1,135 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../domain/inventory/catalog.dart';
+import '../detail_card/category_info.dart';
+import '../detail_card/detail_sheet.dart';
+import '../../state/providers.dart';
+import 'pantry_painter.dart';
+import 'room_layout.dart';
+
+/// Der interaktive Vorratsraum: Hintergrund + Klickflächen mit Ampel.
+class RoomView extends ConsumerWidget {
+  const RoomView({super.key, this.layout});
+
+  final RoomLayout? layout;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final room = layout ?? pantryLayout;
+    final result = ref.watch(supplyResultProvider);
+
+    return Align(
+      alignment: Alignment.topCenter,
+      child: AspectRatio(
+        aspectRatio: room.aspectRatio,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final size = box.biggest;
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: ExcludeSemantics(
+                      child: CustomPaint(painter: PantryPainter()),
+                    ),
+                  ),
+                  for (final MapEntry(key: category, value: rect)
+                      in room.hotspots.entries)
+                    Positioned(
+                      left: rect.left * size.width,
+                      top: rect.top * size.height,
+                      width: rect.width * size.width,
+                      height: rect.height * size.height,
+                      child: _Hotspot(
+                        category: category,
+                        ratio: result?.coverageOf(category) ?? 0,
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _Hotspot extends StatelessWidget {
+  const _Hotspot({required this.category, required this.ratio});
+
+  final Category category;
+  final double ratio;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AppColors.forRatio(ratio);
+    final percent = (ratio * 100).round();
+    return Semantics(
+      button: true,
+      label: '${category.label}, $percent Prozent',
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: ValueKey('hotspot-${category.name}'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => showCategorySheet(context, category),
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: color.withValues(alpha: 0.55),
+                width: 2,
+              ),
+            ),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Tooltip(
+                  message: category.label,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            categoryInfo[category]!.icon,
+                            size: 13,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            '$percent %',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
