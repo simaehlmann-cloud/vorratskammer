@@ -1,4 +1,4 @@
-import '../../core/format.dart';
+import '../../l10n/strings.dart';
 import '../inventory/batch.dart';
 import '../inventory/catalog.dart';
 import '../scenarios/scenario.dart';
@@ -22,8 +22,7 @@ class Gap {
   final String? itemId;
 }
 
-/// Richtwerte für die Beispielrechnung „z. B. N Flaschen“.
-const _bottleLiters = 1.5;
+/// Richtwerte für die Beispielrechnung „z. B. N Konserven“.
 const _stewKcal = 640.0;
 const _oatsKcal = 1850.0;
 
@@ -33,7 +32,9 @@ List<Gap> computeGaps({
   required Catalog catalog,
   required List<Batch> batches,
   required DateTime today,
+  S strings = S.de,
 }) {
+  final s = strings;
   final gaps = <Gap>[];
   final focus = scenario.focus;
 
@@ -41,10 +42,8 @@ List<Gap> computeGaps({
     gaps.add(
       Gap(
         category: Category.water,
-        title: '${formatInt(result.waterMissing)} l Wasser',
-        hint:
-            'z. B. ${(result.waterMissing / _bottleLiters).ceil()} '
-            'Flaschen à 1,5 l',
+        title: s.gapWaterTitle(result.waterMissing),
+        hint: s.gapWaterHint(result.waterMissing),
       ),
     );
   }
@@ -53,12 +52,10 @@ List<Gap> computeGaps({
       !result.hasCookingSetup &&
       result.kcalExcludedByScenario > 0) {
     gaps.add(
-      const Gap(
+      Gap(
         category: Category.energy,
-        title: 'Kochstelle für den Stromausfall',
-        hint:
-            'Campingkocher und Gaskartuschen, sonst bleiben Nudeln und '
-            'Reis liegen',
+        title: s.gapStoveTitle,
+        hint: s.gapStoveHint,
       ),
     );
   }
@@ -67,12 +64,11 @@ List<Gap> computeGaps({
     gaps.add(
       Gap(
         category: Category.food,
-        title: 'ca. ${formatInt(result.kcalMissing)} kcal Lebensmittel',
-        hint:
-            'z. B. ${(result.kcalMissing / _stewKcal).ceil()} '
-            'Eintopf-Konserven oder '
-            '${(result.kcalMissing / _oatsKcal).ceil()} Packungen '
-            'Haferflocken',
+        title: s.gapFoodTitle(result.kcalMissing),
+        hint: s.gapFoodHint(
+          (result.kcalMissing / _stewKcal).ceil(),
+          (result.kcalMissing / _oatsKcal).ceil(),
+        ),
       ),
     );
   }
@@ -100,10 +96,10 @@ List<Gap> computeGaps({
             itemId: item.id,
             title: item.name,
             hint: item.isChecklist
-                ? 'noch offen'
+                ? s.gapOpen
                 : have == 0
-                ? 'fehlt ($missing ${item.unitFor(missing.toDouble())})'
-                : 'noch $missing ${item.unitFor(missing.toDouble())}',
+                ? s.gapMissing(missing, item.unitFor(missing.toDouble()))
+                : s.gapStill(missing, item.unitFor(missing.toDouble())),
           ),
         );
       }

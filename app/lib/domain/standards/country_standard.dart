@@ -43,7 +43,15 @@ class CountryStandard {
   /// von anderen Ländern unterscheidet).
   final String? hint;
 
-  factory CountryStandard.fromJson(Map<String, dynamic> json) {
+  /// [language]: Texte wie `name_en` oder `hint_en` ersetzen die deutschen.
+  factory CountryStandard.fromJson(
+    Map<String, dynamic> json, {
+    String language = 'de',
+  }) {
+    String? text(Map<String, dynamic> m, String key) =>
+        (language == 'de' ? null : m['${key}_$language'] as String?) ??
+        m[key] as String?;
+
     final source = json['source'] as Map<String, dynamic>;
     final water = json['water'] as Map<String, dynamic>;
     final energy = json['energy'] as Map<String, dynamic>;
@@ -75,7 +83,7 @@ class CountryStandard {
     return CountryStandard(
       country: json['country'] as String,
       version: json['version'] as String,
-      sourceName: source['name'] as String,
+      sourceName: text(source, 'name')!,
       sourceUrl: source['url'] as String,
       sourceAsOf: source['asOf'] as String,
       defaultDays: json['defaultDays'] as int,
@@ -94,7 +102,7 @@ class CountryStandard {
         PetType.small: petWater('small'),
       },
       unverifiedValues: unverified,
-      hint: json['hint'] as String?,
+      hint: text(json, 'hint'),
     );
   }
 }

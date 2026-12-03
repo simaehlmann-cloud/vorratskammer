@@ -19,6 +19,7 @@ final gapsProvider = Provider<List<Gap>>((ref) {
     catalog: catalog,
     batches: ref.watch(inventoryProvider),
     today: ref.watch(todayProvider),
+    strings: ref.watch(stringsProvider),
   );
 });
 
@@ -33,6 +34,7 @@ class GapsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final r = ref.watch(supplyResultProvider);
     final gaps = ref.watch(gapsProvider);
+    final s = ref.watch(stringsProvider);
     if (r == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final shown = gaps.take(_visible).toList();
@@ -48,12 +50,10 @@ class GapsCard extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: Text(
                 r.scenario == Scenario.evacuation
-                    ? (gaps.isEmpty
-                          ? 'Rucksack und Mappe sind bereit'
-                          : 'Was für die Evakuierung noch fehlt')
+                    ? (gaps.isEmpty ? s.gapsEvacuationDone : s.gapsEvacuation)
                     : gaps.isEmpty
-                    ? 'Alles da für ${r.targetDays} Tage'
-                    : 'Was für ${r.targetDays} Tage noch fehlt',
+                    ? s.gapsAllThere(r.targetDays)
+                    : s.gapsTitle(r.targetDays),
                 style: theme.textTheme.titleMedium,
               ),
             ),
@@ -72,10 +72,7 @@ class GapsCard extends ConsumerWidget {
             if (more > 0)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Text(
-                  '+ $more weitere – vollständig in der Einkaufsliste (PDF)',
-                  style: theme.textTheme.bodySmall,
-                ),
+                child: Text(s.gapsMore(more), style: theme.textTheme.bodySmall),
               ),
           ],
         ),

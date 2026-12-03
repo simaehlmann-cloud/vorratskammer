@@ -18,6 +18,8 @@ CatalogItem buildCustomItem({
   required Category category,
   required String name,
   String unit = 'Stück',
+  String fallbackUnit = 'Stück',
+  String doneUnit = 'erledigt',
   double liters = 0,
   double kcal = 0,
   bool needsCooking = false,
@@ -31,9 +33,9 @@ CatalogItem buildCustomItem({
     category: category,
     name: name.trim(),
     unit: checklist
-        ? 'erledigt'
+        ? doneUnit
         : trimmedUnit.isEmpty
-        ? 'Stück'
+        ? fallbackUnit
         : trimmedUnit,
     liters: category == Category.water ? liters : 0,
     kcal: category == Category.food ? kcal : 0,

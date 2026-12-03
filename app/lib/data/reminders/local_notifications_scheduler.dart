@@ -5,24 +5,28 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../domain/reminders/reminder_planner.dart';
+import '../../l10n/strings.dart';
 import 'reminder_scheduler.dart';
 
 /// Lokale Benachrichtigungen auf Android und iOS. Kein Server, kein Push.
 class LocalNotificationsScheduler implements ReminderScheduler {
-  LocalNotificationsScheduler([FlutterLocalNotificationsPlugin? plugin])
-    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  LocalNotificationsScheduler({
+    FlutterLocalNotificationsPlugin? plugin,
+    S strings = S.de,
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
+       _details = NotificationDetails(
+         android: AndroidNotificationDetails(
+           'mhd',
+           strings.notificationChannel,
+           channelDescription: strings.notificationChannelDescription,
+         ),
+         iOS: const DarwinNotificationDetails(),
+       );
 
   final FlutterLocalNotificationsPlugin _plugin;
   Future<void>? _ready;
 
-  static const _details = NotificationDetails(
-    android: AndroidNotificationDetails(
-      'mhd',
-      'MHD-Erinnerungen',
-      channelDescription: 'Hinweise, wenn Vorräte bald ablaufen',
-    ),
-    iOS: DarwinNotificationDetails(),
-  );
+  final NotificationDetails _details;
 
   @override
   bool get supported =>

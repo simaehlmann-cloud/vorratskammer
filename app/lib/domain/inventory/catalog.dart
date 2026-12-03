@@ -149,8 +149,30 @@ class Catalog {
   Iterable<CatalogItem> inCategory(Category c) =>
       items.where((i) => i.category == c);
 
-  factory Catalog.fromJson(Map<String, dynamic> json) => Catalog([
+  /// Liest den Katalog. Für andere Sprachen als Deutsch überschreibt ein
+  /// Block wie `"en": {"name": …, "unit": …, "unitPlural": …}` je Artikel
+  /// die deutschen Texte.
+  factory Catalog.fromJson(
+    Map<String, dynamic> json, {
+    String language = 'de',
+  }) => Catalog([
     for (final i in json['items'] as List)
-      CatalogItem.fromJson(i as Map<String, dynamic>),
+      CatalogItem.fromJson(_localized(i as Map<String, dynamic>, language)),
   ]);
+
+  static Map<String, dynamic> _localized(
+    Map<String, dynamic> item,
+    String language,
+  ) {
+    final overlay = language == 'de' ? null : item[language];
+    if (overlay is! Map<String, dynamic>) return item;
+    return {
+      ...item,
+      for (final key in const ['name', 'unit', 'unitPlural'])
+        if (overlay[key] is String) key: overlay[key],
+      // Ohne eigene Mehrzahl gilt die Einzahl der Übersetzung.
+      if (overlay['unit'] is String && overlay['unitPlural'] is! String)
+        'unitPlural': overlay['unit'],
+    };
+  }
 }

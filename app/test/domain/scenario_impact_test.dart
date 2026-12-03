@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vorratskammer/l10n/strings.dart';
 import 'package:vorratskammer/domain/calculation/supply_calculator.dart';
 import 'package:vorratskammer/domain/household/household.dart';
 import 'package:vorratskammer/domain/inventory/batch.dart';
@@ -67,9 +68,13 @@ void main() {
     expect(t, contains('Dokumente 1 von 8'));
   });
 
-  test('jedes Szenario hat eine Erklärung', () {
-    for (final s in Scenario.values) {
-      expect(s.description, isNotEmpty);
+  test('jedes Szenario hat Name und Erklärung in beiden Sprachen', () {
+    for (final strings in const [S.de, S.en]) {
+      for (final s in Scenario.values) {
+        expect(strings.scenario(s), isNotEmpty);
+        expect(strings.scenarioDescription(s), isNotEmpty);
+      }
     }
+    expect(S.en.scenarioDescription(Scenario.blackout), startsWith('No power'));
   });
 }

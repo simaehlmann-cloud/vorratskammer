@@ -1,5 +1,6 @@
 import '../inventory/batch.dart';
 import '../inventory/catalog.dart';
+import '../../l10n/strings.dart';
 
 enum ReminderKind { soon, expires, checkup }
 
@@ -47,7 +48,9 @@ List<PlannedReminder> planReminders({
   int leadDays = 30,
   int hour = 9,
   int max = 40,
+  S strings = S.de,
 }) {
+  final s = strings;
   DateTime at(DateTime day) => DateTime(day.year, day.month, day.day, hour);
 
   // (Zeitpunkt, Art) → Artikelnamen, ohne Doppelte.
@@ -71,14 +74,19 @@ List<PlannedReminder> planReminders({
 
   final entries = <(DateTime, ReminderKind, String, String)>[
     for (final e in groups.entries)
-      (e.key.$1, e.key.$2, _title(e.key.$2, leadDays), _body(e.value)),
+      (
+        e.key.$1,
+        e.key.$2,
+        _title(s, e.key.$2, leadDays),
+        s.reminderBody(e.value.toList()..sort()),
+      ),
   ];
   final checkup = _nextCheckup(now, hour);
   entries.add((
     checkup,
     ReminderKind.checkup,
-    'Halbjährlicher Vorrats-Check',
-    'Batterien testen, Wasser und MHD prüfen, Notfallrucksack durchsehen.',
+    s.reminderCheckupTitle,
+    s.reminderCheckupBody,
   ));
 
   entries.sort((a, b) {
@@ -98,19 +106,11 @@ List<PlannedReminder> planReminders({
   ];
 }
 
-String _title(ReminderKind k, int leadDays) => switch (k) {
-  ReminderKind.soon => 'MHD in $leadDays Tagen',
-  ReminderKind.expires => 'MHD heute erreicht',
-  ReminderKind.checkup => 'Vorrats-Check',
+String _title(S s, ReminderKind k, int leadDays) => switch (k) {
+  ReminderKind.soon => s.reminderTitleSoon(leadDays),
+  ReminderKind.expires => s.reminderTitleExpires,
+  ReminderKind.checkup => s.reminderTitleCheckup,
 };
-
-String _body(Set<String> names) {
-  final sorted = names.toList()..sort();
-  final shown = sorted.take(3).join(', ');
-  final rest = sorted.length - 3;
-  final list = rest > 0 ? '$shown und $rest weitere' : shown;
-  return '$list. Jetzt verbrauchen und nachkaufen.';
-}
 
 DateTime _nextCheckup(DateTime now, int hour) {
   for (var y = now.year; ; y++) {

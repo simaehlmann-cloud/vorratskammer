@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/format.dart';
+import '../../l10n/strings.dart';
 import '../../core/theme.dart';
 import '../../domain/calculation/supply_calculator.dart';
 import '../../domain/inventory/catalog.dart';
@@ -40,6 +40,7 @@ class CategoryDetail extends ConsumerWidget {
     final catalog = ref.watch(catalogProvider);
     final result = ref.watch(supplyResultProvider);
     final scenario = ref.watch(scenarioProvider);
+    final s = ref.watch(stringsProvider);
     if (catalog == null || result == null) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -58,7 +59,10 @@ class CategoryDetail extends ConsumerWidget {
               Icon(info.icon, color: theme.colorScheme.primary),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(category.label, style: theme.textTheme.titleLarge),
+                child: Text(
+                  s.category(category),
+                  style: theme.textTheme.titleLarge,
+                ),
               ),
             ],
           ),
@@ -68,7 +72,7 @@ class CategoryDetail extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_progressText(category, result)),
+              Text(_progressText(s, category, result)),
               const SizedBox(height: 8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
@@ -76,11 +80,11 @@ class CategoryDetail extends ConsumerWidget {
                   value: ratio,
                   minHeight: 8,
                   color: AppColors.forRatio(ratio),
-                  semanticsLabel: '${category.label} Fortschritt',
+                  semanticsLabel: s.progressLabel(s.category(category)),
                 ),
               ),
               const SizedBox(height: 16),
-              Text(info.why, style: theme.textTheme.bodyMedium),
+              Text(s.categoryWhy(category), style: theme.textTheme.bodyMedium),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(12),
@@ -93,7 +97,7 @@ class CategoryDetail extends ConsumerWidget {
                   children: [
                     const Icon(Icons.lightbulb_outline, size: 20),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(info.tip)),
+                    Expanded(child: Text(s.categoryTip(category))),
                   ],
                 ),
               ),
@@ -110,15 +114,13 @@ class CategoryDetail extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: OutlinedButton.icon(
             onPressed: () {
-              if (requirePro(context, ref, reason: 'Eigene Artikel anlegen')) {
+              if (requirePro(context, ref, reason: s.proReasonCustom)) {
                 showCustomItemScreen(context, category: category);
               }
             },
             icon: const Icon(Icons.add),
             label: Text(
-              isChecklistCategory(category)
-                  ? 'Eigenen Punkt hinzufügen'
-                  : 'Eigenen Artikel hinzufügen',
+              isChecklistCategory(category) ? s.addOwnPoint : s.addOwnItem,
             ),
           ),
         ),
@@ -126,18 +128,23 @@ class CategoryDetail extends ConsumerWidget {
     );
   }
 
-  static String _progressText(Category c, SupplyResult r) {
+  static String _progressText(S s, Category c, SupplyResult r) {
     String days(double d) => d.isInfinite ? '–' : d.floor().toString();
     return switch (c) {
-      Category.water =>
-        'Reicht für ${days(r.waterDays)} von ${r.targetDays} Tagen '
-            '(${formatQty(r.waterAvailable)} l vorhanden)',
-      Category.food =>
-        'Reicht für ${days(r.foodDays)} von ${r.targetDays} Tagen'
-            '${r.kcalExcludedByScenario > 0 ? ' – ohne Kocher nicht alles nutzbar' : ''}',
-      _ =>
-        '${r.equipment[c]?.complete ?? 0} von ${r.equipment[c]?.items ?? 0} '
-            'Artikeln vollständig',
+      Category.water => s.waterProgress(
+        days(r.waterDays),
+        r.targetDays,
+        r.waterAvailable,
+      ),
+      Category.food => s.foodProgress(
+        days(r.foodDays),
+        r.targetDays,
+        stoveMissing: r.kcalExcludedByScenario > 0,
+      ),
+      _ => s.equipmentProgress(
+        r.equipment[c]?.complete ?? 0,
+        r.equipment[c]?.items ?? 0,
+      ),
     };
   }
 }

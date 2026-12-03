@@ -4,11 +4,16 @@
   "source": {
     "name": "BLE/BBK – Vorratstabelle Ernährungsvorsorge (Flyer 2025)",
     "url": "https://www.ernaehrungsvorsorge.de/fileadmin/SITE_MASTER/content/Dokumente/Flyer_Ernaehrungsvorsorge_2025.pdf",
-    "asOf": "2025-11"
+    "asOf": "2025-11",
+    "name_en": "BLE/BBK – Emergency food supply table (flyer 2025)"
   },
   "defaultDays": 10,
   "minDays": 3,
-  "dayOptions": [3, 10, 14],
+  "dayOptions": [
+    3,
+    10,
+    14
+  ],
   "water": {
     "litersPerAdultDay": 2.0,
     "verified": true,
@@ -22,15 +27,30 @@
   "memberFactors": {
     "verified": false,
     "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
-    "adult": { "water": 1.0, "energy": 1.0 },
-    "child": { "water": 0.75, "energy": 0.75 },
-    "baby": { "water": 0.5, "energy": 0.4 }
+    "adult": {
+      "water": 1.0,
+      "energy": 1.0
+    },
+    "child": {
+      "water": 0.75,
+      "energy": 0.75
+    },
+    "baby": {
+      "water": 0.5,
+      "energy": 0.4
+    }
   },
   "pets": {
     "verified": false,
     "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
-    "dog": { "waterLitersPerDay": 0.6 },
-    "cat": { "waterLitersPerDay": 0.2 },
-    "small": { "waterLitersPerDay": 0.05 }
+    "dog": {
+      "waterLitersPerDay": 0.6
+    },
+    "cat": {
+      "waterLitersPerDay": 0.2
+    },
+    "small": {
+      "waterLitersPerDay": 0.05
+    }
   }
 }

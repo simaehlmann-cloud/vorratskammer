@@ -68,7 +68,8 @@ Ursprünglicher Plan:
 
 - [x] Länder AT und CH (Behördenwerte mit Quelle, Auswahl im Haushalt/Onboarding)
 
-- Länder-Engine AT, CH, US; metrisch/imperial; Englisch
+- [x] Englische Oberfläche (Flagge oben rechts, Gerätesprache als Standard), Katalog und Quellen übersetzt
+- Gallonen für die USA (Logik steht in `S`, greift mit dem Land USA)
 - [x] Familien-Sync per Datei (`.vorrat`): Teilen, Zusammenführen oder Ersetzen
 - QR-Code für kleine Bestände
 - Weitere Raum-Themes (Keller, Küche, Wohnmobil)

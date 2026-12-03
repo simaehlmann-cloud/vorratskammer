@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -15,10 +17,48 @@ import '../domain/inventory/batch.dart';
 import '../domain/inventory/catalog.dart';
 import '../domain/reminders/reminder_planner.dart';
 import '../domain/scenarios/scenario.dart';
+import '../l10n/strings.dart';
 
 /// Stammdaten (Standard + Katalog). In Tests per Override ersetzbar.
 final appDataProvider = FutureProvider<AppData>(
-  (ref) => AppData.load(rootBundle, country: ref.watch(countryProvider)),
+  (ref) => AppData.load(
+    rootBundle,
+    country: ref.watch(countryProvider),
+    language: ref.watch(languageProvider),
+  ),
+);
+
+/// Gewählte Sprache; `null` = Sprache des Geräts.
+class LanguageSettingNotifier extends Notifier<AppLanguage?> {
+  @override
+  AppLanguage? build() =>
+      AppLanguage.tryParse(ref.read(initialStateProvider).language);
+
+  void set(AppLanguage? language) => state = language;
+}
+
+final languageSettingProvider =
+    NotifierProvider<LanguageSettingNotifier, AppLanguage?>(
+      LanguageSettingNotifier.new,
+    );
+
+/// Sprache des Geräts. In Tests per Override fixierbar.
+final deviceLanguageProvider = Provider<AppLanguage>(
+  (ref) => AppLanguage.fromLocale(PlatformDispatcher.instance.locale),
+);
+
+/// Tatsächlich verwendete Sprache.
+final languageProvider = Provider<AppLanguage>(
+  (ref) =>
+      ref.watch(languageSettingProvider) ?? ref.watch(deviceLanguageProvider),
+);
+
+/// Texte und Einheiten für Sprache und Land (USA: Gallonen).
+final stringsProvider = Provider<S>(
+  (ref) => S(
+    ref.watch(languageProvider),
+    imperial: ref.watch(countryProvider) == 'us',
+  ),
 );
 
 /// Gewähltes Land; nur der Ländercode, damit Änderungen an der
@@ -111,6 +151,8 @@ class ProPurchaseController extends Notifier<ProPurchaseState> {
     return const ProPurchaseState();
   }
 
+  S get _s => ref.read(stringsProvider);
+
   void _onEvent(ProStoreEvent e) {
     switch (e) {
       case ProUnlocked(:final restored):
@@ -118,26 +160,16 @@ class ProPurchaseController extends Notifier<ProPurchaseState> {
         // Direkt setzen statt auf den Neuaufbau von proProvider zu warten.
         ref.read(proProvider.notifier).set(true);
         state = ProPurchaseState(
-          message: restored
-              ? 'Pro wurde wiederhergestellt. Danke!'
-              : 'Pro ist freigeschaltet. Danke für deine Unterstützung!',
+          message: restored ? _s.proRestored : _s.proThanks,
         );
       case ProPending():
-        state = const ProPurchaseState(
-          message:
-              'Zahlung ausstehend. Pro wird freigeschaltet, sobald '
-              'der Store sie bestätigt.',
-        );
+        state = ProPurchaseState(message: _s.proPending);
       case ProCanceled():
         state = const ProPurchaseState();
       case ProFailed(:final message):
-        state = ProPurchaseState(message: 'Das hat nicht geklappt: $message');
+        state = ProPurchaseState(message: _s.proFailed(message));
       case ProNothingToRestore():
-        state = const ProPurchaseState(
-          message:
-              'Kein früherer Kauf gefunden. Bist du mit demselben '
-              'Store-Konto angemeldet?',
-        );
+        state = ProPurchaseState(message: _s.proNothingToRestore);
     }
   }
 
@@ -145,11 +177,7 @@ class ProPurchaseController extends Notifier<ProPurchaseState> {
     state = const ProPurchaseState(busy: true);
     final started = await ref.read(proStoreProvider).buy();
     if (!started) {
-      state = const ProPurchaseState(
-        message:
-            'Der Kauf ist gerade nicht möglich. Bitte später erneut '
-            'versuchen.',
-      );
+      state = ProPurchaseState(message: _s.proBuyUnavailable);
     } else if (state.busy) {
       // Ergebnis kommt über die Store-Ereignisse.
       state = const ProPurchaseState();
@@ -396,6 +424,7 @@ final persistenceProvider = Provider<void>((ref) {
       customItems: ref.read(customItemsProvider),
       remindersEnabled: ref.read(remindersEnabledProvider),
       proPurchased: ref.read(proPurchasedProvider),
+      language: ref.read(languageSettingProvider)?.name,
     );
     queue = queue.then((_) => store.save(snapshot)).catchError((Object _) {
       // Speichern ist best effort; der nächste Änderungsvorgang versucht
@@ -409,6 +438,7 @@ final persistenceProvider = Provider<void>((ref) {
   ref.listen(customItemsProvider, (_, _) => save());
   ref.listen(remindersEnabledProvider, (_, _) => save());
   ref.listen(proPurchasedProvider, (_, _) => save());
+  ref.listen(languageSettingProvider, (_, _) => save());
 });
 
 /// Plattform für lokale Benachrichtigungen; `main()` setzt die echte
@@ -438,6 +468,7 @@ final plannedRemindersProvider = Provider<List<PlannedReminder>>((ref) {
     batches: ref.watch(inventoryProvider),
     catalog: catalog,
     now: ref.watch(clockProvider)(),
+    strings: ref.watch(stringsProvider),
   );
 });
 
