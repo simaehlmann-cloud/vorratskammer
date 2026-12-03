@@ -178,9 +178,11 @@ class S {
     ),
     Category.documents => _t(
       'Ausweise, Urkunden, Versicherungen und Impfpass gesammelt in einer '
-          'wasserdichten Mappe aufbewahren.',
+          'wasserdichten Mappe aufbewahren. Dazu gehört ein kurzer '
+          'Familien-Notfallplan: Treffpunkt, Abholung der Kinder, Nachbarn.',
       'Keep IDs, certificates, insurance papers and vaccination records '
-          'together in a waterproof folder.',
+          'together in a waterproof folder. Add a short family emergency '
+          'plan: meeting point, picking up the kids, neighbors.',
     ),
     Category.goBag => _t(
       'Die Packliste für den Rucksack folgt in einer späteren Version.',

@@ -402,6 +402,35 @@
       }
     },
     {
+      "id": "firewood",
+      "category": "energy",
+      "name": "Brennholz für vorhandenen Kaminofen",
+      "unit": "Kiste",
+      "unitPlural": "Kisten",
+      "optional": true,
+      "note": "Nur sinnvoll, wenn ein Kamin- oder Kachelofen da ist. Die meisten Gas- und Ölheizungen brauchen Strom für Pumpe und Steuerung. CO-Melder dazu, regelmäßig lüften. Nie mit Grill, Heizpilz oder Campingkocher drinnen heizen.",
+      "en": {
+        "name": "Firewood for an existing wood stove",
+        "unit": "box",
+        "note": "Only useful if you have a wood or tiled stove. Most gas and oil heating systems need power for pumps and controls. Add a CO detector and air the room regularly. Never heat indoors with a grill, patio heater or camping stove.",
+        "unitPlural": "boxes"
+      }
+    },
+    {
+      "id": "cooler_box",
+      "category": "energy",
+      "name": "Kühlbox mit Kühlakkus",
+      "unit": "Stück",
+      "optional": true,
+      "note": "Eine geschlossene Gefriertruhe hält etwa 1 bis 2 Tage. Truhe zu lassen, Aufgetautes zuerst verbrauchen und nicht wieder einfrieren.",
+      "en": {
+        "name": "Cooler with ice packs",
+        "unit": "piece",
+        "note": "A closed freezer stays cold for about 1 to 2 days. Keep it shut, use thawed food first and do not refreeze it.",
+        "unitPlural": "pieces"
+      }
+    },
+    {
       "id": "crank_radio",
       "category": "info",
       "name": "Kurbel-/Batterieradio",
@@ -650,6 +679,48 @@
         "name": "Important phone numbers on paper",
         "unit": "done",
         "note": "Emergency numbers, doctor, poison control, family and neighbors. Your phone may be dead."
+      }
+    },
+    {
+      "id": "plan_meeting_point",
+      "category": "documents",
+      "name": "Treffpunkt vereinbart, falls das Handynetz ausfällt",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "note": "Ein Ort in der Nähe und einer außerhalb des Viertels. Alle im Haushalt kennen beide.",
+      "en": {
+        "name": "Meeting point agreed in case phones are down",
+        "unit": "done",
+        "note": "One place nearby and one outside your neighborhood. Everyone in the household knows both."
+      }
+    },
+    {
+      "id": "plan_kids",
+      "category": "documents",
+      "name": "Geklärt, wer die Kinder abholt",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "note": "Mit Schule, Kita und einer Vertrauensperson absprechen, falls ihr nicht erreichbar seid.",
+      "en": {
+        "name": "Agreed who picks up the children",
+        "unit": "done",
+        "note": "Arrange it with school, daycare and a trusted person in case you cannot be reached."
+      }
+    },
+    {
+      "id": "plan_neighbors",
+      "category": "documents",
+      "name": "Nachbarn mit Hilfebedarf bedacht",
+      "unit": "erledigt",
+      "kind": "check",
+      "target": 1,
+      "note": "Ältere oder kranke Nachbarn, die allein leben, brauchen im Ernstfall oft Unterstützung. Kurz absprechen, wer nach wem schaut.",
+      "en": {
+        "name": "Neighbors who may need help considered",
+        "unit": "done",
+        "note": "Older or ill neighbors who live alone often need help in an emergency. Agree briefly who checks on whom."
       }
     },
     {
