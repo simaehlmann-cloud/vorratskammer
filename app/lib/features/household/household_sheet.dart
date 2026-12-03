@@ -70,6 +70,22 @@ class HouseholdForm extends ConsumerWidget {
               ),
           ],
         ),
+        if (standard?.hint case final hint?
+            when standard!.country.toLowerCase() == h.country) ...[
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.info_outline,
+                size: 18,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text(hint, style: theme.textTheme.bodySmall)),
+            ],
+          ),
+        ],
         const SizedBox(height: 16),
         _Stepper(
           label: 'Erwachsene',

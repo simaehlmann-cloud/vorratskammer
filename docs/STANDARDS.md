@@ -20,9 +20,9 @@
 | --- | --- | --- | --- | --- |
 | DE | `de.json` | 10 Tage | 2,0 l (geprüft) | BLE/BBK Flyer 2025 |
 | AT | `at.json` | 14 Tage (Auswahl 7/10/14) | 2,5 l (geprüft) | [oesterreich.gv.at, BMI, Stand 16.02.2026](https://www.oesterreich.gv.at/de/themen/notfaelle_unfaelle_und_kriminalitaet/katastrophenfaelle/1/Seite.29500329.html): „mindestens 10 - 14 Tage“, „Referenzwert … 2,5 l Wasser pro Tag und Person“ |
-| CH | `ch.json` | 7 Tage (Auswahl 3/7/14) | 3,0 l (Annahme) | [BWL über ag.ch, 19.01.2026](https://www.ag.ch/notvorrat): „9 Liter Wasser pro Person“ plus weitere Getränke, „für sieben Tage“ |
+| CH | `ch.json` | 7 Tage (Auswahl 3/7/14) | 3,0 l (geprüft) | [BWL über ag.ch, 19.01.2026](https://www.ag.ch/notvorrat): „9 Liter Wasser pro Person“ plus weitere Getränke, „für sieben Tage“ |
 
-- CH: Das BWL nennt 9 l Wasser gesamt (= 3 Tage à 3 l) plus weitere Getränke. Die App rechnet 3 l/Tag über die ganze Dauer und ist damit strenger; als ungeprüft markiert.
+- CH: Das BWL nennt 9 l Wasser (= 3 Tage à 3 l) plus weitere Getränke. Die App rechnet 3 l/Tag über die ganze Dauer und zeigt dazu einen Hinweis: Schweizer Empfehlung, DE rechnet mit 2 l, AT mit 2,5 l (Entscheidung Simon, 2026-12-03).
 - AT: Zivilschutz Steiermark nennt abweichend „eine Woche“ und 1,5 l Trinken + 3,5 l Hygiene pro Tag; die App folgt dem BMI.
 - kcal pro Tag nennt keine der Quellen als Vorratswert; überall 2.200 kcal, als ungeprüft markiert.
 - Katalog ist für DE/AT/CH gemeinsam (`catalog/de.json`).
