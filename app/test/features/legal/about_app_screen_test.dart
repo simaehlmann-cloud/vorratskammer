@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vorratskammer/features/legal/about_app_screen.dart';
 import 'package:vorratskammer/features/legal/legal_texts.dart';
+import 'package:vorratskammer/l10n/strings.dart';
 import 'package:vorratskammer/state/providers.dart';
 
 import '../../helpers.dart';
@@ -14,8 +15,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          deviceLanguageProvider.overrideWithValue(
+            en ? AppLanguage.en : AppLanguage.de,
+          ),
           appVersionProvider.overrideWith((ref) async => '1.2.3 (45)'),
-          legalEnglishProvider.overrideWithValue(en),
           appDataProvider.overrideWithValue(AsyncValue.data(loadTestAppData())),
         ],
         child: const MaterialApp(home: AboutAppScreen()),
@@ -74,5 +77,25 @@ void main() {
     await tester.tap(find.text('Privacy policy'));
     await tester.pumpAndSettle();
     expect(find.text('1. Controller'), findsOneWidget);
+  });
+
+  testWidgets('Flagge wechselt die Sprache direkt im Impressum', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('Impressum'));
+    await tester.pumpAndSettle();
+    expect(find.text('Angaben gemäß § 5 DDG'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('language-flag')));
+    await tester.pumpAndSettle();
+    expect(find.text('Legal notice'), findsOneWidget);
+    expect(
+      find.text('Information pursuant to § 5 DDG (German law)'),
+      findsOneWidget,
+    );
+    // Zurück: auch die Über-Seite ist nun englisch.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('About Vorratskammer'), findsOneWidget);
   });
 }

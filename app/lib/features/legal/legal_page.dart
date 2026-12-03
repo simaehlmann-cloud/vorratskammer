@@ -1,22 +1,31 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/strings.dart';
+import '../../state/providers.dart';
+import '../settings/language_flag.dart';
 import 'legal_texts.dart';
 
-/// Zeigt Impressum oder Datenschutzerklärung. Text ist markierbar, damit
-/// sich Anschrift und E-Mail kopieren lassen.
-class LegalPage extends StatelessWidget {
-  const LegalPage({super.key, required this.document, this.actions});
+/// Zeigt Impressum oder Datenschutzerklärung in der aktuellen Sprache;
+/// ein Tipp auf die Flagge wechselt sie direkt auf der Seite. Text ist
+/// markierbar, damit sich Anschrift und E-Mail kopieren lassen.
+class LegalPage extends ConsumerWidget {
+  const LegalPage(this.document_, {super.key});
 
-  final LegalDocument document;
-
-  /// Zusätzliche AppBar-Aktionen, z. B. der Sprachumschalter.
-  final List<Widget>? actions;
+  /// [imprint] oder [privacyPolicy].
+  final LegalDocument Function({required bool en}) document_;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final document = document_(
+      en: ref.watch(languageProvider) == AppLanguage.en,
+    );
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(document.title), actions: actions),
+      appBar: AppBar(
+        title: Text(document.title),
+        actions: const [LanguageFlagButton()],
+      ),
       body: SelectionArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),

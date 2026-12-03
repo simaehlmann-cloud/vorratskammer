@@ -9,8 +9,8 @@ import '../../domain/calculation/supply_calculator.dart';
 import '../../domain/scenarios/scenario.dart';
 import '../../domain/scenarios/scenario_impact.dart';
 import '../custom_items/custom_item_screen.dart';
+import '../legal/about_app_screen.dart';
 import '../gaps/gaps_card.dart';
-import '../about/about_screen.dart';
 import '../export_pdf/pdf_export.dart';
 import '../household/household_sheet.dart';
 import '../list/inventory_list_view.dart';
@@ -63,8 +63,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case _Menu.inventoryPdf:
         await exportPdf(context, ref, PdfKind.inventory);
       case _Menu.about:
-        await Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const AboutScreen()));
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const AboutAppScreen()));
       case _Menu.demo:
         if (ref.read(inventoryProvider).isEmpty ||
             await _confirm(s.confirmDemoTitle, s.confirmDemoText)) {

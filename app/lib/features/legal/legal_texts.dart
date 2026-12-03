@@ -287,9 +287,10 @@ LegalDocument _privacyDe() {
             'sicheren Bereitstellung). GitHub ist nach dem EU-US Data '
             'Privacy Framework zertifiziert. Es gilt zusätzlich die '
             'Datenschutzerklärung von GitHub.',
-        'Zur Darstellung von Schrift und Sonderzeichen (etwa Flaggen) lädt '
-            'die Web-Vorschau Schriftdateien von Google Fonts '
-            '(fonts.gstatic.com, Google Ireland Ltd.). Dabei erhält Google '
+        'Die Web-Vorschau bringt ihre Schrift selbst mit. Nur wenn ein '
+            'Zeichen darin fehlt (etwa Emojis oder fremde Schriftzeichen), '
+            'lädt der Browser eine passende Schriftdatei von Google Fonts '
+            '(fonts.gstatic.com, Google Ireland Ltd.); dabei erhält Google '
             'Ihre IP-Adresse. Die installierte App lädt keine Schriften aus '
             'dem Internet.',
         'Ihre Eingaben bleiben auch in der Web-Vorschau nur im Browser.',
@@ -360,7 +361,7 @@ LegalDocument _privacyEn() {
               'the website’s local storage). It is not transmitted. '
               'Uninstalling the app or clearing the website data removes it '
               'completely. You can delete single entries in the app, or the '
-              'whole supply via “Clear supply”.',
+              'whole supply via “Clear supplies”.',
         ],
       ),
       const LegalSection('4. Barcode lookup (Open Food Facts)', [
@@ -427,10 +428,12 @@ LegalDocument _privacyEn() {
             'Art. 6(1)(f) GDPR (legitimate interest in secure delivery). '
             'GitHub is certified under the EU-US Data Privacy Framework. '
             'GitHub’s privacy statement also applies.',
-        'To display text and special characters (such as flags), the web '
-            'preview loads font files from Google Fonts (fonts.gstatic.com, '
-            'Google Ireland Ltd.), which gives Google your IP address. The '
-            'installed app does not load fonts from the internet.',
+        'The web preview ships its own font. Only if a character is '
+            'missing from it (such as emojis or other scripts) does the '
+            'browser load a matching font file from Google Fonts '
+            '(fonts.gstatic.com, Google Ireland Ltd.), which gives Google '
+            'your IP address. The installed app does not load fonts from '
+            'the internet.',
         'Even in the web preview, your entries stay in your browser.',
       ]),
       const LegalSection('11. Your rights', [

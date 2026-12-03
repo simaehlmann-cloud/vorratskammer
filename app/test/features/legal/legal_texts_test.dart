@@ -110,9 +110,10 @@ void main() {
       'customItems',
       'remindersEnabled',
       'proPurchased',
+      'language',
     };
     expect(
-      const PersistedState().toJson().keys.toSet(),
+      const PersistedState(language: 'en').toJson().keys.toSet(),
       documented,
       reason:
           'Neues Feld gespeichert? Datenschutzerklärung Abschnitt 3 '
