@@ -70,7 +70,7 @@ Ursprünglicher Plan:
 - [x] USA: Ready.gov-Werte (1 Gallone/Tag, 3 Tage); Englisch und imperiale Einheiten folgen
 
 - [x] Englische Oberfläche (Flagge oben rechts, Gerätesprache als Standard), Katalog und Quellen übersetzt
-- Gallonen für die USA (Logik steht in `S`, greift mit dem Land USA)
+- [x] Gallonen für die USA (Wassermengen; Artikelnamen wie „Wasser 1,5 l“ bleiben metrisch)
 - [x] Familien-Sync per Datei (`.vorrat`): Teilen, Zusammenführen oder Ersetzen
 - QR-Code für kleine Bestände
 - Weitere Raum-Themes (Keller, Küche, Wohnmobil)

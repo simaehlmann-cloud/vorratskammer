@@ -4,7 +4,8 @@
   "source": {
     "name": "FEMA – Ready.gov: Build A Kit",
     "url": "https://www.ready.gov/kit",
-    "asOf": "2026-12"
+    "asOf": "2026-12",
+    "name_en": "FEMA – Ready.gov: Build A Kit"
   },
   "defaultDays": 3,
   "minDays": 3,
@@ -52,5 +53,6 @@
       "waterLitersPerDay": 0.05
     }
   },
-  "hint": "US-Empfehlung (Ready.gov): 1 Gallone (≈ 3,8 l) Wasser pro Person und Tag, Trinken und Hygiene zusammen. Daher deutlich mehr als in Deutschland (2 l, nur Trinken). Ready.gov nennt „mehrere Tage“, die App startet mit 3."
+  "hint": "US-Empfehlung (Ready.gov): 1 Gallone (≈ 3,8 l) Wasser pro Person und Tag, Trinken und Hygiene zusammen. Daher deutlich mehr als in Deutschland (2 l, nur Trinken). Ready.gov nennt „mehrere Tage“, die App startet mit 3.",
+  "hint_en": "US recommendation (Ready.gov): one gallon of water per person per day, for drinking and sanitation together. That is much more than in Germany (2 l, drinking only). Ready.gov says “several days”; the app starts with 3."
 }

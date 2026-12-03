@@ -62,6 +62,13 @@ void main() {
       CountryStandard.fromJson(ch).hint,
       startsWith('Schweizer Empfehlung'),
     );
+    expect(
+      CountryStandard.fromJson(
+        _json('assets/standards/us.json'),
+        language: 'en',
+      ).hint,
+      startsWith('US recommendation'),
+    );
     for (final c in ['de', 'at', 'ch']) {
       final s = CountryStandard.fromJson(_json('assets/standards/$c.json'));
       final e = CountryStandard.fromJson(
@@ -70,6 +77,11 @@ void main() {
       );
       expect(e.sourceName, isNot(s.sourceName), reason: c);
     }
+  });
+
+  test('USA rechnet in Gallonen', () {
+    const us = S(AppLanguage.en, imperial: true);
+    expect(us.bottleneckWater(3.785411784 * 10), contains('10 gal'));
   });
 
   test('Sprache aus dem Gerät', () {
