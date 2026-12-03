@@ -17,11 +17,12 @@ Future<void> exportPdf(
 ) async {
   final data = ref.read(appDataProvider).value;
   final result = ref.read(supplyResultProvider);
-  if (data == null || result == null) return;
+  final catalog = ref.read(catalogProvider);
+  if (data == null || result == null || catalog == null) return;
   final today = ref.read(todayProvider);
   final docs = PdfDocuments(
     standard: data.standard,
-    catalog: data.catalog,
+    catalog: catalog,
     household: ref.read(householdProvider),
     result: result,
     today: today,

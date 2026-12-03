@@ -1,11 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import '../data/app_data.dart';
+import '../data/open_food_facts/off_client.dart';
 import '../data/persistence/app_store.dart';
 import '../domain/calculation/supply_calculator.dart';
 import '../domain/household/household.dart';
 import '../domain/inventory/batch.dart';
+import '../domain/inventory/catalog.dart';
 import '../domain/scenarios/scenario.dart';
 
 /// Stammdaten (Standard + Katalog). In Tests per Override ersetzbar.
@@ -48,16 +51,86 @@ final householdProvider = NotifierProvider<HouseholdNotifier, Household>(
   HouseholdNotifier.new,
 );
 
+/// Pro freigeschaltet? Bis zur Store-Anbindung (Phase 2b) per
+/// Build-Schalter: `--dart-define=PRO_UNLOCKED=false` zeigt die Sperren.
+class ProNotifier extends Notifier<bool> {
+  static const _unlockedByDefault = bool.fromEnvironment(
+    'PRO_UNLOCKED',
+    defaultValue: true,
+  );
+
+  @override
+  bool build() => _unlockedByDefault;
+
+  void set(bool unlocked) => state = unlocked;
+}
+
+final proProvider = NotifierProvider<ProNotifier, bool>(ProNotifier.new);
+
 class ScenarioNotifier extends Notifier<Scenario> {
   @override
-  Scenario build() => Scenario.standard;
+  Scenario build() {
+    // Fällt Pro weg, springt ein Pro-Szenario auf Standard zurück.
+    final pro = ref.watch(proProvider);
+    final previous = stateOrNull;
+    if (previous != null && (pro || !previous.pro)) return previous;
+    return Scenario.standard;
+  }
 
-  void select(Scenario s) => state = s;
+  /// Gibt `false` zurück, wenn das Szenario Pro erfordert.
+  bool select(Scenario s) {
+    if (s.pro && !ref.read(proProvider)) return false;
+    state = s;
+    return true;
+  }
 }
 
 final scenarioProvider = NotifierProvider<ScenarioNotifier, Scenario>(
   ScenarioNotifier.new,
 );
+
+/// Eigene Artikel (Pro).
+class CustomItemsNotifier extends Notifier<List<CatalogItem>> {
+  @override
+  List<CatalogItem> build() => ref.read(initialStateProvider).customItems;
+
+  void add(CatalogItem item) => state = [
+    for (final i in state)
+      if (i.id != item.id) i,
+    item,
+  ];
+
+  /// Entfernt den Artikel samt seiner Chargen.
+  void remove(String id) {
+    state = [
+      for (final i in state)
+        if (i.id != id) i,
+    ];
+    final inv = ref.read(inventoryProvider.notifier);
+    for (final b in ref.read(inventoryProvider).where((b) => b.itemId == id)) {
+      inv.removeBatch(b.id);
+    }
+  }
+}
+
+/// Open-Food-Facts-Client; im Test durch einen Mock ersetzbar.
+final offClientProvider = Provider<OffClient>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return OffClient(client);
+});
+
+final customItemsProvider =
+    NotifierProvider<CustomItemsNotifier, List<CatalogItem>>(
+      CustomItemsNotifier.new,
+    );
+
+/// Katalog inklusive eigener Artikel. `null`, solange Stammdaten laden.
+final catalogProvider = Provider<Catalog?>((ref) {
+  final data = ref.watch(appDataProvider).value;
+  if (data == null) return null;
+  return data.catalog.withCustom(ref.watch(customItemsProvider));
+});
 
 /// Bestand als Liste von Chargen. Wird über [persistenceProvider] lokal
 /// gespeichert.
@@ -193,6 +266,7 @@ final persistenceProvider = Provider<void>((ref) {
       household: ref.read(householdProvider),
       batches: ref.read(inventoryProvider),
       onboarded: ref.read(onboardedProvider),
+      customItems: ref.read(customItemsProvider),
     );
     queue = queue.then((_) => store.save(snapshot)).catchError((Object _) {
       // Speichern ist best effort; der nächste Änderungsvorgang versucht
@@ -203,13 +277,15 @@ final persistenceProvider = Provider<void>((ref) {
   ref.listen(householdProvider, (_, _) => save());
   ref.listen(inventoryProvider, (_, _) => save());
   ref.listen(onboardedProvider, (_, _) => save());
+  ref.listen(customItemsProvider, (_, _) => save());
 });
 
 /// Abgeleitetes Ergebnis. `null`, solange die Stammdaten laden.
 final supplyResultProvider = Provider<SupplyResult?>((ref) {
   final data = ref.watch(appDataProvider).value;
-  if (data == null) return null;
-  return SupplyCalculator(data.standard, data.catalog).calculate(
+  final catalog = ref.watch(catalogProvider);
+  if (data == null || catalog == null) return null;
+  return SupplyCalculator(data.standard, catalog).calculate(
     household: ref.watch(householdProvider),
     batches: ref.watch(inventoryProvider),
     scenario: ref.watch(scenarioProvider),

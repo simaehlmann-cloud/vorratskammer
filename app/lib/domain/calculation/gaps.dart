@@ -35,8 +35,9 @@ List<Gap> computeGaps({
   required DateTime today,
 }) {
   final gaps = <Gap>[];
+  final focus = scenario.focus;
 
-  if (result.waterMissing > 0) {
+  if (focus.contains(Category.water) && result.waterMissing > 0) {
     gaps.add(
       Gap(
         category: Category.water,
@@ -62,7 +63,7 @@ List<Gap> computeGaps({
     );
   }
 
-  if (result.kcalMissing > 0) {
+  if (focus.contains(Category.food) && result.kcalMissing > 0) {
     gaps.add(
       Gap(
         category: Category.food,
@@ -80,7 +81,9 @@ List<Gap> computeGaps({
   // direkt im Laden abgehakt werden kann.
   for (final c in Category.values) {
     if (c == Category.water || c == Category.food) continue;
+    if (!focus.contains(c)) continue;
     for (final item in catalog.inCategory(c)) {
+      if (!item.relevantIn(scenario)) continue;
       final target = item.target ?? 1;
       var have = 0.0;
       for (final b in batches) {
@@ -96,7 +99,9 @@ List<Gap> computeGaps({
             category: c,
             itemId: item.id,
             title: item.name,
-            hint: have == 0
+            hint: item.isChecklist
+                ? 'noch offen'
+                : have == 0
                 ? 'fehlt ($missing ${item.unitFor(missing.toDouble())})'
                 : 'noch $missing ${item.unitFor(missing.toDouble())}',
           ),

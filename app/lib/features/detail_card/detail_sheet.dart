@@ -6,6 +6,9 @@ import '../../core/theme.dart';
 import '../../domain/calculation/supply_calculator.dart';
 import '../../domain/inventory/catalog.dart';
 import '../../state/providers.dart';
+import '../../domain/inventory/custom_item.dart';
+import '../custom_items/custom_item_screen.dart';
+import '../pro/pro_sheet.dart';
 import 'category_info.dart';
 import 'item_row.dart';
 
@@ -34,9 +37,10 @@ class CategoryDetail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(appDataProvider).value;
+    final catalog = ref.watch(catalogProvider);
     final result = ref.watch(supplyResultProvider);
-    if (data == null || result == null) {
+    final scenario = ref.watch(scenarioProvider);
+    if (catalog == null || result == null) {
       return const Center(child: CircularProgressIndicator());
     }
     final info = categoryInfo[category]!;
@@ -97,8 +101,27 @@ class CategoryDetail extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 8),
-        for (final item in data.catalog.inCategory(category))
+        for (final item
+            in catalog
+                .inCategory(category)
+                .where((i) => i.relevantIn(scenario)))
           ItemRow(item: item),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: OutlinedButton.icon(
+            onPressed: () {
+              if (requirePro(context, ref, reason: 'Eigene Artikel anlegen')) {
+                showCustomItemScreen(context, category: category);
+              }
+            },
+            icon: const Icon(Icons.add),
+            label: Text(
+              isChecklistCategory(category)
+                  ? 'Eigenen Punkt hinzufügen'
+                  : 'Eigenen Artikel hinzufügen',
+            ),
+          ),
+        ),
       ],
     );
   }

@@ -70,7 +70,17 @@ class AboutScreen extends ConsumerWidget {
           section('Datenschutz', const [
             Text(
               'Alle Angaben bleiben auf diesem Gerät. Es gibt kein Konto, '
-              'keine Cloud, keine Werbung und kein Tracking.',
+              'keine Cloud, keine Werbung und kein Tracking. Nur wenn du '
+              'einen Barcode nachschlägst, wird diese Nummer an Open Food '
+              'Facts gesendet.',
+            ),
+          ]),
+          section('Produktdaten', const [
+            Text(
+              'Barcode-Suche mit Daten von Open Food Facts '
+              '(openfoodfacts.org). Die Datenbank steht unter der Open '
+              'Database License (ODbL), einzelne Inhalte unter der Database '
+              'Contents License. Angaben ohne Gewähr.',
             ),
           ]),
         ],

@@ -11,7 +11,7 @@
 | Assets | Blender-Szene (isometrisch) → gerenderte Ebenen | Themes aus einer Szene ableitbar |
 | Speicherung | JSON-Dokument mit Schemaversion über shared_preferences (seit Phase 1) | Für einen Haushalt (< 500 Chargen) einfacher und robuster als SQL, läuft auf iOS/Android/Web, gleiches Format später für `.vorrat`-Export. Wechsel zu drift, falls Abfragen oder Datenmengen es nötig machen |
 | Zustand | Riverpod | Berechnung als reine Funktionen |
-| Barcode | mobile_scanner + Open Food Facts | Cache lokal, offline nach erstem Scan |
+| Barcode | mobile_scanner + Open Food Facts | Ergebnis wird als eigener Artikel lokal gespeichert (das ist der Cache); ein zweiter Scan findet ihn offline. Nur die EAN geht ins Netz, generischer User-Agent ohne Nutzerdaten, 8 s Timeout, Prüfziffer wird vorher geprüft |
 | PDF | pdf + printing | Komplett offline |
 | Sync | gzip-JSON als Datei, qr_flutter für kleine Bestände | Kein Server |
 | Benachrichtigungen | flutter_local_notifications | Rein lokal |

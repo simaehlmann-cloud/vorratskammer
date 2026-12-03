@@ -37,7 +37,10 @@ void main() {
     expect(g[1].category, Category.food);
     expect(g[1].title, 'ca. 22.000 kcal Lebensmittel');
     final equipment = data.catalog.items.where(
-      (i) => i.category != Category.water && i.category != Category.food,
+      (i) =>
+          i.category != Category.water &&
+          i.category != Category.food &&
+          i.relevantIn(Scenario.standard),
     );
     expect(g.where((x) => x.itemId != null), hasLength(equipment.length));
   });
@@ -90,5 +93,22 @@ void main() {
     expect(water.unitFor(1), 'Flasche');
     expect(water.unitFor(2), 'Flaschen');
     expect(water.unitFor(1.5), 'Flaschen');
+  });
+
+  test('Trinkwasserausfall: Feuchttücher zählen nur dort', () {
+    expect(gapsFor(const []).any((g) => g.itemId == 'wet_wipes'), isFalse);
+    final g = gapsFor(const [], s: Scenario.waterOutage);
+    expect(g.any((x) => x.itemId == 'wet_wipes'), isTrue);
+    expect(g.any((x) => x.category == Category.water), isTrue);
+    expect(g.any((x) => x.category == Category.energy), isFalse);
+  });
+
+  test('Evakuierung: nur Rucksack und Dokumente, als Abhak-Punkte', () {
+    final g = gapsFor(const [], s: Scenario.evacuation);
+    expect(g.map((x) => x.category).toSet(), {
+      Category.goBag,
+      Category.documents,
+    });
+    expect(g.every((x) => x.hint == 'noch offen'), isTrue);
   });
 }

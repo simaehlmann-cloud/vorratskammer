@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
 import '../../domain/calculation/gaps.dart';
+import '../../domain/scenarios/scenario.dart';
 import '../../state/providers.dart';
 import '../detail_card/category_info.dart';
 import '../detail_card/detail_sheet.dart';
@@ -10,12 +11,12 @@ import '../detail_card/detail_sheet.dart';
 /// Lücken bis zum Ziel, abgeleitet aus Ergebnis, Szenario und Bestand.
 final gapsProvider = Provider<List<Gap>>((ref) {
   final result = ref.watch(supplyResultProvider);
-  final data = ref.watch(appDataProvider).value;
-  if (result == null || data == null) return const [];
+  final catalog = ref.watch(catalogProvider);
+  if (result == null || catalog == null) return const [];
   return computeGaps(
     result: result,
     scenario: ref.watch(scenarioProvider),
-    catalog: data.catalog,
+    catalog: catalog,
     batches: ref.watch(inventoryProvider),
     today: ref.watch(todayProvider),
   );
@@ -46,7 +47,11 @@ class GapsCard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: Text(
-                gaps.isEmpty
+                r.scenario == Scenario.evacuation
+                    ? (gaps.isEmpty
+                          ? 'Rucksack und Mappe sind bereit'
+                          : 'Was für die Evakuierung noch fehlt')
+                    : gaps.isEmpty
                     ? 'Alles da für ${r.targetDays} Tage'
                     : 'Was für ${r.targetDays} Tage noch fehlt',
                 style: theme.textTheme.titleMedium,

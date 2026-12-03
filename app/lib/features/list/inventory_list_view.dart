@@ -14,16 +14,17 @@ class InventoryListView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(appDataProvider).value;
+    final catalog = ref.watch(catalogProvider);
     final result = ref.watch(supplyResultProvider);
-    if (data == null || result == null) {
+    final scenario = ref.watch(scenarioProvider);
+    if (catalog == null || result == null) {
       return const Center(child: CircularProgressIndicator());
     }
     final theme = Theme.of(context);
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        for (final c in Category.values) ...[
+        for (final c in Category.values.where(scenario.focus.contains)) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
             child: Semantics(
@@ -45,7 +46,8 @@ class InventoryListView extends ConsumerWidget {
               ),
             ),
           ),
-          for (final item in data.catalog.inCategory(c)) ItemRow(item: item),
+          for (final item in catalog.inCategory(c))
+            if (item.relevantIn(scenario)) ItemRow(item: item),
         ],
       ],
     );

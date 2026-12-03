@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/household/household.dart';
 import '../../domain/inventory/batch.dart';
+import '../../domain/inventory/catalog.dart';
 
 /// Alles, was lokal gespeichert wird. Ein JSON-Dokument mit Schemaversion:
 /// für einen Haushalt (typisch unter 500 Chargen) robuster und einfacher
@@ -14,6 +15,7 @@ class PersistedState {
     this.household = const Household(),
     this.batches = const [],
     this.onboarded = false,
+    this.customItems = const [],
   });
 
   static const schemaVersion = 1;
@@ -22,11 +24,15 @@ class PersistedState {
   final List<Batch> batches;
   final bool onboarded;
 
+  /// Eigene Artikel (Pro), z. B. per Barcode angelegt.
+  final List<CatalogItem> customItems;
+
   Map<String, dynamic> toJson() => {
     'schema': schemaVersion,
     'onboarded': onboarded,
     'household': household.toJson(),
     'batches': [for (final b in batches) b.toJson()],
+    'customItems': [for (final i in customItems) i.toJson()],
   };
 
   /// Liest tolerant: beschädigte Chargen werden übersprungen, ein
@@ -34,6 +40,7 @@ class PersistedState {
   factory PersistedState.fromJson(Map<String, dynamic> json) {
     final h = json['household'];
     final raw = json['batches'];
+    final custom = json['customItems'];
     return PersistedState(
       onboarded: json['onboarded'] == true,
       household: h is Map<String, dynamic>
@@ -43,6 +50,10 @@ class PersistedState {
         if (raw is List)
           for (final b in raw) ?Batch.tryFromJson(b),
       ],
+      customItems: [
+        if (custom is List)
+          for (final i in custom) ?CatalogItem.tryFromJson(i),
+      ],
     );
   }
 
@@ -50,10 +61,12 @@ class PersistedState {
     Household? household,
     List<Batch>? batches,
     bool? onboarded,
+    List<CatalogItem>? customItems,
   }) => PersistedState(
     household: household ?? this.household,
     batches: batches ?? this.batches,
     onboarded: onboarded ?? this.onboarded,
+    customItems: customItems ?? this.customItems,
   );
 }
 
@@ -111,4 +124,9 @@ class InMemoryStore implements AppStore {
     state = s;
     saves++;
   }
+}
+
+/// Nur für Tests: dieselbe Kodierung wie [SharedPrefsStore.save].
+abstract final class SharedPrefsStoreTestHook {
+  static String encode(PersistedState s) => jsonEncode(s.toJson());
 }
