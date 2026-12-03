@@ -238,6 +238,9 @@ class S {
 
   String get menuList => _t('Liste', 'List');
   String get menuRoom => _t('Raum', 'Room');
+  String get roomFullscreen => _t('Raum im Vollbild', 'Room in full screen');
+  String get roomFullscreenClose =>
+      _t('Vollbild schließen', 'Close full screen');
   String get menuHousehold => _t('Haushalt', 'Household');
   String get menuAddItem =>
       _t('Eigenen Artikel / Barcode', 'Own item / barcode');

@@ -16,6 +16,7 @@ import '../export_pdf/pdf_export.dart';
 import '../household/household_sheet.dart';
 import '../list/inventory_list_view.dart';
 import '../reminders/reminders_sheet.dart';
+import '../room/room_fullscreen.dart';
 import '../room/room_view.dart';
 import '../sync/sync_sheet.dart';
 import '../../state/providers.dart';
@@ -172,39 +173,61 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           data: (_) => SafeArea(
-            child: Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: _SummaryCard(),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: _ScenarioSwitch(),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                const header = [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: _SummaryCard(),
                   ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-                  child: _ScenarioInfo(),
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: switch (_view) {
-                    _View.room => ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      children: const [
-                        RoomView(),
-                        SizedBox(height: 12),
-                        GapsCard(),
-                      ],
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: _ScenarioSwitch(),
                     ),
-                    _View.list => const InventoryListView(),
-                  },
-                ),
-                const _Disclaimer(),
-              ],
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
+                    child: _ScenarioInfo(),
+                  ),
+                  SizedBox(height: 8),
+                ];
+                // Niedrige Fenster (Handy quer): alles scrollt gemeinsam, der
+                // Raum füllt dann genau die Fensterhöhe und bleibt ganz sichtbar.
+                if (_view == _View.room && box.maxHeight < _compactHeight) {
+                  return ListView(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    children: [
+                      ...header,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: RoomView(
+                          maxHeight: box.maxHeight - 16,
+                          onFullscreen: () => showRoomFullscreen(context),
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: GapsCard(),
+                      ),
+                      const _Disclaimer(),
+                    ],
+                  );
+                }
+                return Column(
+                  children: [
+                    ...header,
+                    Expanded(
+                      child: switch (_view) {
+                        _View.room => const _RoomPane(),
+                        _View.list => const InventoryListView(),
+                      },
+                    ),
+                    const _Disclaimer(),
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -212,6 +235,75 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 }
+
+/// Unter dieser Höhe (z. B. Handy quer) scrollt die ganze Seite.
+const _compactHeight = 520.0;
+
+/// Raum + Lückenliste. Der Raum passt immer ganz in die verfügbare Höhe;
+/// auf breiten Fenstern steht die Lückenliste daneben.
+class _RoomPane extends StatelessWidget {
+  const _RoomPane();
+
+  /// Ab dieser Breite stehen Raum und Lückenliste nebeneinander.
+  static const _wideBreakpoint = 900.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Mindesthöhe, damit der Raum auch quer auf dem Handy erkennbar bleibt.
+        final roomHeight = (box.maxHeight - 8).clamp(160.0, double.infinity);
+        if (box.maxWidth >= _wideBreakpoint) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: RoomView(
+                    maxHeight: roomHeight,
+                    onFullscreen: () => showRoomFullscreen(context),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  flex: 2,
+                  child: ListView(children: const [GapsCard()]),
+                ),
+              ],
+            ),
+          );
+        }
+        // Der Raum steht mittig im freien Platz über der eingeklappten
+        // Lückenliste; erst die ausgeklappte Liste lässt die Seite scrollen.
+        final stage = (box.maxHeight - 8 - _gapsReserve).clamp(
+          160.0,
+          double.infinity,
+        );
+        // Schmaler Rand, damit der Raum hochkant möglichst breit wird.
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          children: [
+            SizedBox(
+              height: stage,
+              child: RoomView(
+                maxHeight: stage,
+                alignment: Alignment.center,
+                onFullscreen: () => showRoomFullscreen(context),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const GapsCard(),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Platz für Abstand und eingeklappte Lückenkarte unter dem Raum.
+const _gapsReserve = 12.0 + 72.0;
 
 class _SummaryCard extends ConsumerWidget {
   const _SummaryCard();

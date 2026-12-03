@@ -20,6 +20,7 @@ import 'package:vorratskammer/features/gaps/gaps_card.dart';
 import 'package:vorratskammer/features/home/home_screen.dart';
 import 'package:vorratskammer/features/list/inventory_list_view.dart';
 import 'package:vorratskammer/features/room/room_view.dart';
+import 'package:vorratskammer/features/room/room_fullscreen.dart';
 import 'package:vorratskammer/l10n/strings.dart';
 import 'package:vorratskammer/main.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
@@ -732,6 +733,110 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(find.text('Zum Beenden erneut „Zurück“ drücken'), findsOneWidget);
+    });
+  });
+  // Der Raum muss in jeder Fenstergröße ganz sichtbar sein (nicht
+  // beschnitten, nicht höher als das Fenster).
+  for (final size in const [
+    Size(1860, 917),
+    Size(1280, 720),
+    Size(768, 1024),
+    Size(412, 839),
+    Size(863, 360),
+  ]) {
+    testWidgets('Raum passt ganz ins Fenster: ${size.width.round()}x'
+        '${size.height.round()}', (tester) async {
+      await pumpApp(tester);
+      await tester.binding.setSurfaceSize(size);
+      await tester.pumpAndSettle();
+      final room = tester.getRect(
+        find.descendant(
+          of: find.byType(RoomView),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      expect(room.height, lessThanOrEqualTo(size.height));
+      expect(room.width, lessThanOrEqualTo(size.width));
+      expect(room.width / room.height, closeTo(1000 / 700, 0.01));
+      if (size.height >= 520) {
+        // Ohne Scrollen komplett im Bild.
+        expect(room.top, greaterThanOrEqualTo(0));
+        expect(room.bottom, lessThanOrEqualTo(size.height));
+      }
+    });
+  }
+
+  group('Vollbild', () {
+    testWidgets('Knopf öffnet den Raum im Vollbild, ✕ schließt', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(find.byTooltip('Raum im Vollbild'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RoomFullscreen), findsOneWidget);
+      // Im Vollbild ist der Raum breiter als auf der Startseite und
+      // die Bereiche bleiben antippbar.
+      expect(
+        find.descendant(
+          of: find.byType(RoomFullscreen),
+          matching: find.byKey(const ValueKey('hotspot-water')),
+        ),
+        findsOneWidget,
+      );
+      // Füllt die Bildschirmbreite (430 px) bzw. -höhe, nicht nur eine Ecke.
+      final full = tester.getRect(
+        find.descendant(
+          of: find.byType(RoomFullscreen),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      expect(full.width, closeTo(430, 1));
+      expect(full.center.dy, closeTo(932 / 2, 1));
+      await tester.binding.setSurfaceSize(const Size(932, 430));
+      await tester.pumpAndSettle();
+      final quer = tester.getRect(
+        find.descendant(
+          of: find.byType(RoomFullscreen),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      expect(quer.height, closeTo(430, 1));
+      expect(quer.center.dx, closeTo(932 / 2, 1));
+      await tester.binding.setSurfaceSize(const Size(430, 932));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Vollbild schließen'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RoomFullscreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('Zurück schließt das Vollbild, nicht die App', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.byTooltip('Raum im Vollbild'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(RoomFullscreen), findsNothing);
+      expect(find.text('Zum Beenden erneut „Zurück“ drücken'), findsNothing);
+    });
+
+    testWidgets('Raum steht hochkant mittig über der Lückenliste', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final room = tester.getRect(
+        find.descendant(
+          of: find.byType(RoomView),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      final gaps = tester.getRect(find.byType(GapsCard));
+      // Gleicher Abstand nach oben (Szenario-Info) wie nach unten (Liste),
+      // höchstens Rundungsunterschiede.
+      final pane = tester.getRect(find.byType(ListView).last);
+      final above = room.top - pane.top;
+      final below = gaps.top - 12 - room.bottom;
+      expect((above - below).abs(), lessThan(2));
     });
   });
 }
