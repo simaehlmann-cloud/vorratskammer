@@ -65,7 +65,7 @@ void main() {
   test('Evakuierung: Rucksack und Dokumente', () {
     final t = impact([b('bag_ready', 1), b('doc_id', 1)], Scenario.evacuation)!;
     expect(t, contains('Notfallrucksack 7 %'));
-    expect(t, contains('Dokumente 1 von 8'));
+    expect(t, contains('Dokumente 1 von 9'));
   });
 
   test('jedes Szenario hat Name und Erklärung in beiden Sprachen', () {

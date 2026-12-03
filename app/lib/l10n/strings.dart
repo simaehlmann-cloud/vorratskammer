@@ -159,10 +159,12 @@ class S {
           'first gets eaten first.',
     ),
     Category.energy => _t(
-      'Campingkocher nur im Freien oder bei guter Belüftung verwenden: '
-          'Kohlenmonoxid ist geruchlos und lebensgefährlich.',
-      'Only use a camping stove outdoors or with good ventilation: carbon '
-          'monoxide is odorless and deadly.',
+      'Kocher nur nach Herstellerangabe drinnen und bei offenem Fenster '
+          'nutzen, Grill und Aggregat nur im Freien: Kohlenmonoxid ist '
+          'geruchlos und lebensgefährlich. Nie mit Grill oder Kocher heizen.',
+      'Use stoves indoors only if the maker allows it and with a window '
+          'open; grills and generators outdoors only: carbon monoxide is '
+          'odorless and deadly. Never heat with a grill or stove.',
     ),
     Category.info => _t(
       'Batterien regelmäßig prüfen, zum Beispiel bei jeder Zeitumstellung.',
@@ -360,8 +362,10 @@ class S {
   String get gapStoveTitle =>
       _t('Kochstelle für den Stromausfall', 'A way to cook in a power outage');
   String get gapStoveHint => _t(
-    'Campingkocher und Gaskartuschen, sonst bleiben Nudeln und Reis liegen',
-    'Camping stove and gas canisters, otherwise pasta and rice stay unused',
+    'Campingkocher mit Kartuschen, Spirituskocher oder Gasgrill mit '
+        'Gasflasche (nur im Freien). Sonst bleiben Nudeln und Reis liegen.',
+    'Camping stove with canisters, alcohol stove, or gas grill with a '
+        'propane tank (outdoors only). Otherwise pasta and rice stay unused.',
   );
   String gapFoodTitle(double kcal) => _t(
     'ca. ${int_(kcal)} kcal Lebensmittel',
@@ -621,9 +625,10 @@ class S {
   String get reminderCheckupTitle =>
       _t('Halbjährlicher Vorrats-Check', 'Half-yearly supply check');
   String get reminderCheckupBody => _t(
-    'Batterien testen, Wasser und MHD prüfen, Notfallrucksack durchsehen.',
-    'Test batteries, check water and best-before dates, go through the go '
-        'bag.',
+    'Batterien testen, Powerbanks laden, Wasser und MHD prüfen, '
+        'Notfallrucksack durchsehen.',
+    'Test batteries, charge power banks, check water and best-before '
+        'dates, go through the go bag.',
   );
   String reminderBody(List<String> names) {
     final shown = names.take(3).join(', ');
@@ -833,6 +838,23 @@ class S {
         'barcode by hand.',
   );
   String get enterByHand => _t('Von Hand eingeben', 'Enter by hand');
+
+  // ---------------------------------------------------------------------
+  // Ergänzungen und Hinweise zu Artikeln
+
+  String get optionalTag => _t('Ergänzung', 'optional');
+  String get optionalHeader => _t(
+    'Ergänzungen (zählen nicht zum Ziel)',
+    'Optional extras (do not count toward the goal)',
+  );
+  String get originAuthority =>
+      _t('Behördlich empfohlen', 'Recommended by authorities');
+  String get originCommunity => _t(
+    'Tipp aus der Vorsorge-Community, nicht behördlich',
+    'Tip from the preparedness community, not official',
+  );
+  String about(String item) => _t('Hinweis zu $item', 'About $item');
+  String get ok => 'OK';
 
   // ---------------------------------------------------------------------
   // Quellen & Hinweise

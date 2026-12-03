@@ -123,9 +123,18 @@ class SupplyCalculator {
       return sum;
     }
 
-    final hasStove = qtyWhere((i) => i.role == ItemRole.stove) > 0;
-    final hasFuel = qtyWhere((i) => i.role == ItemRole.fuel) > 0;
-    final canCook = scenario == Scenario.standard || (hasStove && hasFuel);
+    // Kochen ohne Strom: zu einem Set (Campingkocher, Gasgrill, …) sind
+    // Gerät und Brennstoff vorhanden.
+    final sets = {
+      for (final i in catalog.items)
+        if (i.role != ItemRole.none) i.cookingSet,
+    };
+    bool has(String? set, ItemRole role) =>
+        qtyWhere((i) => i.role == role && i.cookingSet == set) > 0;
+    final hasCookingSetup = sets.any(
+      (s) => has(s, ItemRole.stove) && has(s, ItemRole.fuel),
+    );
+    final canCook = scenario == Scenario.standard || hasCookingSetup;
 
     var water = 0.0, kcal = 0.0, excluded = 0.0;
     for (final b in usable) {
@@ -146,13 +155,22 @@ class SupplyCalculator {
       var complete = 0, items = 0;
       var sum = 0.0;
       for (final item in catalog.inCategory(c)) {
-        if (!item.relevantIn(scenario)) continue;
+        if (!item.relevantIn(scenario) || item.optional) continue;
+        // Kocher und Brennstoff zählen zusammen als ein Punkt (s. u.).
+        if (item.role != ItemRole.none) continue;
         final target = item.target ?? 1;
         final q = qtyWhere((i) => i.id == item.id);
         final r = (q / target).clamp(0.0, 1.0);
         items++;
         sum += r;
         if (r >= 1) complete++;
+      }
+      if (catalog.inCategory(c).any((i) => i.role != ItemRole.none)) {
+        items++;
+        if (hasCookingSetup) {
+          sum += 1;
+          complete++;
+        }
       }
       equipment[c] = CategoryCoverage(
         complete: complete,
@@ -169,7 +187,7 @@ class SupplyCalculator {
       kcalNeedPerDay: kcalNeedPerDay(household),
       kcalAvailable: kcal,
       kcalExcludedByScenario: excluded,
-      hasCookingSetup: hasStove && hasFuel,
+      hasCookingSetup: hasCookingSetup,
       equipment: equipment,
     );
   }

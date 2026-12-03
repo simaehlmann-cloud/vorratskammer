@@ -36,13 +36,19 @@ void main() {
     expect(g.first.hint, 'z. B. 14 Flaschen à 1,5 l');
     expect(g[1].category, Category.food);
     expect(g[1].title, 'ca. 22.000 kcal Lebensmittel');
+    // Kochstelle als ein Punkt, Ergänzungen nicht als Lücke.
+    expect(g[2].title, startsWith('Kochstelle'));
     final equipment = data.catalog.items.where(
       (i) =>
           i.category != Category.water &&
           i.category != Category.food &&
+          i.role == ItemRole.none &&
+          !i.optional &&
           i.relevantIn(Scenario.standard),
     );
     expect(g.where((x) => x.itemId != null), hasLength(equipment.length));
+    expect(g.any((x) => x.itemId == 'generator'), isFalse);
+    expect(g.any((x) => x.itemId == 'stove'), isFalse);
   });
 
   test('Teilmenge: „noch N“, erfüllte Artikel fehlen in der Liste', () {
@@ -74,8 +80,28 @@ void main() {
     final std = gapsFor(const [
       Batch(id: 'a', itemId: 'pasta_500', quantity: 5),
     ]);
-    expect(std.any((x) => x.title.startsWith('Kochstelle')), isFalse);
+    expect(std.any((x) => x.title.startsWith('Kochstelle')), isTrue);
   });
+
+  test('Gasgrill mit Gasflasche ersetzt den Campingkocher', () {
+    final g = gapsFor(const [
+      Batch(id: 'a', itemId: 'pasta_500', quantity: 5),
+      Batch(id: 'b', itemId: 'gas_grill', quantity: 1),
+      Batch(id: 'c', itemId: 'propane_bottle', quantity: 1),
+    ], s: Scenario.blackout);
+    expect(g.any((x) => x.title.startsWith('Kochstelle')), isFalse);
+  });
+
+  test(
+    'Grill ohne Gasflasche reicht nicht, Kartusche passt nicht zum Grill',
+    () {
+      final g = gapsFor(const [
+        Batch(id: 'b', itemId: 'gas_grill', quantity: 1),
+        Batch(id: 'c', itemId: 'gas_cartridge', quantity: 3),
+      ], s: Scenario.blackout);
+      expect(g.any((x) => x.title.startsWith('Kochstelle')), isTrue);
+    },
+  );
 
   test('Einheiten passen zur Menge', () {
     final g = gapsFor(const [
