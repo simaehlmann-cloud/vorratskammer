@@ -5,10 +5,13 @@ import 'package:http/http.dart' as http;
 import '../data/app_data.dart';
 import '../data/open_food_facts/off_client.dart';
 import '../data/persistence/app_store.dart';
+import '../data/purchase/pro_store.dart';
+import '../data/reminders/reminder_scheduler.dart';
 import '../domain/calculation/supply_calculator.dart';
 import '../domain/household/household.dart';
 import '../domain/inventory/batch.dart';
 import '../domain/inventory/catalog.dart';
+import '../domain/reminders/reminder_planner.dart';
 import '../domain/scenarios/scenario.dart';
 
 /// Stammdaten (Standard + Katalog). In Tests per Override ersetzbar.
@@ -53,6 +56,9 @@ final householdProvider = NotifierProvider<HouseholdNotifier, Household>(
 
 /// Pro freigeschaltet? Bis zur Store-Anbindung (Phase 2b) per
 /// Build-Schalter: `--dart-define=PRO_UNLOCKED=false` zeigt die Sperren.
+/// Pro ist aktiv, wenn im Store gekauft oder per Build-Flag freigeschaltet.
+/// `PRO_UNLOCKED` ist standardmäßig `true`, solange die Store-Produkte
+/// noch nicht angelegt sind; für Store-Builds `--dart-define=PRO_UNLOCKED=false`.
 class ProNotifier extends Notifier<bool> {
   static const _unlockedByDefault = bool.fromEnvironment(
     'PRO_UNLOCKED',
@@ -60,12 +66,99 @@ class ProNotifier extends Notifier<bool> {
   );
 
   @override
-  bool build() => _unlockedByDefault;
+  bool build() => _unlockedByDefault || ref.watch(proPurchasedProvider);
 
   void set(bool unlocked) => state = unlocked;
 }
 
 final proProvider = NotifierProvider<ProNotifier, bool>(ProNotifier.new);
+
+/// Lokal gemerkter Kauf (persistiert).
+class ProPurchasedNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.read(initialStateProvider).proPurchased;
+
+  void set(bool value) => state = value;
+}
+
+final proPurchasedProvider = NotifierProvider<ProPurchasedNotifier, bool>(
+  ProPurchasedNotifier.new,
+);
+
+/// Store für den Einmalkauf; `main()` setzt auf Android/iOS den echten.
+final proStoreProvider = Provider<ProStore>((ref) => const NoopProStore());
+
+class ProPurchaseState {
+  const ProPurchaseState({this.busy = false, this.message});
+  final bool busy;
+  final String? message;
+}
+
+/// Steuert Kauf und Wiederherstellen und setzt bei Erfolg den Kauf-Merker.
+class ProPurchaseController extends Notifier<ProPurchaseState> {
+  @override
+  ProPurchaseState build() {
+    final sub = ref.watch(proStoreProvider).events.listen(_onEvent);
+    ref.onDispose(sub.cancel);
+    return const ProPurchaseState();
+  }
+
+  void _onEvent(ProStoreEvent e) {
+    switch (e) {
+      case ProUnlocked(:final restored):
+        ref.read(proPurchasedProvider.notifier).set(true);
+        // Direkt setzen statt auf den Neuaufbau von proProvider zu warten.
+        ref.read(proProvider.notifier).set(true);
+        state = ProPurchaseState(
+          message: restored
+              ? 'Pro wurde wiederhergestellt. Danke!'
+              : 'Pro ist freigeschaltet. Danke für deine Unterstützung!',
+        );
+      case ProPending():
+        state = const ProPurchaseState(
+          message:
+              'Zahlung ausstehend. Pro wird freigeschaltet, sobald '
+              'der Store sie bestätigt.',
+        );
+      case ProCanceled():
+        state = const ProPurchaseState();
+      case ProFailed(:final message):
+        state = ProPurchaseState(message: 'Das hat nicht geklappt: $message');
+      case ProNothingToRestore():
+        state = const ProPurchaseState(
+          message:
+              'Kein früherer Kauf gefunden. Bist du mit demselben '
+              'Store-Konto angemeldet?',
+        );
+    }
+  }
+
+  Future<void> buy() async {
+    state = const ProPurchaseState(busy: true);
+    final started = await ref.read(proStoreProvider).buy();
+    if (!started) {
+      state = const ProPurchaseState(
+        message:
+            'Der Kauf ist gerade nicht möglich. Bitte später erneut '
+            'versuchen.',
+      );
+    } else if (state.busy) {
+      // Ergebnis kommt über die Store-Ereignisse.
+      state = const ProPurchaseState();
+    }
+  }
+
+  Future<void> restore() async {
+    state = const ProPurchaseState(busy: true);
+    await ref.read(proStoreProvider).restore();
+    if (state.busy) state = const ProPurchaseState();
+  }
+}
+
+final proPurchaseProvider =
+    NotifierProvider<ProPurchaseController, ProPurchaseState>(
+      ProPurchaseController.new,
+    );
 
 class ScenarioNotifier extends Notifier<Scenario> {
   @override
@@ -267,6 +360,8 @@ final persistenceProvider = Provider<void>((ref) {
       batches: ref.read(inventoryProvider),
       onboarded: ref.read(onboardedProvider),
       customItems: ref.read(customItemsProvider),
+      remindersEnabled: ref.read(remindersEnabledProvider),
+      proPurchased: ref.read(proPurchasedProvider),
     );
     queue = queue.then((_) => store.save(snapshot)).catchError((Object _) {
       // Speichern ist best effort; der nächste Änderungsvorgang versucht
@@ -278,7 +373,81 @@ final persistenceProvider = Provider<void>((ref) {
   ref.listen(inventoryProvider, (_, _) => save());
   ref.listen(onboardedProvider, (_, _) => save());
   ref.listen(customItemsProvider, (_, _) => save());
+  ref.listen(remindersEnabledProvider, (_, _) => save());
+  ref.listen(proPurchasedProvider, (_, _) => save());
 });
+
+/// Plattform für lokale Benachrichtigungen; `main()` setzt die echte
+/// Umsetzung auf Android/iOS, sonst bleibt es beim Platzhalter.
+final reminderSchedulerProvider = Provider<ReminderScheduler>(
+  (ref) => const NoopReminderScheduler(),
+);
+
+class RemindersEnabledNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.read(initialStateProvider).remindersEnabled;
+
+  void set(bool value) => state = value;
+}
+
+final remindersEnabledProvider =
+    NotifierProvider<RemindersEnabledNotifier, bool>(
+      RemindersEnabledNotifier.new,
+    );
+
+/// Geplante Erinnerungen (unabhängig davon, ob eingeschaltet), z. B. für
+/// die Vorschau in den Einstellungen.
+final plannedRemindersProvider = Provider<List<PlannedReminder>>((ref) {
+  final catalog = ref.watch(catalogProvider);
+  if (catalog == null) return const [];
+  return planReminders(
+    batches: ref.watch(inventoryProvider),
+    catalog: catalog,
+    now: ref.watch(clockProvider)(),
+  );
+});
+
+/// Aktuelle Uhrzeit; im Test fest.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Hält die geplanten Benachrichtigungen mit Bestand und Einstellung
+/// synchron. Gleiche Listen werden nicht erneut geplant; Aufrufe laufen
+/// nacheinander, Fehler blockieren die Bedienung nicht.
+final reminderSyncProvider = Provider<void>((ref) {
+  final scheduler = ref.watch(reminderSchedulerProvider);
+  var queue = Future<void>.value();
+  List<PlannedReminder>? last;
+
+  void sync() {
+    final enabled = ref.read(remindersEnabledProvider);
+    final next = enabled
+        ? ref.read(plannedRemindersProvider)
+        : const <PlannedReminder>[];
+    // Beim Start ausgeschaltet: nichts anfassen.
+    if (last == null && next.isEmpty) return;
+    if (last != null && _sameList(last!, next)) return;
+    last = next;
+    queue = queue
+        .then((_) => scheduler.replaceAll(next))
+        .catchError((Object _) {});
+  }
+
+  ref.listen(remindersEnabledProvider, (_, _) => sync());
+  // Auf die Quellen hören statt auf den abgeleiteten Plan: Notifier melden
+  // Änderungen sofort, der Plan wird dann beim Lesen frisch berechnet.
+  ref.listen(inventoryProvider, (_, _) => sync());
+  ref.listen(customItemsProvider, (_, _) => sync());
+  ref.listen(appDataProvider, (_, _) => sync());
+  sync();
+});
+
+bool _sameList(List<PlannedReminder> a, List<PlannedReminder> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
 
 /// Abgeleitetes Ergebnis. `null`, solange die Stammdaten laden.
 final supplyResultProvider = Provider<SupplyResult?>((ref) {

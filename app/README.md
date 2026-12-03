@@ -32,6 +32,8 @@ Getestet mit Flutter 3.50.1 (Dart 3.14).
 - Phase 2a: Szenarien Trinkwasserausfall und Evakuierung, Abhak-Listen Notfallrucksack und Dokumentenmappe, eigene Artikel mit Barcode-Suche (Open Food Facts)
 - Pro ist bis zur Store-Anbindung per Build-Flag freigeschaltet: `--dart-define=PRO_UNLOCKED=false` zeigt die Free-Version
 - Kamera-Scan nur auf Android/iOS; im Browser wird die Nummer eingetippt
+- Pro-Einmalkauf über `in_app_purchase`, Produkt-ID `pro`; Einrichtung in [docs/STORE.md](../docs/STORE.md)
+- Phase 2b: lokale MHD-Erinnerungen (Menü → Erinnerungen), nur Android/iOS; Planung in `lib/domain/reminders/` ist reine Dart-Logik mit Tests
 - Nur Deutschland
 
 ## Web-Build lokal testen

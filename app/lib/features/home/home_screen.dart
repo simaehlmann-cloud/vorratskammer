@@ -14,12 +14,22 @@ import '../about/about_screen.dart';
 import '../export_pdf/pdf_export.dart';
 import '../household/household_sheet.dart';
 import '../list/inventory_list_view.dart';
+import '../reminders/reminders_sheet.dart';
 import '../room/room_view.dart';
 import '../../state/providers.dart';
 
 enum _View { room, list }
 
-enum _Menu { addItem, shoppingPdf, inventoryPdf, about, demo, clear }
+enum _Menu {
+  addItem,
+  reminders,
+  pro,
+  shoppingPdf,
+  inventoryPdf,
+  about,
+  demo,
+  clear,
+}
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -38,6 +48,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         if (requirePro(context, ref, reason: 'Eigene Artikel anlegen')) {
           await showCustomItemScreen(context, scanOnOpen: !kIsWeb);
         }
+      case _Menu.reminders:
+        await showRemindersSheet(context);
+      case _Menu.pro:
+        await showProSheet(context);
       case _Menu.shoppingPdf:
         await exportPdf(context, ref, PdfKind.shopping);
       case _Menu.inventoryPdf:
@@ -117,6 +131,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 value: _Menu.addItem,
                 child: Text('Eigenen Artikel / Barcode'),
               ),
+              PopupMenuItem(
+                value: _Menu.reminders,
+                child: Text('Erinnerungen'),
+              ),
+              PopupMenuItem(value: _Menu.pro, child: Text('Vorratskammer Pro')),
               PopupMenuItem(
                 value: _Menu.shoppingPdf,
                 child: Text('Einkaufsliste als PDF'),
