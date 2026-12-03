@@ -69,7 +69,8 @@ Ursprünglicher Plan:
 - [x] Länder AT und CH (Behördenwerte mit Quelle, Auswahl im Haushalt/Onboarding)
 
 - Länder-Engine AT, CH, US; metrisch/imperial; Englisch
-- Familien-Sync per Datei (`.vorrat`) und QR-Code
+- [x] Familien-Sync per Datei (`.vorrat`): Teilen, Zusammenführen oder Ersetzen
+- QR-Code für kleine Bestände
 - Weitere Raum-Themes (Keller, Küche, Wohnmobil)
 - Home-Screen-Widget, Familien-Notfallplan, Notfall-Infoblatt
 

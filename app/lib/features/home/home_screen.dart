@@ -17,6 +17,7 @@ import '../household/household_sheet.dart';
 import '../list/inventory_list_view.dart';
 import '../reminders/reminders_sheet.dart';
 import '../room/room_view.dart';
+import '../sync/sync_sheet.dart';
 import '../../state/providers.dart';
 
 enum _View { room, list }
@@ -24,6 +25,7 @@ enum _View { room, list }
 enum _Menu {
   addItem,
   reminders,
+  sync,
   pro,
   shoppingPdf,
   inventoryPdf,
@@ -51,6 +53,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         }
       case _Menu.reminders:
         await showRemindersSheet(context);
+      case _Menu.sync:
+        await showSyncSheet(context);
       case _Menu.pro:
         await showProSheet(context);
       case _Menu.shoppingPdf:
@@ -135,6 +139,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               PopupMenuItem(
                 value: _Menu.reminders,
                 child: Text('Erinnerungen'),
+              ),
+              PopupMenuItem(
+                value: _Menu.sync,
+                child: Text('Mit Familie teilen'),
               ),
               PopupMenuItem(value: _Menu.pro, child: Text('Vorratskammer Pro')),
               PopupMenuItem(

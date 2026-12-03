@@ -7,6 +7,8 @@ import '../data/open_food_facts/off_client.dart';
 import '../data/persistence/app_store.dart';
 import '../data/purchase/pro_store.dart';
 import '../data/reminders/reminder_scheduler.dart';
+import '../data/sync/sync_io.dart';
+import '../data/sync/vorrat_file.dart';
 import '../domain/calculation/supply_calculator.dart';
 import '../domain/household/household.dart';
 import '../domain/inventory/batch.dart';
@@ -199,6 +201,9 @@ class CustomItemsNotifier extends Notifier<List<CatalogItem>> {
     item,
   ];
 
+  /// Übernimmt eigene Artikel aus einem Import.
+  void replaceAll(List<CatalogItem> items) => state = List.unmodifiable(items);
+
   /// Entfernt den Artikel samt seiner Chargen.
   void remove(String id) {
     state = [
@@ -255,17 +260,24 @@ class InventoryNotifier extends Notifier<List<Batch>> {
         quantity: quantity,
         bestBefore: bestBefore,
         location: _clean(location),
+        updatedAt: _now(),
       ),
     ];
   }
 
   /// Ersetzt eine Charge gleicher ID. Menge 0 entfernt sie.
   void updateBatch(Batch updated) {
+    final stamped = updated.copyWith(updatedAt: _now());
     state = [
       for (final b in state)
-        if (b.id != updated.id) b else if (updated.quantity > 0) updated,
+        if (b.id != updated.id) b else if (updated.quantity > 0) stamped,
     ];
   }
+
+  /// Übernimmt Chargen aus einem Import unverändert (mit deren Zeitstempel).
+  void replaceAll(List<Batch> batches) => state = List.unmodifiable(batches);
+
+  DateTime _now() => ref.read(clockProvider)();
 
   void removeBatch(String id) => state = [
     for (final b in state)
@@ -291,9 +303,19 @@ class InventoryNotifier extends Notifier<List<Batch>> {
     if (delta > 0) {
       final i = mine.indexWhere((b) => b.bestBefore == null);
       if (i < 0) {
-        mine.add(Batch(id: _newId(), itemId: itemId, quantity: delta));
+        mine.add(
+          Batch(
+            id: _newId(),
+            itemId: itemId,
+            quantity: delta,
+            updatedAt: _now(),
+          ),
+        );
       } else {
-        mine[i] = mine[i].copyWith(quantity: mine[i].quantity + delta);
+        mine[i] = mine[i].copyWith(
+          quantity: mine[i].quantity + delta,
+          updatedAt: _now(),
+        );
       }
     } else {
       var remaining = -delta;
@@ -302,7 +324,12 @@ class InventoryNotifier extends Notifier<List<Batch>> {
         final take = remaining < mine[i].quantity
             ? remaining
             : mine[i].quantity;
-        mine[i] = mine[i].copyWith(quantity: mine[i].quantity - take);
+        if (take > 0) {
+          mine[i] = mine[i].copyWith(
+            quantity: mine[i].quantity - take,
+            updatedAt: _now(),
+          );
+        }
         remaining -= take;
       }
       mine.removeWhere((b) => b.quantity <= 0);
@@ -322,6 +349,7 @@ class InventoryNotifier extends Notifier<List<Batch>> {
       bestBefore: daysToExpiry == null
           ? null
           : today.add(Duration(days: daysToExpiry)),
+      updatedAt: _now(),
     );
     state = [
       b('water_bottle_1_5', 12, 400),
@@ -499,3 +527,47 @@ BestBeforeStatus worstStatusOf(
   }
   return worst;
 }
+
+/// Datei teilen und wählen; im Test durch eine Attrappe ersetzbar.
+final syncIoProvider = Provider<SyncIo>((ref) => const PlatformSyncIo());
+
+/// Familien-Sync per `.vorrat`-Datei: Stand exportieren, Datei übernehmen.
+class SyncController {
+  SyncController(this._ref);
+
+  final Ref _ref;
+
+  /// Aktueller Stand als Austauschdatei.
+  VorratFile snapshot() => VorratFile(
+    exportedAt: _ref.read(clockProvider)(),
+    household: _ref.read(householdProvider),
+    batches: _ref.read(inventoryProvider),
+    customItems: _ref.read(customItemsProvider),
+  );
+
+  /// Wendet eine Datei an und liefert, was sich geändert hat.
+  ImportResult apply(VorratFile file, ImportMode mode) {
+    final data = _ref.read(appDataProvider).value;
+    if (data == null) {
+      throw StateError('Stammdaten sind noch nicht geladen.');
+    }
+    final result = applyImport(
+      file: file,
+      mode: mode,
+      household: _ref.read(householdProvider),
+      batches: _ref.read(inventoryProvider),
+      customItems: _ref.read(customItemsProvider),
+      isCatalogItem: (id) => data.catalog[id] != null,
+    );
+    // Erst die Artikel, dann die Chargen, damit nie eine Charge ohne
+    // Artikel im Zustand steht.
+    _ref.read(customItemsProvider.notifier).replaceAll(result.customItems);
+    _ref.read(inventoryProvider.notifier).replaceAll(result.batches);
+    if (mode == ImportMode.replace) {
+      _ref.read(householdProvider.notifier).update((_) => result.household);
+    }
+    return result;
+  }
+}
+
+final syncControllerProvider = Provider<SyncController>(SyncController.new);
