@@ -1,0 +1,114 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../domain/household/household.dart';
+import '../../domain/inventory/batch.dart';
+
+/// Alles, was lokal gespeichert wird. Ein JSON-Dokument mit Schemaversion:
+/// für einen Haushalt (typisch unter 500 Chargen) robuster und einfacher
+/// als eine relationale Datenbank, und dasselbe Format dient später als
+/// Export-/Sync-Datei (`.vorrat`).
+class PersistedState {
+  const PersistedState({
+    this.household = const Household(),
+    this.batches = const [],
+    this.onboarded = false,
+  });
+
+  static const schemaVersion = 1;
+
+  final Household household;
+  final List<Batch> batches;
+  final bool onboarded;
+
+  Map<String, dynamic> toJson() => {
+    'schema': schemaVersion,
+    'onboarded': onboarded,
+    'household': household.toJson(),
+    'batches': [for (final b in batches) b.toJson()],
+  };
+
+  /// Liest tolerant: beschädigte Chargen werden übersprungen, ein
+  /// beschädigter Haushalt fällt auf Standardwerte zurück.
+  factory PersistedState.fromJson(Map<String, dynamic> json) {
+    final h = json['household'];
+    final raw = json['batches'];
+    return PersistedState(
+      onboarded: json['onboarded'] == true,
+      household: h is Map<String, dynamic>
+          ? Household.fromJson(h)
+          : const Household(),
+      batches: [
+        if (raw is List)
+          for (final b in raw) ?Batch.tryFromJson(b),
+      ],
+    );
+  }
+
+  PersistedState copyWith({
+    Household? household,
+    List<Batch>? batches,
+    bool? onboarded,
+  }) => PersistedState(
+    household: household ?? this.household,
+    batches: batches ?? this.batches,
+    onboarded: onboarded ?? this.onboarded,
+  );
+}
+
+/// Speicher-Schnittstelle, damit Tests ohne Plattformkanäle laufen.
+abstract interface class AppStore {
+  Future<PersistedState> load();
+  Future<void> save(PersistedState state);
+}
+
+/// Speichert lokal über SharedPreferences (iOS: NSUserDefaults,
+/// Android: SharedPreferences, Web: localStorage). Keine Cloud.
+class SharedPrefsStore implements AppStore {
+  SharedPrefsStore([SharedPreferencesAsync? prefs])
+    : _prefs = prefs ?? SharedPreferencesAsync();
+
+  static const key = 'vorratskammer.state';
+
+  final SharedPreferencesAsync _prefs;
+
+  @override
+  Future<PersistedState> load() async {
+    final raw = await _prefs.getString(key);
+    return decode(raw);
+  }
+
+  @override
+  Future<void> save(PersistedState state) =>
+      _prefs.setString(key, jsonEncode(state.toJson()));
+
+  /// Fällt bei leeren oder beschädigten Daten auf einen frischen Zustand
+  /// zurück, statt die App beim Start abstürzen zu lassen.
+  static PersistedState decode(String? raw) {
+    if (raw == null || raw.isEmpty) return const PersistedState();
+    try {
+      final json = jsonDecode(raw);
+      if (json is! Map<String, dynamic>) return const PersistedState();
+      return PersistedState.fromJson(json);
+    } on FormatException {
+      return const PersistedState();
+    }
+  }
+}
+
+class InMemoryStore implements AppStore {
+  InMemoryStore([this.state = const PersistedState()]);
+
+  PersistedState state;
+  int saves = 0;
+
+  @override
+  Future<PersistedState> load() async => state;
+
+  @override
+  Future<void> save(PersistedState s) async {
+    state = s;
+    saves++;
+  }
+}

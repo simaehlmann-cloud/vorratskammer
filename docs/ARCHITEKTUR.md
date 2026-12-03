@@ -9,7 +9,7 @@
 | Framework | Flutter (Dart) | Eigene Render-Engine, ideal für den illustrierten Raum; eine Codebasis für iOS und Android |
 | Raum | 2D-Ebenen (SVG/WebP) + Klickflächen, Animationen mit Rive | Leicht, schnell, barrierefrei beschriftbar; kein Echtzeit-3D |
 | Assets | Blender-Szene (isometrisch) → gerenderte Ebenen | Themes aus einer Szene ableitbar |
-| Datenbank | SQLite über drift | Typsicher, Migrationen, testbar |
+| Speicherung | JSON-Dokument mit Schemaversion über shared_preferences (seit Phase 1) | Für einen Haushalt (< 500 Chargen) einfacher und robuster als SQL, läuft auf iOS/Android/Web, gleiches Format später für `.vorrat`-Export. Wechsel zu drift, falls Abfragen oder Datenmengen es nötig machen |
 | Zustand | Riverpod | Berechnung als reine Funktionen |
 | Barcode | mobile_scanner + Open Food Facts | Cache lokal, offline nach erstem Scan |
 | PDF | pdf + printing | Komplett offline |

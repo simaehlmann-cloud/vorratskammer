@@ -38,4 +38,39 @@ class Household {
     pets: pets ?? this.pets,
     targetDays: targetDays ?? this.targetDays,
   );
+
+  Map<String, dynamic> toJson() => {
+    'adults': adults,
+    'children': children,
+    'babies': babies,
+    'pets': {for (final e in pets.entries) e.key.name: e.value},
+    'targetDays': targetDays,
+  };
+
+  /// Liest gespeicherte Daten tolerant: unbekannte Haustiere und
+  /// ungültige Werte werden verworfen statt die App abstürzen zu lassen.
+  factory Household.fromJson(Map<String, dynamic> json) {
+    int read(String k, int fallback, {int min = 0}) {
+      final v = json[k];
+      return v is int && v >= min ? v : fallback;
+    }
+
+    final pets = <PetType, int>{};
+    final raw = json['pets'];
+    if (raw is Map) {
+      for (final e in raw.entries) {
+        final type = PetType.values.where((t) => t.name == e.key).firstOrNull;
+        if (type != null && e.value is int && (e.value as int) > 0) {
+          pets[type] = e.value as int;
+        }
+      }
+    }
+    return Household(
+      adults: read('adults', 2),
+      children: read('children', 0),
+      babies: read('babies', 0),
+      pets: pets,
+      targetDays: read('targetDays', 10, min: 1),
+    );
+  }
 }

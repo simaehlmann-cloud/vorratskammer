@@ -1,0 +1,94 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vorratskammer/domain/calculation/gaps.dart';
+import 'package:vorratskammer/domain/calculation/supply_calculator.dart';
+import 'package:vorratskammer/domain/household/household.dart';
+import 'package:vorratskammer/domain/inventory/batch.dart';
+import 'package:vorratskammer/domain/inventory/catalog.dart';
+import 'package:vorratskammer/domain/scenarios/scenario.dart';
+
+import '../helpers.dart';
+
+void main() {
+  final data = loadTestAppData();
+  final calc = SupplyCalculator(data.standard, data.catalog);
+  final today = DateTime(2026, 12, 3);
+
+  List<Gap> gapsFor(List<Batch> batches, {Scenario s = Scenario.standard}) {
+    final r = calc.calculate(
+      household: const Household(adults: 1),
+      batches: batches,
+      scenario: s,
+      today: today,
+    );
+    return computeGaps(
+      result: r,
+      scenario: s,
+      catalog: data.catalog,
+      batches: batches,
+      today: today,
+    );
+  }
+
+  test('leerer Vorrat: Wasser, Essen und jeder Ausstattungsartikel', () {
+    final g = gapsFor(const []);
+    expect(g.first.category, Category.water);
+    expect(g.first.title, '20 l Wasser');
+    expect(g.first.hint, 'z. B. 14 Flaschen à 1,5 l');
+    expect(g[1].category, Category.food);
+    expect(g[1].title, 'ca. 22.000 kcal Lebensmittel');
+    final equipment = data.catalog.items.where(
+      (i) => i.category != Category.water && i.category != Category.food,
+    );
+    expect(g.where((x) => x.itemId != null), hasLength(equipment.length));
+  });
+
+  test('Teilmenge: „noch N“, erfüllte Artikel fehlen in der Liste', () {
+    final g = gapsFor(const [
+      Batch(id: 'a', itemId: 'candles', quantity: 4),
+      Batch(id: 'b', itemId: 'flashlight', quantity: 1),
+    ]);
+    expect(g.firstWhere((x) => x.itemId == 'candles').hint, 'noch 6 Stück');
+    expect(g.where((x) => x.itemId == 'flashlight'), isEmpty);
+  });
+
+  test('abgelaufene Ausstattung zählt nicht als vorhanden', () {
+    final g = gapsFor([
+      Batch(
+        id: 'a',
+        itemId: 'first_aid_kit',
+        quantity: 1,
+        bestBefore: DateTime(2026, 1, 1),
+      ),
+    ]);
+    expect(g.where((x) => x.itemId == 'first_aid_kit'), hasLength(1));
+  });
+
+  test('Stromausfall ohne Kocher nennt die Kochstelle', () {
+    final g = gapsFor(const [
+      Batch(id: 'a', itemId: 'pasta_500', quantity: 5),
+    ], s: Scenario.blackout);
+    expect(g.any((x) => x.title.startsWith('Kochstelle')), isTrue);
+    final std = gapsFor(const [
+      Batch(id: 'a', itemId: 'pasta_500', quantity: 5),
+    ]);
+    expect(std.any((x) => x.title.startsWith('Kochstelle')), isFalse);
+  });
+
+  test('Einheiten passen zur Menge', () {
+    final g = gapsFor(const [
+      Batch(id: 'a', itemId: 'toilet_paper', quantity: 9),
+    ]);
+    expect(
+      g.firstWhere((x) => x.itemId == 'toilet_paper').hint,
+      'noch 1 Rolle',
+    );
+    expect(
+      gapsFor(const []).firstWhere((x) => x.itemId == 'toilet_paper').hint,
+      'fehlt (10 Rollen)',
+    );
+    final water = data.catalog['water_bottle_1_5']!;
+    expect(water.unitFor(1), 'Flasche');
+    expect(water.unitFor(2), 'Flaschen');
+    expect(water.unitFor(1.5), 'Flaschen');
+  });
+}

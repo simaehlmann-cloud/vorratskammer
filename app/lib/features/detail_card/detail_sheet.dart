@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../domain/calculation/supply_calculator.dart';
 import '../../domain/inventory/catalog.dart';
@@ -107,7 +108,7 @@ class CategoryDetail extends ConsumerWidget {
     return switch (c) {
       Category.water =>
         'Reicht für ${days(r.waterDays)} von ${r.targetDays} Tagen '
-            '(${r.waterAvailable.toStringAsFixed(1).replaceAll('.', ',')} l vorhanden)',
+            '(${formatQty(r.waterAvailable)} l vorhanden)',
       Category.food =>
         'Reicht für ${days(r.foodDays)} von ${r.targetDays} Tagen'
             '${r.kcalExcludedByScenario > 0 ? ' – ohne Kocher nicht alles nutzbar' : ''}',

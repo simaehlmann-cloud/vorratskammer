@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../batches/batch_editor.dart';
 import '../../domain/inventory/batch.dart';
 import '../../domain/inventory/catalog.dart';
 import '../../domain/scenarios/scenario.dart';
@@ -26,7 +27,7 @@ class ItemRow extends ConsumerWidget {
     final theme = Theme.of(context);
 
     final notes = <String>[
-      if (item.liters > 0) '${_fmt(item.liters)} l je ${item.unit}',
+      if (item.liters > 0) '${formatQty(item.liters)} l je ${item.unit}',
       if (item.kcal > 0) '${formatInt(item.kcal)} kcal je ${item.unit}',
       if (item.target != null) 'Soll: ${item.target}',
     ];
@@ -37,6 +38,7 @@ class ItemRow extends ConsumerWidget {
         !(result?.hasCookingSetup ?? false);
 
     return ListTile(
+      onTap: () => showBatchEditor(context, item),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       leading: _StatusDot(status: status, blocked: blackoutBlocked),
       title: Text(item.name),
@@ -60,10 +62,10 @@ class ItemRow extends ConsumerWidget {
           SizedBox(
             width: 32,
             child: Text(
-              _fmt(qty),
+              formatQty(qty),
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
-              semanticsLabel: '${_fmt(qty)} ${item.unit}',
+              semanticsLabel: '${formatQty(qty)} ${item.unitFor(qty)}',
             ),
           ),
           IconButton(
@@ -75,10 +77,6 @@ class ItemRow extends ConsumerWidget {
       ),
     );
   }
-
-  static String _fmt(double v) => v == v.roundToDouble()
-      ? v.toInt().toString()
-      : v.toStringAsFixed(1).replaceAll('.', ',');
 }
 
 class _StatusDot extends StatelessWidget {

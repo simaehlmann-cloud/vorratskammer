@@ -1,56 +1,41 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/format.dart';
 import '../../core/theme.dart';
-import '../../domain/inventory/catalog.dart';
-import '../../domain/scenarios/scenario.dart';
+import '../../domain/calculation/gaps.dart';
 import '../../state/providers.dart';
 import '../detail_card/category_info.dart';
 import '../detail_card/detail_sheet.dart';
 
-/// „Was noch fehlt“: konkrete Lücken bis zum Ziel, je Zeile antippbar.
-/// Grundlage für die spätere druckbare Einkaufsliste (PDF).
+/// Lücken bis zum Ziel, abgeleitet aus Ergebnis, Szenario und Bestand.
+final gapsProvider = Provider<List<Gap>>((ref) {
+  final result = ref.watch(supplyResultProvider);
+  final data = ref.watch(appDataProvider).value;
+  if (result == null || data == null) return const [];
+  return computeGaps(
+    result: result,
+    scenario: ref.watch(scenarioProvider),
+    catalog: data.catalog,
+    batches: ref.watch(inventoryProvider),
+    today: ref.watch(todayProvider),
+  );
+});
+
+/// „Was noch fehlt“: die wichtigsten Lücken, je Zeile antippbar.
+/// Die vollständige Liste gibt es als PDF.
 class GapsCard extends ConsumerWidget {
   const GapsCard({super.key});
+
+  static const _visible = 6;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final r = ref.watch(supplyResultProvider);
-    final scenario = ref.watch(scenarioProvider);
+    final gaps = ref.watch(gapsProvider);
     if (r == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
-
-    final rows = <_Gap>[
-      if (r.waterMissing > 0)
-        _Gap(
-          Category.water,
-          '${formatInt(r.waterMissing)} l Wasser',
-          'z. B. ${(r.waterMissing / 1.5).ceil()} Flaschen à 1,5 l',
-        ),
-      if (scenario == Scenario.blackout &&
-          !r.hasCookingSetup &&
-          r.kcalExcludedByScenario > 0)
-        const _Gap(
-          Category.energy,
-          'Kochstelle für den Stromausfall',
-          'Campingkocher und Gaskartuschen, sonst bleiben Nudeln und Reis liegen',
-        ),
-      if (r.kcalMissing > 0)
-        _Gap(
-          Category.food,
-          'ca. ${formatInt(r.kcalMissing)} kcal Lebensmittel',
-          'z. B. ${(r.kcalMissing / 640).ceil()} Eintopf-Konserven oder '
-              '${(r.kcalMissing / 1850).ceil()} Packungen Haferflocken',
-        ),
-      for (final MapEntry(key: c, value: cov) in r.equipment.entries)
-        if (cov.complete < cov.items)
-          _Gap(
-            c,
-            c.label,
-            '${cov.complete} von ${cov.items} Artikeln vollständig',
-          ),
-    ];
+    final shown = gaps.take(_visible).toList();
+    final more = gaps.length - shown.length;
 
     return Card(
       child: Padding(
@@ -61,13 +46,13 @@ class GapsCard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: Text(
-                rows.isEmpty
+                gaps.isEmpty
                     ? 'Alles da für ${r.targetDays} Tage'
                     : 'Was für ${r.targetDays} Tage noch fehlt',
                 style: theme.textTheme.titleMedium,
               ),
             ),
-            for (final g in rows)
+            for (final g in shown)
               ListTile(
                 dense: true,
                 leading: Icon(
@@ -79,16 +64,17 @@ class GapsCard extends ConsumerWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => showCategorySheet(context, g.category),
               ),
+            if (more > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Text(
+                  '+ $more weitere – vollständig in der Einkaufsliste (PDF)',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
           ],
         ),
       ),
     );
   }
-}
-
-class _Gap {
-  const _Gap(this.category, this.title, this.hint);
-  final Category category;
-  final String title;
-  final String hint;
 }

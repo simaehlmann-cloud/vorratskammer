@@ -2,17 +2,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme.dart';
+import 'data/persistence/app_store.dart';
 import 'features/home/home_screen.dart';
+import 'features/onboarding/onboarding_screen.dart';
+import 'state/providers.dart';
 
-void main() {
-  runApp(const ProviderScope(child: VorratskammerApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final store = SharedPrefsStore();
+  final initial = await store.load();
+  runApp(
+    ProviderScope(
+      overrides: [
+        appStoreProvider.overrideWithValue(store),
+        initialStateProvider.overrideWithValue(initial),
+      ],
+      child: const VorratskammerApp(),
+    ),
+  );
 }
 
-class VorratskammerApp extends StatelessWidget {
+class VorratskammerApp extends ConsumerWidget {
   const VorratskammerApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(persistenceProvider);
+    final onboarded = ref.watch(onboardedProvider);
     return MaterialApp(
       title: 'Vorratskammer – Notvorrat einfach planen',
       debugShowCheckedModeBanner: false,
@@ -21,7 +37,7 @@ class VorratskammerApp extends StatelessWidget {
       locale: const Locale('de'),
       supportedLocales: const [Locale('de')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const HomeScreen(),
+      home: onboarded ? const HomeScreen() : const OnboardingScreen(),
     );
   }
 }

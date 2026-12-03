@@ -1,0 +1,237 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/format.dart';
+import '../../core/theme.dart';
+import '../../domain/inventory/batch.dart';
+import '../../domain/inventory/catalog.dart';
+import '../../state/providers.dart';
+
+Future<void> showBatchEditor(BuildContext context, CatalogItem item) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (_) => BatchEditor(item: item),
+    );
+
+/// Alle Chargen eines Artikels: Menge, MHD und Lagerort pflegen.
+class BatchEditor extends ConsumerWidget {
+  const BatchEditor({super.key, required this.item});
+
+  final CatalogItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todayProvider);
+    final batches = [
+      for (final b in ref.watch(inventoryProvider))
+        if (b.itemId == item.id) b,
+    ]..sort(_byExpiry);
+    final theme = Theme.of(context);
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(item.name, style: theme.textTheme.titleLarge),
+            Text(
+              batches.isEmpty
+                  ? 'Noch nichts erfasst.'
+                  : 'Insgesamt ${formatQty(quantityOf(batches, item.id))} '
+                        '${item.unitFor(quantityOf(batches, item.id))} in ${batches.length} '
+                        '${batches.length == 1 ? 'Charge' : 'Chargen'}',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            for (final b in batches)
+              _BatchTile(
+                key: ValueKey(b.id),
+                batch: b,
+                item: item,
+                today: today,
+              ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () =>
+                  ref.read(inventoryProvider.notifier).addBatch(item.id, 1),
+              icon: const Icon(Icons.add),
+              label: const Text('Neue Charge'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static int _byExpiry(Batch a, Batch b) {
+    final x = a.bestBefore, y = b.bestBefore;
+    if (x == null && y == null) return 0;
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return x.compareTo(y);
+  }
+}
+
+class _BatchTile extends ConsumerStatefulWidget {
+  const _BatchTile({
+    super.key,
+    required this.batch,
+    required this.item,
+    required this.today,
+  });
+
+  final Batch batch;
+  final CatalogItem item;
+  final DateTime today;
+
+  @override
+  ConsumerState<_BatchTile> createState() => _BatchTileState();
+}
+
+class _BatchTileState extends ConsumerState<_BatchTile> {
+  late final TextEditingController _location = TextEditingController(
+    text: widget.batch.location ?? '',
+  );
+
+  @override
+  void dispose() {
+    _location.dispose();
+    super.dispose();
+  }
+
+  InventoryNotifier get _inv => ref.read(inventoryProvider.notifier);
+
+  Future<void> _pickDate() async {
+    final current = widget.batch.bestBefore;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current ?? widget.today.add(const Duration(days: 365)),
+      firstDate: DateTime(widget.today.year - 5),
+      lastDate: DateTime(widget.today.year + 30),
+      helpText: 'Mindesthaltbarkeitsdatum',
+    );
+    if (picked == null || !mounted) return;
+    // Während der Dialog offen war, kann sich die Charge geändert haben:
+    // den aktuellen Stand nehmen, nicht den beim Öffnen.
+    final latest = ref
+        .read(inventoryProvider)
+        .where((x) => x.id == widget.batch.id)
+        .firstOrNull;
+    if (latest != null) _inv.updateBatch(latest.copyWith(bestBefore: picked));
+  }
+
+  void _saveLocation() {
+    final text = _location.text.trim();
+    final b = widget.batch;
+    if (text == (b.location ?? '')) return;
+    _inv.updateBatch(
+      text.isEmpty ? b.withoutLocation() : b.copyWith(location: text),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = widget.batch;
+    final status = b.statusOn(widget.today);
+    final color = switch (status) {
+      BestBeforeStatus.expired => AppColors.bad,
+      BestBeforeStatus.soon => AppColors.warn,
+      BestBeforeStatus.ok => Theme.of(context).colorScheme.outline,
+    };
+
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 12),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${formatQty(b.quantity)} ${widget.item.unitFor(b.quantity)}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Menge verringern',
+                  onPressed: () => _inv.updateBatch(
+                    b.copyWith(
+                      quantity: b.quantity - 1 < 0 ? 0 : b.quantity - 1,
+                    ),
+                  ),
+                  icon: const Icon(Icons.remove_circle_outline),
+                ),
+                IconButton(
+                  tooltip: 'Menge erhöhen',
+                  onPressed: () =>
+                      _inv.updateBatch(b.copyWith(quantity: b.quantity + 1)),
+                  icon: const Icon(Icons.add_circle_outline),
+                ),
+                IconButton(
+                  tooltip: 'Charge löschen',
+                  onPressed: () => _inv.removeBatch(b.id),
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: color,
+                      side: BorderSide(color: color),
+                    ),
+                    onPressed: _pickDate,
+                    icon: const Icon(Icons.event_outlined, size: 18),
+                    label: Text(
+                      b.bestBefore == null
+                          ? 'MHD setzen'
+                          : 'MHD ${formatDate(b.bestBefore!)}'
+                                '${status == BestBeforeStatus.expired ? ' (abgelaufen)' : ''}',
+                    ),
+                  ),
+                ),
+                if (b.bestBefore != null)
+                  IconButton(
+                    tooltip: 'MHD entfernen',
+                    onPressed: () => _inv.updateBatch(b.withoutBestBefore()),
+                    icon: const Icon(Icons.close),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: TextField(
+                controller: _location,
+                decoration: const InputDecoration(
+                  labelText: 'Lagerort',
+                  hintText: 'z. B. Keller, Regal hinten rechts',
+                  isDense: true,
+                  border: OutlineInputBorder(),
+                ),
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _saveLocation(),
+                onTapOutside: (_) {
+                  _saveLocation();
+                  FocusManager.instance.primaryFocus?.unfocus();
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
