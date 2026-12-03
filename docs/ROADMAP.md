@@ -67,6 +67,7 @@ Ursprünglicher Plan:
 ## Phase 3 – International und Komfort
 
 - [x] Länder AT und CH (Behördenwerte mit Quelle, Auswahl im Haushalt/Onboarding)
+- [x] USA: Ready.gov-Werte (1 Gallone/Tag, 3 Tage); Englisch und imperiale Einheiten folgen
 
 - [x] Englische Oberfläche (Flagge oben rechts, Gerätesprache als Standard), Katalog und Quellen übersetzt
 - Gallonen für die USA (Logik steht in `S`, greift mit dem Land USA)
