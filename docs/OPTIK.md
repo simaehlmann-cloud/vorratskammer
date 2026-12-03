@@ -13,12 +13,27 @@ Stand: 3. Dezember 2026. Simon hat den Stil freigegeben („erstmal so umsetzen�
 | Datei | Zweck |
 |---|---|
 | `art/blender/vorratsraum.blend` | Blender-Szene, Quelle des Bildes |
-| `app/assets/rooms/speisekammer.webp` | Gerendertes Raumbild (2000 × 1400, WebP) |
+| `art/blender/build_vorratsraum.py` | Baut die Szene reproduzierbar neu auf |
+| `art/blender/render_ebenen.py` / `.bat` | Rendert Basis und Füllstands-Ebenen headless (Windows: Doppelklick auf die .bat) |
+| `app/assets/rooms/speisekammer/basis.webp` | Raum mit Möbeln, ohne Inhalte (2000 × 1400) |
+| `app/assets/rooms/speisekammer/<kategorie>_<stufe>.webp` | Inhalte eines Bereichs je Füllstufe, freigestellt mit Schatten |
 | `app/lib/features/room/room_layout.dart` | Klickflächen je Kategorie, aus der Szene berechnet |
 
 Jedes Objekt der Szene trägt eine Eigenschaft `zone` (`water`, `food`, `energy`, `info`, `health`, `documents`, `goBag`). Die Klickflächen sind die Bildausschnitte, die diese Objekte durch die Kamera einnehmen, plus etwas Rand. Wer die Szene ändert, rechnet die Klickflächen neu (Skript unten) und überträgt sie in `room_layout.dart`.
 
-## Neu rendern
+## Füllstände
+
+Jeder Bereich hat vier Ebenen: 1 fast leer, 2 halb voll, 3 fast voll, 4 voll. Die App wählt die Stufe aus der Abdeckung (`fillLevel` in `room_layout.dart`: unter 37,5 % Stufe 1, unter 62,5 % Stufe 2, unter 87,5 % Stufe 3, sonst 4; 0 % zeigt nichts) und blendet beim Wechsel sanft über.
+
+In der Szene trägt jeder Inhalt die Eigenschaft `item` (Teile eines Gegenstands teilen sich eine Nummer). Die Reihenfolge der Erzeugung ist die Füllreihenfolge: Bei Stufe 1 sind die ersten 25 % der Gegenstände eines Bereichs sichtbar, bei Stufe 4 alle. Möbel tragen kein `item`; beim Rendern der Ebenen fangen sie nur Schatten, damit die Inhalte freigestellt und trotzdem richtig verdeckt werden.
+
+Bei Stromausfall dunkelt die App den Raum ab; ist die Laterne vorhanden (Energie mindestens Stufe 1), liegt ein warmer Lichtschein um sie (`lightSource`).
+
+## Neu rendern (Füllstände)
+
+`render_ebenen.bat` (oder `blender -b --factory-startup -P build_vorratsraum.py -P render_ebenen.py -- <ordner>`) schreibt `basis.png`, je Bereich `<zone>_1..4.png` und `ebenen.json` mit den Ausschnitten. Danach PNGs in WebP umwandeln und die Ausschnitte als `fillLayers` in `room_layout.dart` eintragen.
+
+## Neu rendern (Einzelbild, alt)
 
 1. `art/blender/vorratsraum.blend` in Blender (5.x) öffnen. Kamera `RaumKamera`, 2000 × 1400.
 2. Rendern und als PNG speichern, dann in WebP umwandeln:

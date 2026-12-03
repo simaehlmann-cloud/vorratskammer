@@ -22,6 +22,8 @@ class RoomView extends ConsumerWidget {
     final result = ref.watch(supplyResultProvider);
     final scenario = ref.watch(scenarioProvider);
     final focus = scenario.focus;
+    final blackout = scenario == Scenario.blackout;
+    final lanternLit = fillLevel(result?.coverageOf(Category.energy) ?? 0) > 0;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -39,17 +41,45 @@ class RoomView extends ConsumerWidget {
                       child: _RoomBackground(asset: room.background),
                     ),
                   ),
+                  // Füllstände: je Bereich die passende Ebene.
+                  for (final MapEntry(key: category, value: rect)
+                      in room.fillLayers.entries)
+                    Positioned(
+                      left: rect.left * size.width,
+                      top: rect.top * size.height,
+                      width: rect.width * size.width,
+                      height: rect.height * size.height,
+                      child: ExcludeSemantics(
+                        child: _FillLayer(
+                          asset: room.fillLayerAsset(
+                            category,
+                            fillLevel(result?.coverageOf(category) ?? 0),
+                          ),
+                        ),
+                      ),
+                    ),
                   // Stromausfall: Licht aus.
                   Positioned.fill(
                     child: IgnorePointer(
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 400),
-                        color: scenario == Scenario.blackout
-                            ? const Color(0x73101828)
+                        color: blackout
+                            ? const Color(0x8C101828)
                             : const Color(0x00101828),
                       ),
                     ),
                   ),
+                  // … nur die Laterne leuchtet, wenn eine da ist.
+                  if (room.lightSource case final light?)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity: blackout && lanternLit ? 1 : 0,
+                          duration: const Duration(milliseconds: 600),
+                          child: _LanternGlow(center: light),
+                        ),
+                      ),
+                    ),
                   for (final MapEntry(key: category, value: rect)
                       in room.hotspots.entries)
                     Positioned(
@@ -96,6 +126,59 @@ class _RoomBackground extends StatelessWidget {
       fit: BoxFit.cover,
       filterQuality: FilterQuality.medium,
       errorBuilder: (_, _, _) => _placeholder,
+    );
+  }
+}
+
+/// Eine Füllstands-Ebene; blendet beim Stufenwechsel sanft über.
+class _FillLayer extends StatelessWidget {
+  const _FillLayer({required this.asset});
+
+  final String? asset;
+
+  @override
+  Widget build(BuildContext context) {
+    final path = asset;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      child: path == null
+          ? const SizedBox.expand(key: ValueKey('leer'))
+          : Image.asset(
+              path,
+              key: ValueKey(path),
+              fit: BoxFit.fill,
+              width: double.infinity,
+              height: double.infinity,
+              gaplessPlayback: true,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (_, _, _) => const SizedBox.expand(),
+            ),
+    );
+  }
+}
+
+/// Warmer Lichtschein um die Laterne bei Stromausfall.
+class _LanternGlow extends StatelessWidget {
+  const _LanternGlow({required this.center});
+
+  /// Relative Lage (0..1) im Raum.
+  final Offset center;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment(center.dx * 2 - 1, center.dy * 2 - 1),
+          radius: 0.55,
+          colors: const [
+            Color(0x66FFC46B),
+            Color(0x26FFB04A),
+            Color(0x00FFB04A),
+          ],
+          stops: const [0, 0.35, 1],
+        ),
+      ),
     );
   }
 }
