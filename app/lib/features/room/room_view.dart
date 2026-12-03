@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../domain/inventory/catalog.dart';
 import '../detail_card/category_info.dart';
 import '../detail_card/detail_sheet.dart';
+import '../../domain/scenarios/scenario.dart';
 import '../../state/providers.dart';
 import 'pantry_painter.dart';
 import 'room_layout.dart';
@@ -19,7 +20,8 @@ class RoomView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final room = layout ?? pantryLayout;
     final result = ref.watch(supplyResultProvider);
-    final focus = ref.watch(scenarioProvider).focus;
+    final scenario = ref.watch(scenarioProvider);
+    final focus = scenario.focus;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -35,6 +37,17 @@ class RoomView extends ConsumerWidget {
                   const Positioned.fill(
                     child: ExcludeSemantics(
                       child: CustomPaint(painter: PantryPainter()),
+                    ),
+                  ),
+                  // Stromausfall: Licht aus.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 400),
+                        color: scenario == Scenario.blackout
+                            ? const Color(0x73101828)
+                            : const Color(0x00101828),
+                      ),
                     ),
                   ),
                   for (final MapEntry(key: category, value: rect)

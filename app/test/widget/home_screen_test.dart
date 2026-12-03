@@ -89,6 +89,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2 von 10 Tagen versorgt'), findsOneWidget);
     expect(find.textContaining('Engpass: Essen'), findsOneWidget);
+    // Wirkung wird erklärt.
+    expect(find.textContaining('Kein Strom'), findsOneWidget);
+    expect(find.textContaining('kcal weg'), findsOneWidget);
+    expect(find.textContaining('2 statt 4 Tage'), findsOneWidget);
   });
 
   testWidgets('Tippen auf Wasser öffnet Detailkarte, + erhöht die Menge', (

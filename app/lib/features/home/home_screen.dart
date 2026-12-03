@@ -8,6 +8,7 @@ import '../../domain/inventory/catalog.dart';
 import '../pro/pro_sheet.dart';
 import '../../domain/calculation/supply_calculator.dart';
 import '../../domain/scenarios/scenario.dart';
+import '../../domain/scenarios/scenario_impact.dart';
 import '../custom_items/custom_item_screen.dart';
 import '../gaps/gaps_card.dart';
 import '../about/about_screen.dart';
@@ -181,6 +182,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: _ScenarioSwitch(),
                 ),
               ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: _ScenarioInfo(),
+              ),
               const SizedBox(height: 8),
               Expanded(
                 child: switch (_view) {
@@ -352,6 +357,53 @@ class _ScenarioSwitch extends ConsumerWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Erklärt das gewählte Szenario und seine Wirkung auf den eigenen Vorrat.
+class _ScenarioInfo extends ConsumerWidget {
+  const _ScenarioInfo();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scenario = ref.watch(scenarioProvider);
+    final r = ref.watch(supplyResultProvider);
+    final std = ref.watch(standardResultProvider);
+    final theme = Theme.of(context);
+    final impact = r != null && std != null ? scenarioImpact(r, std) : null;
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      alignment: Alignment.topCenter,
+      child: Container(
+        key: ValueKey(scenario),
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        decoration: BoxDecoration(
+          color: scenario == Scenario.standard
+              ? Colors.transparent
+              : theme.colorScheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Semantics(
+          liveRegion: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(scenario.description, style: theme.textTheme.bodySmall),
+              if (impact != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  impact,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

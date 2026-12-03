@@ -450,6 +450,19 @@ bool _sameList(List<PlannedReminder> a, List<PlannedReminder> b) {
 }
 
 /// Abgeleitetes Ergebnis. `null`, solange die Stammdaten laden.
+/// Ergebnis im Normalfall, zum Vergleich mit dem gewählten Szenario.
+final standardResultProvider = Provider<SupplyResult?>((ref) {
+  final data = ref.watch(appDataProvider).value;
+  final catalog = ref.watch(catalogProvider);
+  if (data == null || catalog == null) return null;
+  return SupplyCalculator(data.standard, catalog).calculate(
+    household: ref.watch(householdProvider),
+    batches: ref.watch(inventoryProvider),
+    scenario: Scenario.standard,
+    today: ref.watch(todayProvider),
+  );
+});
+
 final supplyResultProvider = Provider<SupplyResult?>((ref) {
   final data = ref.watch(appDataProvider).value;
   final catalog = ref.watch(catalogProvider);
