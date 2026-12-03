@@ -4,7 +4,13 @@
 
 Die App macht die staatlichen Empfehlungen zur Krisenvorsorge (BBK, Zivilschutzverband AT, BWL CH, FEMA/Ready.gov) ohne Panikmache zugänglich. Herzstück ist ein illustrierter, anklickbarer Vorratsraum: Nutzer tragen ihre Vorräte ein und sehen sofort, **wie viele Tage ihr Haushalt im Ernstfall versorgt ist** und was dabei der Engpass ist.
 
-> Status: **Phase 0 – Fundament.** Dieses Repository enthält bisher nur Konzept, Roadmap und Strukturvorschlag. Es gibt noch keinen App-Code. Mit dem Bau wird erst nach ausdrücklichem „Go“ begonnen.
+> Status: **Phase 0 – Fundament.** Erster klickbarer Prototyp in [`app/`](app/README.md): Vorratsraum, Liste, Engpass-Berechnung, Szenario Stromausfall. Jede Phase kommt als eigener Pull Request.
+
+<p>
+  <img src="docs/screenshots/03-demo.png" width="240" alt="Vorratsraum mit Beispielvorrat">
+  <img src="docs/screenshots/04-stromausfall.png" width="240" alt="Szenario Stromausfall">
+  <img src="docs/screenshots/05-detail-lebensmittel.png" width="240" alt="Detailkarte Lebensmittel">
+</p>
 
 ## Grundprinzipien
 
@@ -36,9 +42,9 @@ Details: [docs/KONZEPT.md](docs/KONZEPT.md)
 - [docs/STANDARDS.md](docs/STANDARDS.md) – Behördenwerte je Land (vor dem Bau gegen Originalquellen zu prüfen)
 - [docs/RISIKEN.md](docs/RISIKEN.md) – Recht, Haftung, Datenquellen
 
-## Geplanter Stack (Vorschlag, noch nicht entschieden)
+## Stack
 
-Flutter (Dart) · drift/SQLite · Riverpod · Rive/SVG für den Raum · mobile_scanner + Open Food Facts · pdf/printing · flutter_local_notifications · in_app_purchase
+Flutter 3.50 (Dart 3.14) · Riverpod · geplant: drift/SQLite · Rive/gerenderte Ebenen für den Raum · mobile_scanner + Open Food Facts · pdf/printing · flutter_local_notifications · in_app_purchase
 
 ## Hinweis
 
