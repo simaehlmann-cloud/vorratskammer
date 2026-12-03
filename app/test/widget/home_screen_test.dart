@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,10 @@ import 'package:vorratskammer/data/app_data.dart';
 import 'package:vorratskammer/data/open_food_facts/off_client.dart';
 import 'package:vorratskammer/data/purchase/pro_store.dart';
 import 'package:vorratskammer/data/reminders/reminder_scheduler.dart';
+import 'package:vorratskammer/data/sync/sync_io.dart';
+import 'package:vorratskammer/data/sync/vorrat_file.dart';
+import 'package:vorratskammer/domain/household/household.dart';
+import 'package:vorratskammer/domain/inventory/batch.dart';
 import 'package:vorratskammer/domain/inventory/catalog.dart';
 import 'package:vorratskammer/domain/scenarios/scenario.dart';
 import 'package:vorratskammer/main.dart';
@@ -17,6 +22,7 @@ import 'package:vorratskammer/state/providers.dart';
 
 import '../fakes/fake_pro_store.dart';
 import '../fakes/fake_scheduler.dart';
+import '../fakes/fake_sync_io.dart';
 import '../helpers.dart';
 
 void main() {
@@ -31,6 +37,7 @@ void main() {
     ReminderScheduler? scheduler,
     ProStore? proStore,
     AppData? appDataOverride,
+    SyncIo? syncIo,
   }) async {
     await tester.binding.setSurfaceSize(const Size(430, 932));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -45,6 +52,7 @@ void main() {
         ),
         clockProvider.overrideWithValue(() => DateTime(2026, 12, 3, 12)),
         if (proStore != null) proStoreProvider.overrideWithValue(proStore),
+        if (syncIo != null) syncIoProvider.overrideWithValue(syncIo),
         if (scheduler != null)
           reminderSchedulerProvider.overrideWithValue(scheduler),
         offClientProvider.overrideWithValue(
@@ -478,5 +486,117 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Schweizer Empfehlung'), findsOneWidget);
     expect(find.textContaining('Österreich mit 2,5 Liter'), findsOneWidget);
+  });
+
+  group('Familien-Sync', () {
+    Future<void> openSync(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Mehr'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mit Familie teilen'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Teilen erzeugt eine lesbare .vorrat-Datei', (tester) async {
+      final io = FakeSyncIo();
+      final c = await pumpApp(tester, syncIo: io);
+      c.read(inventoryProvider.notifier).loadDemo(today);
+      await openSync(tester);
+      await tester.tap(find.text('Vorrat teilen'));
+      await tester.pumpAndSettle();
+
+      final out = io.exported.single;
+      expect(out.fileName, 'Vorratskammer-2026-12-03.vorrat');
+      final back = VorratFile.decode(out.bytes);
+      expect(back.batches, hasLength(c.read(inventoryProvider).length));
+      expect(find.textContaining('erstellt'), findsOneWidget);
+    });
+
+    testWidgets('Import: Zusammenführen ergänzt den Vorrat', (tester) async {
+      final file = VorratFile(
+        exportedAt: DateTime(2026, 12, 2),
+        household: const Household(adults: 5),
+        batches: [
+          Batch(id: 'fremd1', itemId: 'water_bottle_1_5', quantity: 4),
+          Batch(id: 'fremd2', itemId: 'unbekannt', quantity: 1),
+        ],
+        customItems: const [],
+      );
+      final io = FakeSyncIo(toPick: file.encode());
+      final c = await pumpApp(tester, syncIo: io);
+      c.read(inventoryProvider.notifier).addBatch('pasta_500', 2);
+      await openSync(tester);
+      await tester.tap(find.text('Datei importieren'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Datei übernehmen?'), findsOneWidget);
+      expect(find.textContaining('Stand vom 02.12.2026'), findsOneWidget);
+      await tester.tap(find.text('Zusammenführen'));
+      await tester.pumpAndSettle();
+
+      final ids = c.read(inventoryProvider).map((b) => b.itemId);
+      expect(ids, containsAll(['pasta_500', 'water_bottle_1_5']));
+      expect(ids, isNot(contains('unbekannt')));
+      expect(c.read(householdProvider).adults, isNot(5));
+      expect(
+        find.textContaining('Zusammengeführt: 1 Eintrag neu'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Import: Ersetzen übernimmt auch den Haushalt', (tester) async {
+      final file = VorratFile(
+        exportedAt: DateTime(2026, 12, 2),
+        household: const Household(adults: 5),
+        batches: [Batch(id: 'f1', itemId: 'water_bottle_1_5', quantity: 4)],
+        customItems: const [],
+      );
+      final c = await pumpApp(
+        tester,
+        syncIo: FakeSyncIo(toPick: file.encode()),
+      );
+      c.read(inventoryProvider.notifier).addBatch('pasta_500', 2);
+      await openSync(tester);
+      await tester.tap(find.text('Datei importieren'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ersetzen'));
+      await tester.pumpAndSettle();
+
+      expect(c.read(inventoryProvider).map((b) => b.id), ['f1']);
+      expect(c.read(householdProvider).adults, 5);
+    });
+
+    testWidgets('Import: Abbrechen ändert nichts', (tester) async {
+      final file = VorratFile(
+        exportedAt: DateTime(2026, 12, 2),
+        household: const Household(adults: 5),
+        batches: [Batch(id: 'f1', itemId: 'water_bottle_1_5', quantity: 4)],
+        customItems: const [],
+      );
+      final c = await pumpApp(
+        tester,
+        syncIo: FakeSyncIo(toPick: file.encode()),
+      );
+      await openSync(tester);
+      await tester.tap(find.text('Datei importieren'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      expect(c.read(inventoryProvider), isEmpty);
+    });
+
+    testWidgets('fremde Datei zeigt einen verständlichen Fehler', (
+      tester,
+    ) async {
+      final io = FakeSyncIo(toPick: Uint8List.fromList(utf8.encode('hallo')));
+      await pumpApp(tester, syncIo: io);
+      await openSync(tester);
+      await tester.tap(find.text('Datei importieren'));
+      await tester.pumpAndSettle();
+      expect(find.text('Datei übernehmen?'), findsNothing);
+      expect(
+        find.text('Die Datei ist keine Vorratskammer-Datei.'),
+        findsOneWidget,
+      );
+    });
   });
 }

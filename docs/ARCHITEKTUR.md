@@ -79,4 +79,9 @@ Die Berechnung lebt in `domain/calculation` ohne Flutter-Abhängigkeit und ist v
 
 ## Sync-Format
 
-`.vorrat` = gzip-komprimiertes JSON mit Schema-Version. Zusammenführen pro Charge über `id` und `updatedAt` (jüngere Änderung gewinnt, Löschungen als Markierung). QR nur für kleine Bestände oder mehrteilig.
+`.vorrat` = UTF-8-JSON (lesbar, typisch wenige KB) mit `format: "vorratskammer"` und `version` (aktuell 1). Inhalt: Haushalt, Chargen, eigene Artikel. Gerätebezogenes (Pro-Kauf, Erinnerungen, Onboarding) bleibt draußen. Code: `lib/data/sync/vorrat_file.dart`, Plattformzugriff (Teilen-Menü bzw. Download im Browser, Dateiauswahl) in `sync_io.dart`.
+
+- **Zusammenführen:** pro Charge über `id`; gibt es sie auf beiden Geräten, gewinnt die jüngere `updatedAt`. Ohne Zeitstempel (Daten aus älteren Versionen) gewinnt die Datei, außer die lokale Charge ist datiert. Haushalt bleibt. Löschungen werden nicht übertragen (keine Löschmarken in v1); dafür gibt es „Ersetzen“.
+- **Ersetzen:** Haushalt, Chargen und eigene Artikel komplett aus der Datei.
+- Chargen zu unbekannten Artikeln werden verworfen; eigene Artikel können keine Katalog-IDs überschreiben.
+- Neuere Dateiversionen werden mit Hinweis abgelehnt. QR-Code für kleine Bestände folgt später.

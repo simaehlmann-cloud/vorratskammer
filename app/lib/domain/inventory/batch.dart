@@ -10,6 +10,7 @@ class Batch {
     required this.quantity,
     this.bestBefore,
     this.location,
+    this.updatedAt,
   }) : assert(quantity >= 0);
 
   final String id;
@@ -18,24 +19,51 @@ class Batch {
   final DateTime? bestBefore;
   final String? location;
 
-  Batch copyWith({double? quantity, DateTime? bestBefore, String? location}) =>
-      Batch(
-        id: id,
-        itemId: itemId,
-        quantity: quantity ?? this.quantity,
-        bestBefore: bestBefore ?? this.bestBefore,
-        location: location ?? this.location,
-      );
+  /// Letzte Änderung; entscheidet beim Zusammenführen zweier Geräte,
+  /// welche Fassung gilt. `null` bei Daten aus älteren Versionen.
+  final DateTime? updatedAt;
+
+  Batch copyWith({
+    double? quantity,
+    DateTime? bestBefore,
+    String? location,
+    DateTime? updatedAt,
+  }) => Batch(
+    id: id,
+    itemId: itemId,
+    quantity: quantity ?? this.quantity,
+    bestBefore: bestBefore ?? this.bestBefore,
+    location: location ?? this.location,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
 
   BestBeforeStatus statusOn(DateTime today) =>
       bestBeforeStatus(bestBefore, today);
 
   /// Entfernt MHD bzw. Lagerort (copyWith kann nicht auf `null` setzen).
-  Batch withoutBestBefore() =>
-      Batch(id: id, itemId: itemId, quantity: quantity, location: location);
+  Batch withoutBestBefore() => Batch(
+    id: id,
+    itemId: itemId,
+    quantity: quantity,
+    location: location,
+    updatedAt: updatedAt,
+  );
 
-  Batch withoutLocation() =>
-      Batch(id: id, itemId: itemId, quantity: quantity, bestBefore: bestBefore);
+  Batch withoutLocation() => Batch(
+    id: id,
+    itemId: itemId,
+    quantity: quantity,
+    bestBefore: bestBefore,
+    updatedAt: updatedAt,
+  );
+
+  /// Gleicher Inhalt, unabhängig vom Änderungszeitpunkt.
+  bool sameContentAs(Batch o) =>
+      id == o.id &&
+      itemId == o.itemId &&
+      quantity == o.quantity &&
+      bestBefore == o.bestBefore &&
+      location == o.location;
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -43,6 +71,7 @@ class Batch {
     'quantity': quantity,
     if (bestBefore != null) 'bestBefore': isoDate(bestBefore!),
     if (location != null) 'location': location,
+    if (updatedAt != null) 'updatedAt': updatedAt!.toUtc().toIso8601String(),
   };
 
   /// `null`, wenn der Eintrag beschädigt ist.
@@ -52,12 +81,14 @@ class Batch {
     if (id is! String || itemId is! String || q is! num || q < 0) return null;
     final bb = json['bestBefore'];
     final loc = json['location'];
+    final up = json['updatedAt'];
     return Batch(
       id: id,
       itemId: itemId,
       quantity: q.toDouble(),
       bestBefore: bb is String ? DateTime.tryParse(bb) : null,
       location: loc is String && loc.trim().isNotEmpty ? loc : null,
+      updatedAt: up is String ? DateTime.tryParse(up)?.toLocal() : null,
     );
   }
 }

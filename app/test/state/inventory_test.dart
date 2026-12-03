@@ -102,4 +102,28 @@ void main() {
     expect(store.state.household.adults, 4);
     expect(store.state.onboarded, isTrue);
   });
+
+  test('Änderungen bekommen einen Zeitstempel für den Familien-Sync', () {
+    var now = DateTime(2026, 12, 3, 10);
+    final t = ProviderContainer(
+      overrides: [clockProvider.overrideWithValue(() => now)],
+    );
+    addTearDown(t.dispose);
+    final n = t.read(inventoryProvider.notifier);
+    n.addBatch('candles', 2);
+    expect(t.read(inventoryProvider).single.updatedAt, now);
+
+    now = DateTime(2026, 12, 4, 8);
+    n.adjust('candles', -1);
+    expect(t.read(inventoryProvider).single.updatedAt, now);
+
+    now = DateTime(2026, 12, 5, 8);
+    final b = t.read(inventoryProvider).single;
+    n.updateBatch(b.copyWith(location: 'Keller'));
+    expect(t.read(inventoryProvider).single.updatedAt, now);
+    expect(
+      Batch.tryFromJson(t.read(inventoryProvider).single.toJson())!.updatedAt,
+      now,
+    );
+  });
 }
