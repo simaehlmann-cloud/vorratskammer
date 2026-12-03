@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:vorratskammer/data/open_food_facts/off_client.dart';
+import 'package:vorratskammer/data/purchase/pro_store.dart';
 import 'package:vorratskammer/data/reminders/reminder_scheduler.dart';
 import 'package:vorratskammer/domain/inventory/catalog.dart';
 import 'package:vorratskammer/domain/scenarios/scenario.dart';
@@ -13,6 +14,7 @@ import 'package:vorratskammer/main.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
 import 'package:vorratskammer/state/providers.dart';
 
+import '../fakes/fake_pro_store.dart';
 import '../fakes/fake_scheduler.dart';
 import '../helpers.dart';
 
@@ -26,6 +28,7 @@ void main() {
     bool pro = true,
     http.Client? off,
     ReminderScheduler? scheduler,
+    ProStore? proStore,
   }) async {
     await tester.binding.setSurfaceSize(const Size(430, 932));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -37,6 +40,7 @@ void main() {
           PersistedState(onboarded: onboarded),
         ),
         clockProvider.overrideWithValue(() => DateTime(2026, 12, 3, 12)),
+        if (proStore != null) proStoreProvider.overrideWithValue(proStore),
         if (scheduler != null)
           reminderSchedulerProvider.overrideWithValue(scheduler),
         offClientProvider.overrideWithValue(
@@ -205,7 +209,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Vorratskammer Pro'), findsOneWidget);
     expect(c.read(scenarioProvider), Scenario.standard);
-    await tester.tap(find.text('Verstanden'));
+    await tester.tap(find.text('Später'));
     await tester.pumpAndSettle();
     // Stromausfall bleibt frei.
     await tester.ensureVisible(find.text('Stromausfall'));
@@ -400,5 +404,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.read(remindersEnabledProvider), isFalse);
     expect(s.calls.last, isEmpty);
+  });
+
+  testWidgets('Pro kaufen aus dem gesperrten Szenario heraus', (tester) async {
+    final store = FakeProStore(result: const ProUnlocked(restored: false));
+    final c = await pumpApp(tester, pro: false, proStore: store);
+    await tester.ensureVisible(find.text('Evakuierung'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Evakuierung'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pro für 6,99 € freischalten'), findsOneWidget);
+
+    await tester.tap(find.text('Pro für 6,99 € freischalten'));
+    await tester.pumpAndSettle();
+    expect(store.buys, 1);
+    expect(c.read(proProvider), isTrue);
+    expect(find.textContaining('Danke'), findsWidgets);
+    expect(find.text('Kauf wiederherstellen'), findsNothing);
+  });
+
+  testWidgets('Pro: Produkt im Store noch nicht angelegt', (tester) async {
+    final store = FakeProStore(priceText: null);
+    await pumpApp(tester, pro: false, proStore: store);
+    await tester.tap(find.byTooltip('Mehr'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vorratskammer Pro'));
+    await tester.pumpAndSettle();
+    final buy = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Im Store noch nicht verfügbar'),
+    );
+    expect(buy.onPressed, isNull);
+    await tester.tap(find.text('Kauf wiederherstellen'));
+    await tester.pumpAndSettle();
+    expect(store.restores, 1);
+    expect(find.textContaining('Kein früherer Kauf'), findsOneWidget);
   });
 }

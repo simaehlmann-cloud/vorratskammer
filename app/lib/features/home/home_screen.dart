@@ -20,7 +20,16 @@ import '../../state/providers.dart';
 
 enum _View { room, list }
 
-enum _Menu { addItem, reminders, shoppingPdf, inventoryPdf, about, demo, clear }
+enum _Menu {
+  addItem,
+  reminders,
+  pro,
+  shoppingPdf,
+  inventoryPdf,
+  about,
+  demo,
+  clear,
+}
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -41,6 +50,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         }
       case _Menu.reminders:
         await showRemindersSheet(context);
+      case _Menu.pro:
+        await showProSheet(context);
       case _Menu.shoppingPdf:
         await exportPdf(context, ref, PdfKind.shopping);
       case _Menu.inventoryPdf:
@@ -124,6 +135,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 value: _Menu.reminders,
                 child: Text('Erinnerungen'),
               ),
+              PopupMenuItem(value: _Menu.pro, child: Text('Vorratskammer Pro')),
               PopupMenuItem(
                 value: _Menu.shoppingPdf,
                 child: Text('Einkaufsliste als PDF'),

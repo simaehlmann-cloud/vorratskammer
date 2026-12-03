@@ -16,3 +16,7 @@ Keine Rechtsberatung. Vor dem Launch empfiehlt sich eine kurze Prüfung durch ei
 | Markenname „Vorratskammer – Notvorrat einfach planen“ | Beschreibend, schwer schützbar → Marken- und Store-Eintrag vor Launch prüfen |
 
 Quellen OFF: [Lizenz](https://openfoodfacts.github.io/openfoodfacts-server/api/tutorials/license-be-on-the-legal-side), [API-Bedingungen](https://support.openfoodfacts.org/help/en-gb/12-api-data-reuse/94-are-there-conditions-to-use-the-api)
+
+## Einmalkauf ohne Server-Prüfung
+
+Käufe werden nur vom Store-Client bestätigt und lokal gemerkt, ohne eigenen Server. Auf gerooteten/gejailbreakten Geräten lässt sich Pro so mit Aufwand freischalten. Für 6,99 € ohne Konto und ohne Backend ist das vertretbar; ein Server würde Datenschutzversprechen („keine Cloud“) und Kosten verschlechtern. Neu bewerten, falls Missbrauch messbar wird.

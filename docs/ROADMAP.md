@@ -51,7 +51,7 @@ Phase 2a (umgesetzt, PR „Phase 2a“):
 Phase 2b:
 
 - [x] Lokale MHD-Erinnerungen: 30 Tage vorher und am MHD-Tag um 9 Uhr, pro Tag gebündelt, dazu halbjährlicher Vorrats-Check (1. März / 1. September); standardmäßig aus, Erlaubnis erst beim Einschalten; höchstens 40 geplant (iOS-Grenze 64)
-- [ ] Einmalkauf Pro im App Store / Play Store (braucht angelegte Produkte)
+- [x] Einmalkauf Pro (Produkt-ID `pro`): Kaufen, Wiederherstellen, ausstehende Zahlungen, offline gültig. Einrichtung der Produkte: [STORE.md](STORE.md)
 
 Ursprünglicher Plan:
 

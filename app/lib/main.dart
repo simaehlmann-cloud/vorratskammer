@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/theme.dart';
 import 'data/persistence/app_store.dart';
+import 'data/purchase/in_app_purchase_store.dart';
 import 'data/reminders/local_notifications_scheduler.dart';
 import 'features/home/home_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
@@ -17,6 +18,7 @@ Future<void> main() async {
       overrides: [
         appStoreProvider.overrideWithValue(store),
         initialStateProvider.overrideWithValue(initial),
+        proStoreProvider.overrideWithValue(InAppPurchaseStore()),
         reminderSchedulerProvider.overrideWithValue(
           LocalNotificationsScheduler(),
         ),
@@ -33,6 +35,8 @@ class VorratskammerApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(persistenceProvider);
     ref.watch(reminderSyncProvider);
+    // Kauf-Ereignisse (auch verspätete) schon ab Start annehmen.
+    ref.watch(proPurchaseProvider);
     final onboarded = ref.watch(onboardedProvider);
     return MaterialApp(
       title: 'Vorratskammer – Notvorrat einfach planen',
