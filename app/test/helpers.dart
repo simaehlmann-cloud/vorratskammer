@@ -9,7 +9,14 @@ Map<String, dynamic> _json(String p) =>
     jsonDecode(File(p).readAsStringSync()) as Map<String, dynamic>;
 
 /// Stammdaten synchron aus den echten Asset-Dateien.
-AppData loadTestAppData({String country = 'de'}) => AppData(
-  standard: CountryStandard.fromJson(_json('assets/standards/$country.json')),
-  catalog: Catalog.fromJson(_json('assets/catalog/de.json')),
-);
+AppData loadTestAppData({String country = 'de', String language = 'de'}) =>
+    AppData(
+      standard: CountryStandard.fromJson(
+        _json('assets/standards/$country.json'),
+        language: language,
+      ),
+      catalog: Catalog.fromJson(
+        _json('assets/catalog/de.json'),
+        language: language,
+      ),
+    );

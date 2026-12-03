@@ -16,6 +16,7 @@ import 'package:vorratskammer/domain/household/household.dart';
 import 'package:vorratskammer/domain/inventory/batch.dart';
 import 'package:vorratskammer/domain/inventory/catalog.dart';
 import 'package:vorratskammer/domain/scenarios/scenario.dart';
+import 'package:vorratskammer/l10n/strings.dart';
 import 'package:vorratskammer/main.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
 import 'package:vorratskammer/state/providers.dart';
@@ -44,9 +45,16 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         todayProvider.overrideWithValue(today),
-        appDataProvider.overrideWithValue(
-          AsyncValue.data(appDataOverride ?? appData),
-        ),
+        deviceLanguageProvider.overrideWithValue(AppLanguage.de),
+        if (appDataOverride != null)
+          appDataProvider.overrideWithValue(AsyncValue.data(appDataOverride))
+        else
+          // Wie in der App: Sprachwechsel lädt Katalog und Quelle neu.
+          appDataProvider.overrideWith(
+            (ref) => ref.watch(languageProvider) == AppLanguage.de
+                ? appData
+                : loadTestAppData(language: ref.watch(languageProvider).name),
+          ),
         initialStateProvider.overrideWithValue(
           PersistedState(onboarded: onboarded),
         ),
@@ -598,5 +606,31 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  testWidgets('Flagge schaltet auf Englisch, Wahl wird gespeichert', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    expect(find.text('0 von 10 Tagen versorgt'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('language-flag')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 of 10 days covered'), findsOneWidget);
+    expect(find.textContaining('Bottleneck: water'), findsOneWidget);
+    expect(find.text('Power outage'), findsOneWidget);
+    expect(c.read(languageSettingProvider), AppLanguage.en);
+
+    // Katalog und Detailkarte auf Englisch.
+    await tester.tap(find.byKey(const ValueKey('hotspot-water')));
+    await tester.pumpAndSettle();
+    expect(find.text('Water container 10 l'), findsOneWidget);
+    expect(find.textContaining('Lasts 0 of 10 days'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Water container 10 l'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('language-flag')));
+    await tester.pumpAndSettle();
+    expect(find.text('0 von 10 Tagen versorgt'), findsOneWidget);
   });
 }

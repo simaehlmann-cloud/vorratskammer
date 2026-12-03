@@ -42,24 +42,21 @@ class VorratFile {
   /// Dateiname wie `Vorratskammer-2026-12-03.vorrat`.
   String get fileName => 'Vorratskammer-${isoDate(exportedAt)}.$extension';
 
-  /// Liest eine Datei. Wirft [FormatException] mit verständlichem Text,
-  /// wenn es keine Vorratskammer-Datei ist oder sie zu neu ist.
+  /// Liest eine Datei. Wirft [VorratFileException], wenn es keine
+  /// Vorratskammer-Datei ist oder sie zu neu ist.
   static VorratFile decode(List<int> bytes) {
     final Object? json;
     try {
       json = jsonDecode(utf8.decode(bytes));
     } catch (_) {
-      throw const FormatException('Die Datei ist keine Vorratskammer-Datei.');
+      throw const VorratFileException.notOurs();
     }
     if (json is! Map<String, dynamic> || json['format'] != format) {
-      throw const FormatException('Die Datei ist keine Vorratskammer-Datei.');
+      throw const VorratFileException.notOurs();
     }
     final v = json['version'];
     if (v is! int || v > version) {
-      throw const FormatException(
-        'Die Datei stammt aus einer neueren App-Version. Bitte die App '
-        'aktualisieren.',
-      );
+      throw const VorratFileException.tooNew();
     }
     final h = json['household'];
     final b = json['batches'];
@@ -81,6 +78,23 @@ class VorratFile {
       ],
     );
   }
+}
+
+/// Datei unlesbar ([tooNew] = aus einer neueren App-Version). Die
+/// Meldung ist deutsch; die Oberfläche übersetzt anhand von [tooNew].
+class VorratFileException extends FormatException {
+  const VorratFileException.notOurs()
+    : tooNew = false,
+      super('Die Datei ist keine Vorratskammer-Datei.');
+
+  const VorratFileException.tooNew()
+    : tooNew = true,
+      super(
+        'Die Datei stammt aus einer neueren App-Version. Bitte die App '
+        'aktualisieren.',
+      );
+
+  final bool tooNew;
 }
 
 enum ImportMode {

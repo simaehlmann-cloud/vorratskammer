@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +9,7 @@ import 'data/purchase/in_app_purchase_store.dart';
 import 'data/reminders/local_notifications_scheduler.dart';
 import 'features/home/home_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
+import 'l10n/strings.dart';
 import 'state/providers.dart';
 
 Future<void> main() async {
@@ -20,7 +23,13 @@ Future<void> main() async {
         initialStateProvider.overrideWithValue(initial),
         proStoreProvider.overrideWithValue(InAppPurchaseStore()),
         reminderSchedulerProvider.overrideWithValue(
-          LocalNotificationsScheduler(),
+          // Kanalname in der Sprache des Geräts bzw. der gewählten Sprache.
+          LocalNotificationsScheduler(
+            strings: S(
+              AppLanguage.tryParse(initial.language) ??
+                  AppLanguage.fromLocale(PlatformDispatcher.instance.locale),
+            ),
+          ),
         ),
       ],
       child: const VorratskammerApp(),
@@ -38,13 +47,14 @@ class VorratskammerApp extends ConsumerWidget {
     // Kauf-Ereignisse (auch verspätete) schon ab Start annehmen.
     ref.watch(proPurchaseProvider);
     final onboarded = ref.watch(onboardedProvider);
+    final language = ref.watch(languageProvider);
     return MaterialApp(
-      title: 'Vorratskammer – Notvorrat einfach planen',
+      title: ref.watch(stringsProvider).appTitle,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
-      locale: const Locale('de'),
-      supportedLocales: const [Locale('de')],
+      locale: Locale(language.name, language == AppLanguage.en ? 'US' : null),
+      supportedLocales: const [Locale('de'), Locale('en', 'US')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: onboarded ? const HomeScreen() : const OnboardingScreen(),
     );

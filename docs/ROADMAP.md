@@ -69,7 +69,8 @@ Ursprünglicher Plan:
 - [x] Länder AT und CH (Behördenwerte mit Quelle, Auswahl im Haushalt/Onboarding)
 - [x] USA: Ready.gov-Werte (1 Gallone/Tag, 3 Tage); Englisch und imperiale Einheiten folgen
 
-- Länder-Engine AT, CH, US; metrisch/imperial; Englisch
+- [x] Englische Oberfläche (Flagge oben rechts, Gerätesprache als Standard), Katalog und Quellen übersetzt
+- [x] Gallonen für die USA (Wassermengen; Artikelnamen wie „Wasser 1,5 l“ bleiben metrisch)
 - [x] Familien-Sync per Datei (`.vorrat`): Teilen, Zusammenführen oder Ersetzen
 - QR-Code für kleine Bestände
 - Weitere Raum-Themes (Keller, Küche, Wohnmobil)

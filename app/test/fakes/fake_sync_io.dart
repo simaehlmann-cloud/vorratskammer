@@ -10,9 +10,12 @@ class FakeSyncIo implements SyncIo {
   final exported = <({Uint8List bytes, String fileName})>[];
 
   @override
-  Future<void> export(Uint8List bytes, String fileName) async =>
-      exported.add((bytes: bytes, fileName: fileName));
+  Future<void> export(
+    Uint8List bytes,
+    String fileName, {
+    String? subject,
+  }) async => exported.add((bytes: bytes, fileName: fileName));
 
   @override
-  Future<Uint8List?> pick() async => toPick;
+  Future<Uint8List?> pick({String? title}) async => toPick;
 }

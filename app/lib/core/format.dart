@@ -1,23 +1,29 @@
-/// Ganze Zahl mit deutschem Tausenderpunkt (1750 → „1.750“), aufgerundet.
-String formatInt(double v) {
+/// Ganze Zahl mit Tausendertrennzeichen (1750 → „1.750“), aufgerundet.
+String formatInt(double v, {String thousands = '.'}) {
   final s = v.ceil().toString();
   final b = StringBuffer();
   for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
+    if (i > 0 && (s.length - i) % 3 == 0) b.write(thousands);
     b.write(s[i]);
   }
   return b.toString();
 }
 
-/// Menge ohne überflüssige Nachkommastellen, deutsches Komma.
-String formatQty(double v) => v == v.roundToDouble()
+/// Menge ohne überflüssige Nachkommastellen, standardmäßig mit Komma.
+String formatQty(double v, {String decimal = ','}) => v == v.roundToDouble()
     ? v.toInt().toString()
-    : v.toStringAsFixed(1).replaceAll('.', ',');
+    : v.toStringAsFixed(1).replaceAll('.', decimal);
 
 /// Datum als TT.MM.JJJJ.
 String formatDate(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}.'
     '${d.month.toString().padLeft(2, '0')}.'
+    '${d.year}';
+
+/// Datum wie in den USA: MM/TT/JJJJ.
+String formatDateUs(DateTime d) =>
+    '${d.month.toString().padLeft(2, '0')}/'
+    '${d.day.toString().padLeft(2, '0')}/'
     '${d.year}';
 
 /// Datum als JJJJ-MM-TT, z. B. für sortierbare Dateinamen.

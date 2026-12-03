@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
 import 'package:vorratskammer/data/purchase/pro_store.dart';
+import 'package:vorratskammer/l10n/strings.dart';
 import 'package:vorratskammer/state/providers.dart';
 
 import '../fakes/fake_pro_store.dart';
@@ -10,6 +11,7 @@ void main() {
   ProviderContainer make(FakeProStore store, {InMemoryStore? persist}) {
     final c = ProviderContainer(
       overrides: [
+        deviceLanguageProvider.overrideWithValue(AppLanguage.de),
         proStoreProvider.overrideWithValue(store),
         if (persist != null) appStoreProvider.overrideWithValue(persist),
       ],

@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../data/open_food_facts/off_client.dart';
+import '../../state/providers.dart';
 
 /// Öffnet die Kamera und liefert den ersten gültigen EAN/UPC-Code zurück
 /// (oder `null` bei Abbruch).
@@ -9,14 +11,14 @@ Future<String?> scanBarcode(BuildContext context) =>
     Navigator.of(context)
         .push<String>(MaterialPageRoute(builder: (_) => const ScannerScreen()));
 
-class ScannerScreen extends StatefulWidget {
+class ScannerScreen extends ConsumerStatefulWidget {
   const ScannerScreen({super.key});
 
   @override
-  State<ScannerScreen> createState() => _ScannerScreenState();
+  ConsumerState<ScannerScreen> createState() => _ScannerScreenState();
 }
 
-class _ScannerScreenState extends State<ScannerScreen> {
+class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   final _controller = MobileScannerController(
     formats: const [
       BarcodeFormat.ean13,
@@ -48,8 +50,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Barcode scannen')),
+      appBar: AppBar(title: Text(s.scanBarcode)),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -75,8 +78,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
             right: 16,
             bottom: 32,
             child: Text(
-              'Barcode in den Rahmen halten. Es wird nur die Nummer '
-              'an Open Food Facts gesendet.',
+              s.scanHint,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: Colors.white),
@@ -88,13 +90,14 @@ class _ScannerScreenState extends State<ScannerScreen> {
   }
 }
 
-class _CameraError extends StatelessWidget {
+class _CameraError extends ConsumerWidget {
   const _CameraError({required this.error});
 
   final MobileScannerException error;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
     final denied = error.errorCode == MobileScannerErrorCode.permissionDenied;
     return ColoredBox(
       color: Theme.of(context).colorScheme.surface,
@@ -106,18 +109,13 @@ class _CameraError extends StatelessWidget {
             const Icon(Icons.no_photography_outlined, size: 48),
             const SizedBox(height: 16),
             Text(
-              denied
-                  ? 'Kein Zugriff auf die Kamera. Du kannst ihn in den '
-                        'Einstellungen erlauben oder die Nummer von Hand '
-                        'eingeben.'
-                  : 'Die Kamera ist gerade nicht verfügbar. Gib die '
-                        'Nummer unter dem Barcode von Hand ein.',
+              denied ? s.cameraDenied : s.cameraUnavailable,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Von Hand eingeben'),
+              child: Text(s.enterByHand),
             ),
           ],
         ),

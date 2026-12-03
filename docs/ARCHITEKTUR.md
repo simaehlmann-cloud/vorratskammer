@@ -85,3 +85,7 @@ Die Berechnung lebt in `domain/calculation` ohne Flutter-Abhängigkeit und ist v
 - **Ersetzen:** Haushalt, Chargen und eigene Artikel komplett aus der Datei.
 - Chargen zu unbekannten Artikeln werden verworfen; eigene Artikel können keine Katalog-IDs überschreiben.
 - Neuere Dateiversionen werden mit Hinweis abgelehnt. QR-Code für kleine Bestände folgt später.
+
+## Sprachen
+
+Alle Texte stehen in `lib/l10n/strings.dart` (Klasse `S`), Deutsch und Englisch nebeneinander (`_t('…', '…')`). Kein Codegenerator: fehlende Texte findet der Compiler. Widgets lesen `ref.watch(stringsProvider)`. `S` formatiert auch Zahlen, Daten und Wassermengen (Liter bzw. Gallonen, wenn das Land USA ist). Katalognamen und Quellentexte haben englische Felder in den JSON-Dateien (`"en": {…}` je Artikel, `name_en`, `hint_en`). Die Sprache folgt dem Gerät (Deutsch für `de`, sonst Englisch); die Flagge in der AppBar setzt sie fest, gespeichert in `PersistedState.language`.

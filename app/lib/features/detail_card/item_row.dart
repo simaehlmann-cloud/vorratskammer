@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../batches/batch_editor.dart';
 import '../custom_items/custom_item_screen.dart';
@@ -26,11 +25,12 @@ class ItemRow extends ConsumerWidget {
     final status = worstStatusOf(batches, item.id, today);
     final notifier = ref.read(inventoryProvider.notifier);
     final theme = Theme.of(context);
+    final s = ref.watch(stringsProvider);
 
     final notes = <String>[
-      if (item.liters > 0) '${formatQty(item.liters)} l je ${item.unit}',
-      if (item.kcal > 0) '${formatInt(item.kcal)} kcal je ${item.unit}',
-      if (item.target != null) 'Soll: ${item.target}',
+      if (item.liters > 0) s.perUnitWater(item.liters, item.unit),
+      if (item.kcal > 0) s.perUnitKcal(item.kcal, item.unit),
+      if (item.target != null) s.target(item.target!),
     ];
 
     final blackoutBlocked =
@@ -47,7 +47,7 @@ class ItemRow extends ConsumerWidget {
         title: Text(item.name),
         secondary: item.isCustom
             ? IconButton(
-                tooltip: '${item.name} bearbeiten',
+                tooltip: s.edit(item.name),
                 onPressed: () => showCustomItemScreen(context, existing: item),
                 icon: const Icon(Icons.edit_outlined),
               )
@@ -67,9 +67,9 @@ class ItemRow extends ConsumerWidget {
       subtitle: Text(
         [
           ...notes,
-          if (status == BestBeforeStatus.expired) 'abgelaufen',
-          if (status == BestBeforeStatus.soon) 'MHD bald erreicht',
-          if (blackoutBlocked) 'ohne Kocher nicht nutzbar',
+          if (status == BestBeforeStatus.expired) s.expired,
+          if (status == BestBeforeStatus.soon) s.expiresSoon,
+          if (blackoutBlocked) s.unusableWithoutStove,
         ].join(' · '),
         style: theme.textTheme.bodySmall,
       ),
@@ -77,21 +77,21 @@ class ItemRow extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: '${item.name} verringern',
+            tooltip: s.decrease(item.name),
             onPressed: qty > 0 ? () => notifier.adjust(item.id, -1) : null,
             icon: const Icon(Icons.remove_circle_outline),
           ),
           SizedBox(
             width: 32,
             child: Text(
-              formatQty(qty),
+              s.qty(qty),
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
-              semanticsLabel: '${formatQty(qty)} ${item.unitFor(qty)}',
+              semanticsLabel: '${s.qty(qty)} ${item.unitFor(qty)}',
             ),
           ),
           IconButton(
-            tooltip: '${item.name} erhöhen',
+            tooltip: s.increase(item.name),
             onPressed: () => notifier.adjust(item.id, 1),
             icon: const Icon(Icons.add_circle_outline),
           ),
