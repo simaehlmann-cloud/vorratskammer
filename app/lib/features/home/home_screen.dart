@@ -163,42 +163,107 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         data: (_) => SafeArea(
-          child: Column(
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: _SummaryCard(),
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: _ScenarioSwitch(),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              const header = [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: _SummaryCard(),
                 ),
-              ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-                child: _ScenarioInfo(),
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: switch (_view) {
-                  _View.room => ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    children: const [
-                      RoomView(),
-                      SizedBox(height: 12),
-                      GapsCard(),
-                    ],
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: _ScenarioSwitch(),
                   ),
-                  _View.list => const InventoryListView(),
-                },
-              ),
-              const _Disclaimer(),
-            ],
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: _ScenarioInfo(),
+                ),
+                SizedBox(height: 8),
+              ];
+              // Niedrige Fenster (Handy quer): alles scrollt gemeinsam, der
+              // Raum füllt dann genau die Fensterhöhe und bleibt ganz sichtbar.
+              if (_view == _View.room && box.maxHeight < _compactHeight) {
+                return ListView(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  children: [
+                    ...header,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: RoomView(maxHeight: box.maxHeight - 16),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      child: GapsCard(),
+                    ),
+                    const _Disclaimer(),
+                  ],
+                );
+              }
+              return Column(
+                children: [
+                  ...header,
+                  Expanded(
+                    child: switch (_view) {
+                      _View.room => const _RoomPane(),
+                      _View.list => const InventoryListView(),
+                    },
+                  ),
+                  const _Disclaimer(),
+                ],
+              );
+            },
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Unter dieser Höhe (z. B. Handy quer) scrollt die ganze Seite.
+const _compactHeight = 520.0;
+
+/// Raum + Lückenliste. Der Raum passt immer ganz in die verfügbare Höhe;
+/// auf breiten Fenstern steht die Lückenliste daneben.
+class _RoomPane extends StatelessWidget {
+  const _RoomPane();
+
+  /// Ab dieser Breite stehen Raum und Lückenliste nebeneinander.
+  static const _wideBreakpoint = 900.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Mindesthöhe, damit der Raum auch quer auf dem Handy erkennbar bleibt.
+        final roomHeight = (box.maxHeight - 8).clamp(160.0, double.infinity);
+        if (box.maxWidth >= _wideBreakpoint) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: RoomView(maxHeight: roomHeight)),
+                const SizedBox(width: 16),
+                Expanded(
+                  flex: 2,
+                  child: ListView(children: const [GapsCard()]),
+                ),
+              ],
+            ),
+          );
+        }
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          children: [
+            RoomView(maxHeight: roomHeight),
+            const SizedBox(height: 12),
+            const GapsCard(),
+          ],
+        );
+      },
     );
   }
 }

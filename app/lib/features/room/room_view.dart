@@ -12,9 +12,13 @@ import 'room_layout.dart';
 
 /// Der interaktive Vorratsraum: Hintergrund + Klickflächen mit Ampel.
 class RoomView extends ConsumerWidget {
-  const RoomView({super.key, this.layout});
+  const RoomView({super.key, this.layout, this.maxHeight});
 
   final RoomLayout? layout;
+
+  /// Höchstens so hoch wird der Raum; die Breite folgt dem Seitenverhältnis,
+  /// damit er immer ganz sichtbar ist (nicht beschnitten, nicht gescrollt).
+  final double? maxHeight;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,81 +31,88 @@ class RoomView extends ConsumerWidget {
 
     return Align(
       alignment: Alignment.topCenter,
-      child: AspectRatio(
-        aspectRatio: room.aspectRatio,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final size = box.biggest;
-            return ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: ExcludeSemantics(
-                      child: _RoomBackground(asset: room.background),
-                    ),
-                  ),
-                  // Füllstände: je Bereich die passende Ebene.
-                  for (final MapEntry(key: category, value: rect)
-                      in room.fillLayers.entries)
-                    Positioned(
-                      left: rect.left * size.width,
-                      top: rect.top * size.height,
-                      width: rect.width * size.width,
-                      height: rect.height * size.height,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: maxHeight == null
+              ? double.infinity
+              : maxHeight! * room.aspectRatio,
+        ),
+        child: AspectRatio(
+          aspectRatio: room.aspectRatio,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final size = box.biggest;
+              return ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
                       child: ExcludeSemantics(
-                        child: _FillLayer(
-                          asset: room.fillLayerAsset(
-                            category,
-                            fillLevel(result?.coverageOf(category) ?? 0),
+                        child: _RoomBackground(asset: room.background),
+                      ),
+                    ),
+                    // Füllstände: je Bereich die passende Ebene.
+                    for (final MapEntry(key: category, value: rect)
+                        in room.fillLayers.entries)
+                      Positioned(
+                        left: rect.left * size.width,
+                        top: rect.top * size.height,
+                        width: rect.width * size.width,
+                        height: rect.height * size.height,
+                        child: ExcludeSemantics(
+                          child: _FillLayer(
+                            asset: room.fillLayerAsset(
+                              category,
+                              fillLevel(result?.coverageOf(category) ?? 0),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  // Stromausfall: Licht aus.
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 400),
-                        color: blackout
-                            ? const Color(0x8C101828)
-                            : const Color(0x00101828),
-                      ),
-                    ),
-                  ),
-                  // … nur die Laterne leuchtet, wenn eine da ist.
-                  if (room.lightSource case final light?)
+                    // Stromausfall: Licht aus.
                     Positioned.fill(
                       child: IgnorePointer(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 400),
+                          color: blackout
+                              ? const Color(0x8C101828)
+                              : const Color(0x00101828),
+                        ),
+                      ),
+                    ),
+                    // … nur die Laterne leuchtet, wenn eine da ist.
+                    if (room.lightSource case final light?)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: AnimatedOpacity(
+                            opacity: blackout && lanternLit ? 1 : 0,
+                            duration: const Duration(milliseconds: 600),
+                            child: _LanternGlow(center: light),
+                          ),
+                        ),
+                      ),
+                    for (final MapEntry(key: category, value: rect)
+                        in room.hotspots.entries)
+                      Positioned(
+                        left: rect.left * size.width,
+                        top: rect.top * size.height,
+                        width: rect.width * size.width,
+                        height: rect.height * size.height,
+                        // Bereiche außerhalb des Szenarios treten zurück,
+                        // bleiben aber antippbar.
                         child: AnimatedOpacity(
-                          opacity: blackout && lanternLit ? 1 : 0,
-                          duration: const Duration(milliseconds: 600),
-                          child: _LanternGlow(center: light),
+                          opacity: focus.contains(category) ? 1 : 0.3,
+                          duration: const Duration(milliseconds: 250),
+                          child: _Hotspot(
+                            category: category,
+                            ratio: result?.coverageOf(category) ?? 0,
+                          ),
                         ),
                       ),
-                    ),
-                  for (final MapEntry(key: category, value: rect)
-                      in room.hotspots.entries)
-                    Positioned(
-                      left: rect.left * size.width,
-                      top: rect.top * size.height,
-                      width: rect.width * size.width,
-                      height: rect.height * size.height,
-                      // Bereiche außerhalb des Szenarios treten zurück,
-                      // bleiben aber antippbar.
-                      child: AnimatedOpacity(
-                        opacity: focus.contains(category) ? 1 : 0.3,
-                        duration: const Duration(milliseconds: 250),
-                        child: _Hotspot(
-                          category: category,
-                          ratio: result?.coverageOf(category) ?? 0,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

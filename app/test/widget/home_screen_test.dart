@@ -17,6 +17,7 @@ import 'package:vorratskammer/domain/inventory/batch.dart';
 import 'package:vorratskammer/domain/inventory/catalog.dart';
 import 'package:vorratskammer/domain/scenarios/scenario.dart';
 import 'package:vorratskammer/l10n/strings.dart';
+import 'package:vorratskammer/features/room/room_view.dart';
 import 'package:vorratskammer/main.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
 import 'package:vorratskammer/state/providers.dart';
@@ -668,4 +669,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.read(supplyResultProvider)!.coverageOf(Category.energy), before);
   });
+
+  // Der Raum muss in jeder Fenstergröße ganz sichtbar sein (nicht
+  // beschnitten, nicht höher als das Fenster).
+  for (final size in const [
+    Size(1860, 917),
+    Size(1280, 720),
+    Size(768, 1024),
+    Size(412, 839),
+    Size(863, 360),
+  ]) {
+    testWidgets('Raum passt ganz ins Fenster: ${size.width.round()}x'
+        '${size.height.round()}', (tester) async {
+      await pumpApp(tester);
+      await tester.binding.setSurfaceSize(size);
+      await tester.pumpAndSettle();
+      final room = tester.getRect(
+        find.descendant(
+          of: find.byType(RoomView),
+          matching: find.byType(AspectRatio),
+        ),
+      );
+      expect(room.height, lessThanOrEqualTo(size.height));
+      expect(room.width, lessThanOrEqualTo(size.width));
+      expect(room.width / room.height, closeTo(1000 / 700, 0.01));
+      if (size.height >= 520) {
+        // Ohne Scrollen komplett im Bild.
+        expect(room.top, greaterThanOrEqualTo(0));
+        expect(room.bottom, lessThanOrEqualTo(size.height));
+      }
+    });
+  }
 }
