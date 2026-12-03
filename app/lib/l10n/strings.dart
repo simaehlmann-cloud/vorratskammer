@@ -2,6 +2,7 @@ import 'dart:ui' show Locale;
 
 import '../core/format.dart';
 import '../domain/inventory/catalog.dart';
+import '../domain/kitchen/recipe.dart';
 import '../domain/scenarios/scenario.dart';
 
 /// Unterstützte Sprachen der Oberfläche.
@@ -946,4 +947,93 @@ class S {
   String get licensesTitle =>
       _t('Open-Source-Lizenzen', 'Open-source licences');
   String get contactTitle => _t('Kontakt', 'Contact');
+
+  // ---------------------------------------------------------------------
+  // Türen, Küche, Draußen, Hausapotheke
+
+  String get doorKitchen => _t('Küche', 'Kitchen');
+  String get doorOutdoor => _t('Draußen', 'Outside');
+  String doorLabel(String room) => _t('Tür: $room öffnen', 'Door: open $room');
+  String get menuKitchen => _t(
+    'Küche: Kochen auf Vorrat',
+    'Kitchen: '
+        'cooking for your pantry',
+  );
+  String get menuOutdoor => _t(
+    'Draußen: Grill, Holz, Aggregat',
+    'Outside: grill, firewood, generator',
+  );
+  String get menuMedicine => _t(
+    'Hausapotheke öffnen',
+    'Open first aid '
+        'cabinet',
+  );
+
+  String get kitchenTitle => _t('Küche', 'Kitchen');
+  String get kitchenTabPreserve => _t('Einkochen', 'Canning');
+  String get kitchenTabBars => _t('Riegel & Co.', 'Bars & more');
+  String get kitchenTabKnowledge => _t('Wissen', 'Background');
+  String get kitchenSafetyShort => _t(
+    'Nur säurehaltiges Obst und Essig-Gemüse im Wasserbad einkochen. '
+        'Bohnen, Fleisch und Pilze brauchen mehr. Mehr unter „Wissen“.',
+    'Only can acidic fruit and vinegar pickles in a water bath. Beans, '
+        'meat and mushrooms need more. See “Background”.',
+  );
+  String get kitchenBarsIntro => _t(
+    'Riegel machen schnell satt und lassen sich mitnehmen. Manche gelingen '
+        'ganz ohne Strom, andere brauchen Pfanne oder Ofen.',
+    'Bars fill you up quickly and travel well. Some need no power at all, '
+        'others a skillet or an oven.',
+  );
+  String energy(CookingEnergy e) => switch (e) {
+    CookingEnergy.none => _t('ohne Strom', 'no power'),
+    CookingEnergy.stove => _t('Herd', 'stove'),
+    CookingEnergy.oven => _t('Backofen', 'oven'),
+    CookingEnergy.camping => _t('Campingkocher', 'camping stove'),
+  };
+  String kcalPerPortion(double kcal, String portion) => _t(
+    'ca. ${int_(kcal)} kcal je $portion',
+    'about ${int_(kcal)} kcal '
+        'per $portion',
+  );
+  String kcalTotal(double kcal, int portions, String portion) => _t(
+    'Insgesamt ca. ${int_(kcal)} kcal, ergibt $portions × $portion',
+    'About ${int_(kcal)} kcal in total, makes $portions × $portion',
+  );
+  String get kcalNote => _t(
+    'Kalorien aus den Zutaten berechnet, gerundete Richtwerte.',
+    'Calories calculated from the ingredients, rounded guide values.',
+  );
+  String waterBath(int celsius, int minutes) => _t(
+    'Wasserbad $celsius °C, $minutes Min.',
+    'Water bath $celsius °C, $minutes min',
+  );
+  String get recipeIngredients => _t('Zutaten', 'Ingredients');
+  String get recipeSteps => _t('Zubereitung', 'Method');
+  String get recipeKeeps => _t('Haltbarkeit', 'Storage');
+  String get recipeHistory => _t('Ein Blick zurück', 'A look back');
+  String get recipeNote => _t('Gut zu wissen', 'Good to know');
+  String get recipeOwn => _t(
+    'Eigenes Rezept der Vorratskammer, frei nach klassischer '
+        'Hausmannskost.',
+    'Vorratskammer’s own recipe, based on classic home cooking.',
+  );
+
+  String get outdoorTitle => _t('Draußen', 'Outside');
+  String get outdoorEdit => _t('Im Vorrat', 'In your supplies');
+
+  String get cabinetTitle => _t('Hausapotheke', 'First aid cabinet');
+  String get cabinetOpen => _t('Schrank öffnen', 'Open cabinet');
+  String get cabinetClose => _t('Schrank schließen', 'Close cabinet');
+  String get cabinetHint => _t(
+    'Tippe auf einen Gegenstand, um mehr zu erfahren.',
+    'Tap an item to learn more.',
+  );
+  String get cabinetStock =>
+      _t('Vorrat der Hausapotheke bearbeiten', 'Edit first aid supplies');
+  String get cabinetWhat => _t('Wofür?', 'What for?');
+  String get cabinetTip => _t('Worauf achten?', 'What to keep in mind?');
+  String cabinetInStock(String name, bool have) => have
+      ? _t('$name: im Vorrat eingetragen', '$name: in your supplies')
+      : _t('$name: noch nicht im Vorrat', '$name: not in your supplies yet');
 }
