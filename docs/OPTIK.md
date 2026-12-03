@@ -32,6 +32,14 @@ Bei Stromausfall dunkelt die App den Raum ab; ist die Laterne vorhanden (Energie
 
 `render_ebenen.bat` (oder `blender -b --factory-startup -P build_vorratsraum.py -P render_ebenen.py -- <ordner>`) schreibt `basis.png`, je Bereich `<zone>_1..4.png` und `ebenen.json` mit den Ausschnitten. Danach mit `python art/blender/ebenen_zu_webp.py <ordner> app/assets/rooms/speisekammer` in WebP umwandeln (entfernt den Grundschleier des Schattenfängers und lässt die Ränder auslaufen) und die Ausschnitte als `fillLayers` in `room_layout.dart` eintragen.
 
+## Türen und Hausapotheke
+
+Zwei Türen gehören als Möbel (ohne `item`) zur Szene und stecken damit nur im Basisbild: die Küchentür an der Rückwand links hinter den Wasserkisten (Zone `kitchenDoor`, warmes Glas) und die Tür nach draußen vorn an der linken Wand mit Fußmatte (Zone `outdoorDoor`, Tageslicht-Glas). `render_ebenen.py` schreibt ihre Bildausschnitte zusätzlich in `tueren.json`; in `room_layout.dart` stehen sie als `doors`, auf den sichtbaren Teil beschnitten (die Küchentür nur oberhalb der Wasserkisten). Die App legt ein Türschild darüber (auf schmalen Bildschirmen nur das Symbol).
+
+Weil sich nur Möbel geändert haben, reicht es, `basis.png` neu zu rendern (siehe unten); die Füllstands-Ebenen bleiben gültig. Das geht auch ohne Blender-Oberfläche mit dem Python-Modul `bpy` (`pip install bpy`, gleiche Version wie Blender), z. B. in der Cloud: Szene mit `build_vorratsraum.py` bauen, alle Objekte mit `item` ausblenden, mit 96 Samples rendern und mit `ebenen_zu_webp.py` umwandeln.
+
+Die Hausapotheke öffnet die App als eigene, gezeichnete Ansicht: Der Schrank klappt beide Türen auf, jeder Gegenstand in den drei Fächern ist antippbar (Inhalte in `app/lib/domain/medicine/medicine_cabinet.dart`).
+
 ## Klickflächen neu berechnen
 
 Szene in Blender mit `build_vorratsraum.py` aufbauen (Skript-Arbeitsbereich, Ausführen), dann in der Python-Konsole:

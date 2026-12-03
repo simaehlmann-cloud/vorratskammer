@@ -266,7 +266,9 @@ weiss = M("Schrank", (0.95, 0.95, 0.93), 0.35)
 rot = M("Kreuzrot", (0.8, 0.1, 0.08), 0.4)
 box("health", (1.2, 1.12, 1.15), (0.5, 0.14, 0.45), weiss, 0.02)
 box("health", (1.2, 1.045, 1.15), (0.22, 0.01, 0.07), rot, 0)
-box("health", (1.2, 1.045, 1.15), (0.07, 0.01, 0.22), rot, 0)
+# Senkrechter Balken minimal davor, sonst flackern die deckungsgleichen
+# Flächen in der Mitte als schwarzes Quadrat.
+box("health", (1.2, 1.0435, 1.15), (0.07, 0.013, 0.22), rot, 0)
 box("health", (1.2, 1.08, 0.7), (0.6, 0.22, 0.025), W)
 dose_m = M("Medizin", (0.95, 0.6, 0.2), 0.3)
 kappe = M("Kappe", (0.95, 0.95, 0.95), 0.4)
@@ -299,6 +301,48 @@ cyl("goBag", (1.31, 0.0, 0.12), 0.04, 0.24, water, 16, item=neu())
 cyl("goBag", (1.55, 0.0, 0.54), 0.075, 0.42, M("Isomatte", (0.85, 0.4, 0.15), 0.6), 24,
     rot=(0, math.radians(90), 0), item=neu())
 cyl("goBag", (1.77, -0.02, 0.36), 0.022, 0.14, lat, 12, item=neu())
+
+# TÜREN (Möbel, ohne item): Rückwand links zur Küche (hinter den
+# Wasserkisten), linke Wand vorn nach draußen.
+# Die App legt darüber eigene Klickflächen (Zonen kitchenDoor/outdoorDoor).
+tuer = M("Tuer", (0.5, 0.58, 0.46), 0.5)
+klinke = M("Klinke", (0.75, 0.72, 0.68), 0.3, 1.0)
+licht_warm = M("KuechenLicht", (1.0, 0.6, 0.25), 0.2, 0, 0.9)
+licht_tag = M("Tageslicht", (0.5, 0.75, 1.0), 0.1, 0, 1.0)
+
+
+def tuer_bauen(zone, links_wand, mitte, breite, glas):
+    """Tür mit Zarge, Glaseinsatz und Klinke an der linken Wand (x=-2) oder
+    der Rückwand (y=1.2). ``mitte`` ist y bzw. x der Türmitte."""
+    h = 2.0
+
+    def teil(off, quer, tiefe, z, groesse_quer, hoehe, m, bevel=0.004):
+        # off: Abstand von der Wand, quer: Position entlang der Wand
+        if links_wand:
+            loc = (-2.0 + off, quer, z)
+            size = (tiefe, groesse_quer, hoehe)
+        else:
+            loc = (quer, 1.2 - off, z)
+            size = (groesse_quer, tiefe, hoehe)
+        return box(zone, loc, size, m, bevel)
+
+    # Zarge
+    for s in (-1, 1):
+        teil(0.03, mitte + s * (breite / 2 + 0.035), 0.06, h / 2 + 0.02, 0.07, h + 0.04, Wd)
+    teil(0.03, mitte, 0.06, h + 0.055, breite + 0.14, 0.07, Wd)
+    # Türblatt und Glas
+    teil(0.035, mitte, 0.03, h / 2, breite, h, tuer, 0.006)
+    teil(0.052, mitte, 0.006, 1.45, breite * 0.55, 0.62, glas, 0)
+    # Klinke (Griffseite zur Raummitte hin)
+    seite = 1 if links_wand else -1
+    teil(0.075, mitte + seite * (breite / 2 - 0.09), 0.05, 1.02, 0.04, 0.04, klinke, 0.008)
+    teil(0.1, mitte + seite * (breite / 2 - 0.15), 0.025, 1.02, 0.13, 0.025, klinke, 0.006)
+
+
+tuer_bauen("kitchenDoor", False, -1.55, 0.7, licht_warm)
+tuer_bauen("outdoorDoor", True, -0.6, 0.65, licht_tag)
+# Fußmatte vor der Tür nach draußen
+box("outdoorDoor", (-1.72, -0.6, 0.006), (0.4, 0.6, 0.012), M("Matte", (0.3, 0.2, 0.12), 0.95), 0.004)
 
 # Kamera: orthografisch, isometrische Ecke
 t = Vector((-0.05, 0.25, 0.95))
