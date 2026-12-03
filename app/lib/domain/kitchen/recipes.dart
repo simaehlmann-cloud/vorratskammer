@@ -1,19 +1,22 @@
 import '../../l10n/bi.dart';
 import 'recipe.dart';
+import 'recipes_campfire.dart';
+import 'recipes_pantry.dart';
+import 'recipes_preserve_more.dart';
 
 // Alle Rezepte sind für die App selbst geschrieben. Es sind klassische
 // Haushaltsverfahren (Einkochen, Mus, Essiggurken, Haferriegel,
 // Schiffszwieback), keine Kopien fremder Rezepte. Kalorien rechnet die App
 // aus den Zutaten (siehe Ingredient), sie sind Richtwerte.
 
-const _jarsPrep = Bi(
+const jarsPrepStep = Bi(
   'Gläser, Deckel und Gummiringe heiß ausspülen. Gläser ohne Risse und '
       'Ränder ohne Macken verwenden.',
   'Rinse jars, lids and rubber rings with hot water. Only use jars without '
       'cracks and rims without chips.',
 );
 
-const _jarsClose = Bi(
+const jarsCloseStep = Bi(
   'Glasränder mit einem sauberen Tuch abwischen, Gummiring und Deckel '
       'auflegen und mit Klammern verschließen.',
   'Wipe the rims with a clean cloth, put on the rubber ring and lid and '
@@ -42,7 +45,7 @@ const jarsCheckStep = Bi(
       'within a few days.',
 );
 
-const _keepsJar = Bi(
+const keepsJar = Bi(
   'Kühl und dunkel gelagert am besten innerhalb eines Jahres aufbrauchen. '
       'Geöffnet in den Kühlschrank.',
   'Stored cool and dark, best used within a year. Keep in the fridge once '
@@ -56,7 +59,7 @@ const _honeyNote = Bi(
       'spores of botulism bacteria. Use syrup for them.',
 );
 
-const recipes = <Recipe>[
+const _classicRecipes = <Recipe>[
   // ---------------------------------------------------------------- Einkochen
   Recipe(
     id: 'pears',
@@ -93,7 +96,7 @@ const recipes = <Recipe>[
       ),
     ],
     steps: [
-      _jarsPrep,
+      jarsPrepStep,
       Bi(
         'Birnen schälen, halbieren oder vierteln, Kerngehäuse entfernen. In '
             'Wasser mit einem Schuss Zitronensaft legen, damit sie hell '
@@ -113,10 +116,10 @@ const recipes = <Recipe>[
         'Pack the pears tightly into the jars and pour the hot syrup over '
             'them until covered. Leave 2 cm (¾ in) at the top.',
       ),
-      _jarsClose,
+      jarsCloseStep,
       // Wasserbad und Kontrolle ergänzt der Bildschirm aus [canning].
     ],
-    keeps: _keepsJar,
+    keeps: keepsJar,
     history: Bi(
       'Bevor fast jeder Haushalt eine Tiefkühltruhe hatte, war das '
           'Einkochen die wichtigste Art, die Obsternte über den Winter zu '
@@ -165,7 +168,7 @@ const recipes = <Recipe>[
       ),
     ],
     steps: [
-      _jarsPrep,
+      jarsPrepStep,
       Bi(
         'Äpfel schälen, entkernen und in Stücke schneiden.',
         'Peel and core the apples and cut them into pieces.',
@@ -181,9 +184,9 @@ const recipes = <Recipe>[
         'Das heiße Mus bis 2 cm unter den Rand in die Gläser füllen.',
         'Fill the hot sauce into the jars, leaving 2 cm (¾ in) at the top.',
       ),
-      _jarsClose,
+      jarsCloseStep,
     ],
-    keeps: _keepsJar,
+    keeps: keepsJar,
   ),
   Recipe(
     id: 'plum_butter',
@@ -237,14 +240,14 @@ const recipes = <Recipe>[
         'Remove the cloves and blend. It is done when a spoonful on a plate '
             'no longer runs.',
       ),
-      _jarsPrep,
+      jarsPrepStep,
       Bi(
         'Kochend heiß bis 1 cm unter den Rand in die Gläser füllen.',
         'Fill boiling hot into the jars, leaving 1 cm (½ in) at the top.',
       ),
-      _jarsClose,
+      jarsCloseStep,
     ],
-    keeps: _keepsJar,
+    keeps: keepsJar,
     history: Bi(
       'Zwetschgenmus, in Süddeutschland und Österreich auch Powidl oder '
           'Latwerge genannt, wurde früher im großen Kupferkessel im Hof '
@@ -309,7 +312,7 @@ const recipes = <Recipe>[
         'Wash the cucumbers well and soak them in cold water overnight so '
             'they stay crunchy.',
       ),
-      _jarsPrep,
+      jarsPrepStep,
       Bi(
         'Gurken mit Zwiebelringen, Dill und Gewürzen fest in die Gläser '
             'schichten.',
@@ -324,7 +327,7 @@ const recipes = <Recipe>[
             'the cucumbers until covered. Do not reduce the vinegar: it is '
             'what makes this recipe safe.',
       ),
-      _jarsClose,
+      jarsCloseStep,
     ],
     keeps: Bi(
       'Nach etwa vier Wochen durchgezogen. Kühl und dunkel gelagert am '
@@ -623,6 +626,15 @@ const recipes = <Recipe>[
           'Zwieback, literally means “baked twice”.',
     ),
   ),
+];
+
+/// Alle Rezepte: die klassischen aus dieser Datei, dazu Fermentieren und
+/// Dörren, Vorratsküche ohne Strom und Kochen über dem Feuer.
+const recipes = <Recipe>[
+  ..._classicRecipes,
+  ...preserveMoreRecipes,
+  ...pantryRecipes,
+  ...campfireRecipes,
 ];
 
 Recipe recipeById(String id) => recipes.firstWhere((r) => r.id == id);

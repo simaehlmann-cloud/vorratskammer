@@ -1,89 +1,105 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/kitchen/kitchen_areas.dart';
 import '../../domain/kitchen/kitchen_guide.dart';
 import '../../domain/kitchen/recipe.dart';
 import '../../domain/kitchen/recipes.dart';
 import '../../l10n/strings.dart';
 import '../../state/providers.dart';
+import '../common/guide_icons.dart';
+import '../scene/scene_layouts.dart';
+import '../scene/scene_room.dart';
 import 'recipe_screen.dart';
 
 Future<void> showKitchen(BuildContext context) =>
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const KitchenScreen()));
 
-/// Die Küche hinter der Tür im Vorratsraum: Kochen auf Vorrat mit Rezepten,
-/// Kalorien, Geschichte und Lebensmittelsicherheit.
+Future<void> showKitchenArea(BuildContext context, KitchenArea area) =>
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => KitchenAreaScreen(area: area)),
+    );
+
+/// Die Küche hinter der Tür im Vorratsraum: ein eigener, gerenderter Raum.
+/// Jedes Möbel führt zu einem Bereich mit Rezepten und Wissen.
 class KitchenScreen extends ConsumerWidget {
   const KitchenScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(s.kitchenTitle),
-          bottom: TabBar(
-            tabs: [
-              Tab(text: s.kitchenTabPreserve),
-              Tab(text: s.kitchenTabBars),
-              Tab(text: s.kitchenTabKnowledge),
-            ],
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            _RecipeList(
-              kind: RecipeKind.preserve,
-              header: [
-                _Paragraph(kitchenIntro.of(s)),
-                _SafetyBanner(text: s.kitchenSafetyShort),
-              ],
+    return SceneScaffold(
+      title: s.kitchenTitle,
+      room: (maxHeight) => SceneRoom(
+        asset: kitchenAsset,
+        aspectRatio: sceneAspectRatio,
+        maxHeight: maxHeight,
+        semanticLabel: s.kitchenTitle,
+        spots: [
+          for (final MapEntry(key: area, value: rect)
+              in kitchenSpotRects.entries)
+            SceneSpot(
+              id: area.name,
+              rect: rect,
+              icon: guideIcon(area.icon),
+              label: area.title.of(s),
+              onTap: () => showKitchenArea(context, area),
             ),
-            _RecipeList(
-              kind: RecipeKind.bar,
-              header: [_Paragraph(s.kitchenBarsIntro)],
-            ),
-            ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-              children: [
-                for (final section in [
-                  kitchenSafety,
-                  kitchenBasics,
-                  kitchenHistory,
-                ])
-                  GuideSectionView(section: section, s: s),
-              ],
-            ),
-          ],
-        ),
+        ],
       ),
+      children: [
+        _Paragraph(s.sceneHint),
+        for (final area in KitchenArea.values)
+          SceneAreaTile(
+            id: area.name,
+            icon: guideIcon(area.icon),
+            title: area.title.of(s),
+            subtitle: area.subtitle.of(s),
+            onTap: () => showKitchenArea(context, area),
+          ),
+      ],
     );
   }
 }
 
-class _RecipeList extends ConsumerWidget {
-  const _RecipeList({required this.kind, required this.header});
+/// Ein Bereich der Küche: Einleitung, Rezepte und Ratgeber.
+class KitchenAreaScreen extends ConsumerWidget {
+  const KitchenAreaScreen({super.key, required this.area});
 
-  final RecipeKind kind;
-  final List<Widget> header;
+  final KitchenArea area;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
-    final list = recipes.where((r) => r.kind == kind);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-      children: [
-        ...header,
-        for (final r in list)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: RecipeCard(recipe: r, s: s),
-          ),
+    final kind = area.recipeKind;
+    final header = switch (area) {
+      KitchenArea.preserve => [
+        _Paragraph(kitchenIntro.of(s)),
+        SafetyBanner(text: s.kitchenSafetyShort),
       ],
+      KitchenArea.stove => [_Paragraph(s.kitchenBarsIntro)],
+      KitchenArea.camping => [_Paragraph(s.kitchenNoPowerIntro)],
+      KitchenArea.knowledge => const <Widget>[],
+    };
+    return Scaffold(
+      appBar: AppBar(title: Text(area.title.of(s))),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        children: [
+          ...header,
+          if (kind != null)
+            for (final r in recipes.where((r) => r.kind == kind))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: RecipeCard(recipe: r, s: s),
+              ),
+          if (kind != null && area.sections.isNotEmpty)
+            const SizedBox(height: 12),
+          for (final section in area.sections)
+            GuideSectionView(section: section, s: s),
+        ],
+      ),
     );
   }
 }
@@ -153,7 +169,7 @@ class RecipeBadges extends StatelessWidget {
       runSpacing: 6,
       children: [
         chip(
-          Icons.local_fire_department_outlined,
+          Icons.restaurant_outlined,
           s.kcalPerPortion(recipe.kcalPerPortion, recipe.portionLabel.of(s)),
         ),
         for (final e in CookingEnergy.values)
@@ -161,10 +177,21 @@ class RecipeBadges extends StatelessWidget {
             chip(
               _energyIcon(e),
               s.energy(e),
-              highlight: e == CookingEnergy.none || e == CookingEnergy.camping,
+              highlight:
+                  e == CookingEnergy.none ||
+                  e == CookingEnergy.camping ||
+                  e == CookingEnergy.fire,
             ),
         if (recipe.canning case final c?)
           chip(Icons.thermostat_outlined, s.waterBath(c.celsius, c.minutes)),
+        if (recipe.kind == RecipeKind.preserve &&
+            recipe.method != PreserveMethod.waterBath)
+          chip(
+            recipe.method == PreserveMethod.ferment
+                ? Icons.bubble_chart_outlined
+                : Icons.air_outlined,
+            s.preserveMethod(recipe.method),
+          ),
       ],
     );
   }
@@ -174,7 +201,8 @@ IconData _energyIcon(CookingEnergy e) => switch (e) {
   CookingEnergy.none => Icons.power_off_outlined,
   CookingEnergy.stove => Icons.soup_kitchen_outlined,
   CookingEnergy.oven => Icons.microwave_outlined,
-  CookingEnergy.camping => Icons.local_fire_department_outlined,
+  CookingEnergy.camping => Icons.propane_outlined,
+  CookingEnergy.fire => Icons.local_fire_department_outlined,
 };
 
 class _Paragraph extends StatelessWidget {
@@ -186,8 +214,9 @@ class _Paragraph extends StatelessWidget {
       Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(text));
 }
 
-class _SafetyBanner extends StatelessWidget {
-  const _SafetyBanner({required this.text});
+/// Hervorgehobener Sicherheitshinweis über einer Liste.
+class SafetyBanner extends StatelessWidget {
+  const SafetyBanner({super.key, required this.text});
   final String text;
 
   @override
