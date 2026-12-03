@@ -100,19 +100,20 @@ class _RoomBackground extends StatelessWidget {
   }
 }
 
-class _Hotspot extends StatelessWidget {
+class _Hotspot extends ConsumerWidget {
   const _Hotspot({required this.category, required this.ratio});
 
   final Category category;
   final double ratio;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
     final color = AppColors.forRatio(ratio);
     final percent = (ratio * 100).round();
     return Semantics(
       button: true,
-      label: '${category.label}, $percent Prozent',
+      label: s.hotspotLabel(s.category(category), percent),
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
@@ -133,7 +134,7 @@ class _Hotspot extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(4),
                 child: Tooltip(
-                  message: category.label,
+                  message: s.category(category),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Container(

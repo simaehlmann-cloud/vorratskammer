@@ -627,6 +627,7 @@ void main() {
     expect(find.text('0 of 10 days covered'), findsOneWidget);
     expect(find.textContaining('Bottleneck: water'), findsOneWidget);
     expect(find.text('Power outage'), findsOneWidget);
+    expect(find.byTooltip('Water'), findsOneWidget); // Raum-Beschriftung
     expect(c.read(languageSettingProvider), AppLanguage.en);
 
     // Katalog und Detailkarte auf Englisch.
