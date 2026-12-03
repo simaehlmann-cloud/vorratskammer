@@ -3,7 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vorratskammer/domain/inventory/catalog.dart';
+import 'package:vorratskammer/domain/kitchen/kitchen_areas.dart';
+import 'package:vorratskammer/domain/outdoor/outdoor_guide.dart';
 import 'package:vorratskammer/features/room/room_layout.dart';
+import 'package:vorratskammer/features/scene/scene_layouts.dart';
 
 /// Liest Breite und Höhe aus einem WebP-Header (VP8, VP8L, VP8X).
 (int, int) _webpSize(Uint8List b) {
@@ -47,6 +50,36 @@ void main() {
       expect(rect.right, lessThanOrEqualTo(1));
       expect(rect.bottom, lessThanOrEqualTo(1));
       expect(rect.width * rect.height, greaterThan(0.004));
+    }
+  });
+
+  test('Küche und draußen: Bilder sind WebP, klein, im Seitenverhältnis', () {
+    for (final asset in [kitchenAsset, outdoorAsset]) {
+      final bytes = File(asset).readAsBytesSync();
+      expect(String.fromCharCodes(bytes.sublist(8, 12)), 'WEBP', reason: asset);
+      expect(bytes.length, lessThan(400 * 1024), reason: asset);
+      final (w, h) = _webpSize(bytes);
+      expect(w / h, closeTo(sceneAspectRatio, 0.01), reason: asset);
+    }
+  });
+
+  test('Küche und draußen: jeder Platz hat eine Klickfläche im Bild', () {
+    expect(kitchenSpotRects.keys, containsAll(KitchenArea.values));
+    expect(
+      outdoorSpotRects.keys.toSet(),
+      outdoorSpots.map((s) => s.id).toSet(),
+    );
+    for (final rect in [
+      ...kitchenSpotRects.values,
+      ...outdoorSpotRects.values,
+    ]) {
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(1));
+      expect(rect.bottom, lessThanOrEqualTo(1));
+      // Groß genug für einen Finger auf dem Handy (ca. 390 px breit).
+      expect(rect.width * 390, greaterThanOrEqualTo(26));
+      expect(rect.height * 273, greaterThanOrEqualTo(26));
     }
   });
 

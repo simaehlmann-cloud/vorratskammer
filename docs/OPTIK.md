@@ -66,6 +66,27 @@ print({k: [round(v[0]*1000), round(v[1]*700), round(v[2]*1000), round(v[3]*700)]
 - Für den Blick aufs Ganze: Web-Build mit Playwright als Handy-Screenshot abfotografieren, einmal normal und einmal mit Szenario „Stromausfall“.
 - Flutter-Doku (z. B. Golden-Tests mit `matchesGoldenFile`) bei Bedarf über Context7 nachschlagen, damit der Code zur aktuellen Version passt.
 
+## Küche und draußen
+
+Hinter den beiden Türen liegen eigene, gerenderte Räume im gleichen Stil (gleiche Kamera, Cycles, AgX), je ein Bild ohne Füllstände:
+
+| Datei | Zweck |
+|---|---|
+| `art/blender/szene_basis.py` | Gemeinsame Bausteine (Materialien, Formen, Kamera, Licht, Klickflächen) |
+| `art/blender/build_kueche.py` | Küche: Einmachregal (`preserve`), Herd mit Backofen (`stove`), Tisch mit Campingkocher und Kochkiste (`camping`), Tafel mit Kochbüchern (`knowledge`) |
+| `art/blender/build_draussen.py` | Draußen: Holzunterstand (`woodpile`), Feuerschale mit Dreibein, Kessel, Dutch Oven und Stockbrot (`fire`), Gasgrill (`grill`), Aggregat (`generator`), Regentonne (`rainBarrel`), Feuerlöscher (`extinguisher`) |
+| `app/assets/rooms/kueche.webp`, `draussen.webp` | Gerenderte Räume (2000 × 1400) |
+| `app/lib/features/scene/scene_layouts.dart` | Klickflächen der Plätze |
+
+Rendern (Blender oder Python-Modul `bpy` 5.3, z. B. in der Cloud):
+
+```
+python art/blender/build_kueche.py -- kueche.png
+python art/blender/build_draussen.py -- draussen.png
+```
+
+Das Skript schreibt neben das Bild eine JSON-Datei mit den Klickflächen je Zone (Raster 1000 × 700). Die Werte stehen, von Hand so beschnitten, dass sich Plätze kaum überlappen, in `scene_layouts.dart`; spätere Einträge liegen im Vordergrund. Umwandeln in WebP mit Pillow (`quality=80`), jedes Bild unter 400 KB.
+
 ## Nächste Schritte
 
 - Eigene Nacht-Variante statt Overlay und Lichtschein für den Stromausfall.

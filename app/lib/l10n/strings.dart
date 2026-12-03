@@ -967,8 +967,8 @@ class S {
         'cooking for your pantry',
   );
   String get menuOutdoor => _t(
-    'Draußen: Grill, Holz, Aggregat',
-    'Outside: grill, firewood, generator',
+    'Draußen: Feuerstelle, Holz, Grill',
+    'Outside: fire pit, firewood, grill',
   );
   String get menuMedicine => _t(
     'Hausapotheke öffnen',
@@ -977,14 +977,12 @@ class S {
   );
 
   String get kitchenTitle => _t('Küche', 'Kitchen');
-  String get kitchenTabPreserve => _t('Einkochen', 'Canning');
-  String get kitchenTabBars => _t('Riegel & Co.', 'Bars & more');
-  String get kitchenTabKnowledge => _t('Wissen', 'Background');
   String get kitchenSafetyShort => _t(
     'Nur säurehaltiges Obst und Essig-Gemüse im Wasserbad einkochen. '
-        'Bohnen, Fleisch und Pilze brauchen mehr. Mehr unter „Wissen“.',
+        'Bohnen, Fleisch und Pilze brauchen mehr. Mehr an der Tafel unter '
+        '„Wissen“.',
     'Only can acidic fruit and vinegar pickles in a water bath. Beans, '
-        'meat and mushrooms need more. See “Background”.',
+        'meat and mushrooms need more. See “Background” on the chalkboard.',
   );
   String get kitchenBarsIntro => _t(
     'Riegel machen schnell satt und lassen sich mitnehmen. Manche gelingen '
@@ -997,7 +995,30 @@ class S {
     CookingEnergy.stove => _t('Herd', 'stove'),
     CookingEnergy.oven => _t('Backofen', 'oven'),
     CookingEnergy.camping => _t('Campingkocher', 'camping stove'),
+    CookingEnergy.fire => _t('offenes Feuer', 'open fire'),
   };
+  String preserveMethod(PreserveMethod m) => switch (m) {
+    PreserveMethod.waterBath => _t('Wasserbad', 'water bath'),
+    PreserveMethod.ferment => _t(
+      'fermentiert, ohne Hitze',
+      'fermented, no heat',
+    ),
+    PreserveMethod.dry => _t('getrocknet', 'dried'),
+  };
+  String get sceneHint => _t(
+    'Tippe im Bild auf einen Platz oder wähle unten einen Bereich.',
+    'Tap a spot in the picture or pick an area below.',
+  );
+  String get kitchenNoPowerIntro => _t(
+    'Wenn der Strom ausfällt, kocht der Campingkocher, und die Kochkiste '
+        'spart dabei Gas. Manches gelingt ganz ohne Kochen. Alle Zutaten '
+        'stammen aus einem normalen Vorrat.',
+    'When the power goes out, the camping stove does the cooking, and a hay '
+        'box saves gas. Some things need no cooking at all. All ingredients '
+        'come from ordinary supplies.',
+  );
+  String get outdoorRecipes => _t('Rezepte fürs Feuer', 'Recipes for the fire');
+  String get outdoorMore => _t('Gut zu wissen', 'Good to know');
   String kcalPerPortion(double kcal, String portion) => _t(
     'ca. ${int_(kcal)} kcal je $portion',
     'about ${int_(kcal)} kcal '

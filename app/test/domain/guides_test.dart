@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vorratskammer/domain/kitchen/kitchen_areas.dart';
 import 'package:vorratskammer/domain/kitchen/kitchen_guide.dart';
 import 'package:vorratskammer/domain/kitchen/recipe.dart';
 import 'package:vorratskammer/domain/kitchen/recipes.dart';
@@ -53,10 +54,24 @@ void main() {
     });
 
     test('Sicherheit: Einkochrezepte sind sauer genug fürs Wasserbad', () {
-      for (final r in recipes.where((r) => r.kind == RecipeKind.preserve)) {
+      final waterBath = recipes.where(
+        (r) =>
+            r.kind == RecipeKind.preserve &&
+            r.method == PreserveMethod.waterBath,
+      );
+      expect(waterBath.length, greaterThanOrEqualTo(5));
+      for (final r in waterBath) {
         expect(r.canning, isNotNull, reason: r.id);
         expect(r.acidEnoughForWaterBath, isTrue, reason: r.id);
         expect(r.canning!.celsius, inInclusiveRange(80, 100), reason: r.id);
+      }
+      // Nur Wasserbad-Rezepte haben eine Einkochzeit, und nur Haltbares
+      // hat überhaupt eine.
+      for (final r in recipes) {
+        if (r.canning != null) {
+          expect(r.kind, RecipeKind.preserve, reason: r.id);
+          expect(r.method, PreserveMethod.waterBath, reason: r.id);
+        }
       }
       // Gegenprobe: Gurken ohne Essig wären nicht sicher.
       const unsafe = Recipe(
@@ -72,6 +87,46 @@ void main() {
         keeps: Bi('', ''),
       );
       expect(unsafe.acidEnoughForWaterBath, isFalse);
+    });
+
+    test('Fermentieren: 1,5 bis 2,5 % Salz, kein Erhitzen, Lake-Hinweis', () {
+      final ferments = recipes.where((r) => r.method == PreserveMethod.ferment);
+      expect(ferments, isNotEmpty);
+      for (final r in ferments) {
+        expect(r.saltPercentOfVegetables, inInclusiveRange(1.5, 2.5));
+        expect(r.energy, {CookingEnergy.none}, reason: r.id);
+        final de = r.steps.map((s) => s.de).join(' ');
+        expect(de, contains('unter der Lake'), reason: r.id);
+        expect(de, contains('Schimmel'), reason: r.id);
+      }
+    });
+
+    test('alle Bereiche haben Rezepte, Feuer-Rezepte warnen', () {
+      for (final kind in RecipeKind.values) {
+        expect(
+          recipes.where((r) => r.kind == kind),
+          isNotEmpty,
+          reason: '$kind',
+        );
+      }
+      for (final r in recipes.where((r) => r.kind == RecipeKind.campfire)) {
+        expect(r.energy, contains(CookingEnergy.fire), reason: r.id);
+        expect(r.note?.de, contains('Waldbrand'), reason: r.id);
+        expect(r.note?.en, contains('burn ban'), reason: r.id);
+      }
+      // Campingkocher drinnen: Hinweis auf Kohlenmonoxid.
+      expect(recipeById('lentil_stew').note!.de, contains('Kohlenmonoxid'));
+      expect(recipeById('haybox_rice').note!.de, contains('Bacillus cereus'));
+    });
+
+    test('neue Rezepte: Kalorien plausibel gerechnet', () {
+      // 2 kg Kohl à 25 kcal auf 4 Gläser.
+      expect(recipeById('sauerkraut').kcalPerPortion, closeTo(125, 0.01));
+      // 500 g Mehl, 7 g Hefe, 5 g Zucker, 30 g Öl auf 10 Stockbrote.
+      expect(
+        recipeById('stick_bread').kcalPerPortion,
+        closeTo((1700 + 22.4 + 20 + 264) / 10, 0.01),
+      );
     });
 
     test('Rezepte mit Honig warnen vor Honig für Babys', () {
@@ -114,9 +169,60 @@ void main() {
       expect(de, contains('nicht probieren'));
       expect(de, contains('112'));
       expect(kitchenSafety.source!.de, contains('BfR'));
-      for (final s in [kitchenSafety, kitchenBasics, kitchenHistory]) {
+      for (final s in [
+        kitchenSafety,
+        kitchenBasics,
+        kitchenHistory,
+        kitchenFerment,
+        kitchenNoPower,
+      ]) {
         for (final p in s.paragraphs) {
           expect(p.en, isNot(p.de));
+        }
+      }
+    });
+  });
+
+  group('Küchenbereiche und Ratgeber draußen', () {
+    test('jeder Küchenbereich hat Symbol und Inhalt', () {
+      for (final area in KitchenArea.values) {
+        expect(guideIcons.keys, contains(area.icon), reason: area.name);
+        expect(
+          area.recipeKind != null || area.sections.isNotEmpty,
+          isTrue,
+          reason: area.name,
+        );
+        expect(area.title.en, isNot(area.title.de));
+      }
+      // Jede Rezeptart hat einen Ort: Küche oder Feuerstelle.
+      final places = {
+        for (final a in KitchenArea.values) ?a.recipeKind,
+        for (final s in outdoorSpots) ?s.recipeKind,
+      };
+      expect(places, containsAll(RecipeKind.values));
+    });
+
+    test('Holz und Feuer: Kernaussagen stehen drin, beide Sprachen', () {
+      final spots = {for (final s in outdoorSpots) s.id: s};
+      expect(spots['fire']!.recipeKind, RecipeKind.campfire);
+      String de(List<GuideSection> l) =>
+          l.expand((s) => s.paragraphs).map((p) => p.de).join(' ');
+      final wood = de(spots['woodpile']!.sections);
+      expect(wood, contains('20 %'));
+      expect(wood, contains('25 %'));
+      expect(wood, contains('quer zur Faser'));
+      expect(wood, contains('10 cm'));
+      final fire = de(spots['fire']!.sections);
+      expect(fire, contains('100 m'));
+      expect(fire, contains('Spiritus'));
+      expect(fire, contains('Kohlenmonoxid'));
+      expect(fire, contains('Briketts'));
+      for (final spot in outdoorSpots) {
+        for (final section in spot.sections) {
+          for (final p in section.paragraphs) {
+            expect(p.de.trim(), isNotEmpty, reason: section.id);
+            expect(p.en, isNot(p.de), reason: section.id);
+          }
         }
       }
     });

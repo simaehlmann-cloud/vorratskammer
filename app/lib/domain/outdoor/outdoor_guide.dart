@@ -1,4 +1,7 @@
 import '../../l10n/bi.dart';
+import '../kitchen/kitchen_guide.dart';
+import '../kitchen/recipe.dart';
+import 'outdoor_fire_guide.dart';
 
 /// Ein Platz im Außenbereich (Grill, Holzstapel, Aggregat …) mit kurzem
 /// Text und den passenden Katalogartikeln. Die Sicherheitshinweise der
@@ -10,6 +13,8 @@ class OutdoorSpot {
     required this.title,
     required this.text,
     this.catalogIds = const [],
+    this.sections = const [],
+    this.recipeKind,
   });
 
   final String id;
@@ -19,18 +24,63 @@ class OutdoorSpot {
   final Bi title;
   final List<Bi> text;
   final List<String> catalogIds;
+
+  /// Ausführlicher Ratgeber für diesen Platz (z. B. Holzfeuchte).
+  final List<GuideSection> sections;
+
+  /// Rezepte, die hier zubereitet werden (Feuerstelle).
+  final RecipeKind? recipeKind;
 }
 
 const outdoorIntro = Bi(
   'Draußen steht, was drinnen nichts zu suchen hat: alles, was mit offener '
-      'Flamme oder Motor arbeitet. Bei Stromausfall wird der Grill zur Küche '
-      'und der Holzstapel zur Heizung, wenn ein Kaminofen da ist.',
+      'Flamme oder Motor arbeitet. Bei Stromausfall wird die Feuerstelle zur '
+      'Küche und der Holzstapel zur Heizung, wenn ein Kaminofen da ist. Tippe '
+      'auf einen Platz, um mehr zu erfahren.',
   'Outside is where everything goes that has no place indoors: anything '
-      'with an open flame or an engine. In a power outage the grill becomes '
-      'your kitchen, and the woodpile your heating if you have a wood stove.',
+      'with an open flame or an engine. In a power outage the fire pit '
+      'becomes your kitchen, and the woodpile your heating if you have a '
+      'wood stove. Tap a spot to learn more.',
 );
 
 const outdoorSpots = <OutdoorSpot>[
+  OutdoorSpot(
+    id: 'fire',
+    icon: 'local_fire_department',
+    title: Bi('Feuerstelle', 'Fire pit'),
+    text: [
+      Bi(
+        'Über offenem Feuer lässt sich ohne Strom und Gas kochen und backen: '
+            'mit dem Kessel am Dreibein, im Dutch Oven in der Glut oder ganz '
+            'einfach mit Stockbrot. Gekocht wird über Glut, nicht in hohen '
+            'Flammen.',
+        'You can cook and bake over an open fire without power or gas: with '
+            'a kettle on a tripod, in a Dutch oven in the embers, or simply '
+            'with bread on a stick. Cook over embers, not in tall flames.',
+      ),
+    ],
+    catalogIds: ['fire_extinguisher'],
+    sections: [fireSafety, fireBuilding, fireKettle, fireDutchOven],
+    recipeKind: RecipeKind.campfire,
+  ),
+  OutdoorSpot(
+    id: 'woodpile',
+    icon: 'forest',
+    title: Bi('Holzunterstand', 'Woodshed'),
+    text: [
+      Bi(
+        'Brennholz lohnt sich nur mit Kamin- oder Kachelofen, für die '
+            'Feuerschale oder den Dutch Oven. Entscheidend ist, dass es '
+            'trocken ist: Feuchtes Holz qualmt, heizt schlecht und verrußt '
+            'den Schornstein.',
+        'Firewood only makes sense with a wood or tiled stove, a fire pit or '
+            'a Dutch oven. What matters is that it is dry: damp wood smokes, '
+            'heats poorly and clogs the chimney with soot.',
+      ),
+    ],
+    catalogIds: ['firewood', 'co_detector'],
+    sections: [woodMoisture, woodStorage, woodDrying],
+  ),
   OutdoorSpot(
     id: 'grill',
     icon: 'outdoor_grill',
@@ -55,30 +105,6 @@ const outdoorSpots = <OutdoorSpot>[
       ),
     ],
     catalogIds: ['gas_grill', 'propane_bottle'],
-  ),
-  OutdoorSpot(
-    id: 'woodpile',
-    icon: 'forest',
-    title: Bi('Holzstapel', 'Woodpile'),
-    text: [
-      Bi(
-        'Brennholz lohnt sich nur mit Kamin- oder Kachelofen. Es braucht ein '
-            'bis zwei Jahre, bis es trocken genug ist. Feuchtes Holz qualmt, '
-            'heizt schlecht und verrußt den Schornstein.',
-        'Firewood only makes sense with a wood or tiled stove. It needs one '
-            'to two years to dry. Damp wood smokes, heats poorly and clogs '
-            'the chimney with soot.',
-      ),
-      Bi(
-        'Den Stapel unter einem Dach lagern, von unten und hinten belüftet, '
-            'mit etwas Abstand zur Hauswand. Ein günstiges Feuchtemessgerät '
-            'zeigt, ob das Holz unter 20 % Restfeuchte liegt.',
-        'Store the stack under a roof, with air from below and behind and '
-            'some distance from the house wall. A cheap moisture meter shows '
-            'whether the wood is below 20 % moisture.',
-      ),
-    ],
-    catalogIds: ['firewood', 'co_detector'],
   ),
   OutdoorSpot(
     id: 'generator',

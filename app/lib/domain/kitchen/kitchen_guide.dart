@@ -200,3 +200,64 @@ const kitchenBasics = GuideSection(
     ),
   ],
 );
+
+const kitchenFerment = GuideSection(
+  id: 'ferment',
+  title: Bi('Fermentieren und Dörren', 'Fermenting and drying'),
+  paragraphs: [
+    Bi(
+      'Beim Fermentieren wandeln Milchsäurebakterien den Zucker im Gemüse in '
+          'Säure um. Die Säure und das Salz (etwa 2 % vom Gemüse) halten '
+          'Fäulniskeime fern, ganz ohne Hitze. Wichtig: Das Gemüse muss immer '
+          'unter der Lake bleiben.',
+      'In fermentation, lactic acid bacteria turn the sugar in vegetables '
+          'into acid. The acid and the salt (about 2 % of the vegetables) '
+          'keep spoilage germs away, with no heat at all. Important: the '
+          'vegetables must always stay under the brine.',
+    ),
+    Bi(
+      'Beim Dörren wird dem Obst oder Gemüse so viel Wasser entzogen, dass '
+          'Keime nicht mehr wachsen können. Trockenobst ist leicht, braucht '
+          'wenig Platz und lässt sich gut mitnehmen. Es muss vollständig '
+          'trocken und luftdicht verpackt sein.',
+      'Drying removes so much water from fruit or vegetables that germs can '
+          'no longer grow. Dried fruit is light, takes little space and '
+          'travels well. It must be completely dry and packed airtight.',
+    ),
+  ],
+);
+
+const kitchenNoPower = GuideSection(
+  id: 'no_power',
+  title: Bi('Energie sparen beim Kochen', 'Saving energy when cooking'),
+  paragraphs: [
+    Bi(
+      'Bei Stromausfall ist jede Kartusche wertvoll. Immer mit Deckel '
+          'kochen, nur so viel Wasser wie nötig, Hülsenfrüchte über Nacht '
+          'einweichen, und schnell garende Zutaten wählen: rote Linsen, '
+          'Couscous, Haferflocken, dünne Nudeln.',
+      'In a power outage, every gas canister counts. Always cook with a '
+          'lid, use only as much water as needed, soak pulses overnight and '
+          'choose quick-cooking foods: red lentils, couscous, oats, thin '
+          'pasta.',
+    ),
+    Bi(
+      'Die Kochkiste spart am meisten: Kurz aufkochen, dann den Topf dick '
+          'eingepackt in einer Kiste mit Decken fertig garen lassen. Das '
+          'klappt mit Reis, Kartoffeln, Eintopf und Haferbrei.',
+      'A hay box saves the most: bring to a boil briefly, then let the pot '
+          'finish cooking wrapped thickly in a box with blankets. It works '
+          'with rice, potatoes, stews and porridge.',
+    ),
+    Bi(
+      'Campingkocher drinnen nur, wenn der Hersteller es erlaubt, mit '
+          'offenem Fenster und nie unbeaufsichtigt. Grills, Holzkohle und '
+          'Aggregate gehören immer nach draußen. Ein Kohlenmonoxid-Melder '
+          'warnt, bevor es gefährlich wird.',
+      'Use a camping stove indoors only if the maker allows it, with a '
+          'window open and never unattended. Grills, charcoal and generators '
+          'always belong outside. A carbon monoxide alarm warns you before it '
+          'gets dangerous.',
+    ),
+  ],
+);

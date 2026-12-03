@@ -50,15 +50,22 @@ void main() {
     return container;
   }
 
-  testWidgets('Küchentür öffnet die Küche mit Rezepten und Wissen', (
-    tester,
-  ) async {
+  testWidgets('Küchentür öffnet die Küche als eigenen Raum', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.byKey(const ValueKey('door-kitchen')));
     await tester.pumpAndSettle();
     expect(find.text('Küche'), findsOneWidget);
-    expect(find.text('Eingekochte Birnen'), findsOneWidget);
+    // Jedes Möbel ist antippbar und steht auch als Liste darunter.
+    for (final id in ['preserve', 'stove', 'camping', 'knowledge']) {
+      expect(find.byKey(ValueKey('scene-$id')), findsOneWidget, reason: id);
+      expect(find.byKey(ValueKey('area-$id')), findsOneWidget, reason: id);
+    }
 
+    // Einmachregal im Bild: Rezepte zum Haltbarmachen.
+    await tester.tap(find.byKey(const ValueKey('scene-preserve')));
+    await tester.pumpAndSettle();
+    expect(find.text('Einmachregal'), findsOneWidget);
+    expect(find.text('Eingekochte Birnen'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('recipe-pears')));
     await tester.pumpAndSettle();
     expect(find.text('Zutaten'), findsOneWidget);
@@ -74,33 +81,87 @@ void main() {
     expect(find.textContaining('30 Minuten'), findsWidgets);
     await tester.tap(find.byType(BackButton).last);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('recipe-sauerkraut')),
+      200,
+    );
+    expect(find.text('fermentiert, ohne Hitze'), findsOneWidget);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Riegel & Co.'));
+    // Herd: Riegel und Zwieback.
+    await tester.tap(find.byKey(const ValueKey('area-stove')));
     await tester.pumpAndSettle();
     expect(find.text('Haferriegel ohne Backen'), findsOneWidget);
     expect(find.text('ohne Strom'), findsWidgets);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Wissen'));
+    // Campingkocher: Vorratsküche ohne Strom mit Kochkiste.
+    await tester.tap(find.byKey(const ValueKey('scene-camping')));
+    await tester.pumpAndSettle();
+    expect(find.text('Rote-Linsen-Eintopf'), findsOneWidget);
+    expect(find.text('Reis aus der Kochkiste'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Energie sparen beim Kochen'),
+      200,
+    );
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+
+    // Tafel: Wissen mit Botulismus-Abschnitt.
+    await tester.tap(find.byKey(const ValueKey('scene-knowledge')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Botulismus'), findsWidgets);
   });
 
-  testWidgets('Tür nach draußen: Grill und Aggregat direkt eintragen', (
+  testWidgets('Draußen ist ein eigener Raum mit Feuerstelle und Holz', (
     tester,
   ) async {
     final c = await pumpApp(tester);
     await tester.tap(find.byKey(const ValueKey('door-outdoor')));
     await tester.pumpAndSettle();
     expect(find.text('Draußen'), findsOneWidget);
-    expect(find.text('Gasgrill (nur im Freien)'), findsOneWidget);
+    for (final id in [
+      'woodpile',
+      'fire',
+      'grill',
+      'generator',
+      'rain_barrel',
+      'extinguisher',
+    ]) {
+      expect(find.byKey(ValueKey('scene-$id')), findsOneWidget, reason: id);
+    }
 
+    // Feuerstelle: Rezepte fürs Feuer und Sicherheitsregeln.
+    await tester.tap(find.byKey(const ValueKey('scene-fire')));
+    await tester.pumpAndSettle();
+    expect(find.text('Feuerstelle'), findsOneWidget);
+    expect(find.text('Stockbrot'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('recipe-stick_bread')));
+    await tester.pumpAndSettle();
+    expect(find.text('offenes Feuer'), findsOneWidget);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Sicher mit offenem Feuer'), 300);
+    await tester.scrollUntilVisible(find.text('Hitze im Dutch Oven'), 300);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+
+    // Holzunterstand: Holzfeuchte und Brennholz eintragen.
+    await tester.tap(find.byKey(const ValueKey('scene-woodpile')));
+    await tester.pumpAndSettle();
+    expect(find.text('Holzfeuchte richtig messen'), findsOneWidget);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+
+    // Grill: Artikel direkt eintragen.
+    await tester.tap(find.byKey(const ValueKey('scene-grill')));
+    await tester.pumpAndSettle();
+    expect(find.text('Gasgrill (nur im Freien)'), findsOneWidget);
     await tester.tap(find.byTooltip('Gasgrill (nur im Freien) erhöhen'));
     await tester.pumpAndSettle();
-    final batches = c.read(inventoryProvider);
-    expect(quantityOf(batches, 'gas_grill'), 1);
-
-    await tester.scrollUntilVisible(find.text('Notstromaggregat'), 200);
-    expect(find.text('Notstromaggregat'), findsWidgets);
+    expect(quantityOf(c.read(inventoryProvider), 'gas_grill'), 1);
   });
 
   testWidgets('Hausapotheke öffnet sich, Gegenstände zeigen Infos', (
@@ -144,7 +205,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kitchen: cooking for your pantry'));
     await tester.pumpAndSettle();
+    expect(find.text('Kitchen'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('area-preserve')));
+    await tester.pumpAndSettle();
     expect(find.text('Canned pears'), findsOneWidget);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(BackButton).last);
     await tester.pumpAndSettle();
 
@@ -161,5 +227,36 @@ void main() {
     expect(find.bySemanticsLabel('Tür: Küche öffnen'), findsOneWidget);
     expect(find.bySemanticsLabel('Tür: Draußen öffnen'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('Plätze in Küche und draußen sind beschriftet (Englisch)', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(tester, language: AppLanguage.en);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Fire pit'), findsWidgets);
+    expect(find.bySemanticsLabel('Woodshed'), findsWidgets);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('door-kitchen')));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Preserving shelf'), findsWidgets);
+    handle.dispose();
+  });
+
+  testWidgets('Küche im Querformat: Raum und Liste nebeneinander', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.binding.setSurfaceSize(const Size(1280, 720));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('door-kitchen')));
+    await tester.pumpAndSettle();
+    final room = tester.getRect(find.byKey(const ValueKey('scene-preserve')));
+    final tile = tester.getRect(find.byKey(const ValueKey('area-preserve')));
+    expect(tile.left, greaterThan(room.right - 1));
+    expect(tester.takeException(), isNull);
   });
 }

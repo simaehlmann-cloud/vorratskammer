@@ -10,6 +10,12 @@ const guideIcons = <String, IconData>{
   'electrical_services': Icons.electrical_services_outlined,
   'water': Icons.water_outlined,
   'fire_extinguisher': Icons.fire_extinguisher_outlined,
+  'local_fire_department': Icons.local_fire_department_outlined,
+  // Küche
+  'shelves': Icons.shelves,
+  'bakery_dining': Icons.bakery_dining_outlined,
+  'propane': Icons.propane_outlined,
+  'menu_book': Icons.menu_book_outlined,
   // Hausapotheke
   'healing': Icons.healing_outlined,
   'medical_services': Icons.medical_services_outlined,

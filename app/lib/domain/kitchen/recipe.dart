@@ -38,7 +38,19 @@ enum Ingredient {
   nuts(640, Acidity.neutral),
   dates(280, Acidity.neutral),
   raisins(300, Acidity.neutral),
-  butter(740, Acidity.neutral);
+  butter(740, Acidity.neutral),
+  cabbage(25, Acidity.lowAcid),
+  beets(43, Acidity.lowAcid),
+  carrots(36, Acidity.lowAcid),
+  potatoes(77, Acidity.lowAcid),
+  redLentils(340, Acidity.lowAcid),
+  kidneyBeans(100, Acidity.lowAcid),
+  corn(80, Acidity.lowAcid),
+  cannedTomatoes(20, Acidity.acidic),
+  rice(350, Acidity.neutral),
+  oil(880, Acidity.neutral),
+  yeast(320, Acidity.neutral),
+  milkPowder(360, Acidity.neutral);
 
   const Ingredient(this.kcalPer100, this.acidity, {this.acidifier = false});
 
@@ -68,6 +80,25 @@ enum RecipeKind {
 
   /// Riegel und Gebäck, die lange satt machen und sich gut lagern lassen.
   bar,
+
+  /// Kochen aus dem Vorrat, mit wenig oder ganz ohne Strom (Campingkocher,
+  /// Kochkiste).
+  pantry,
+
+  /// Kochen über offenem Feuer: Stockbrot, Dutch Oven, Feuertopf.
+  campfire,
+}
+
+/// Wie ein Rezept aus [RecipeKind.preserve] haltbar macht.
+enum PreserveMethod {
+  /// Im Wasserbad einkochen (braucht [Recipe.canning] und genug Säure).
+  waterBath,
+
+  /// Milchsauer vergären mit Salz, ohne Erhitzen.
+  ferment,
+
+  /// Trocknen bzw. Dörren: Wasser entziehen, ohne Glas.
+  dry,
 }
 
 /// Womit sich ein Rezept zubereiten lässt.
@@ -84,6 +115,9 @@ enum CookingEnergy {
   /// Campingkocher oder Gasgrill, auch bei Stromausfall (nur gut belüftet
   /// bzw. im Freien).
   camping,
+
+  /// Offenes Feuer oder Glut im Freien (Feuerschale, Dreibein, Dutch Oven).
+  fire,
 }
 
 class Recipe {
@@ -101,6 +135,7 @@ class Recipe {
     this.history,
     this.note,
     this.canning,
+    this.method = PreserveMethod.waterBath,
   });
 
   final String id;
@@ -128,12 +163,29 @@ class Recipe {
   /// Einkochzeit im Wasserbad. Nur für [RecipeKind.preserve].
   final Canning? canning;
 
+  /// Verfahren für [RecipeKind.preserve]; bei anderen Arten ohne Bedeutung.
+  final PreserveMethod method;
+
   double get kcalTotal => lines.fold(0.0, (sum, l) => sum + l.kcal);
   double get kcalPerPortion => kcalTotal / portions;
 
+  /// Salz in Prozent des Gemüses, wichtig beim Fermentieren (sicher sind
+  /// etwa 1,5 bis 2,5 %).
+  double get saltPercentOfVegetables {
+    final veg = lines
+        .where((l) => l.ingredient.acidity == Acidity.lowAcid)
+        .fold(0.0, (s, l) => s + l.grams);
+    if (veg == 0) return 0;
+    final salt = lines
+        .where((l) => l.ingredient == Ingredient.salt)
+        .fold(0.0, (s, l) => s + l.grams);
+    return salt / veg * 100;
+  }
+
   bool get worksWithoutPower =>
       energy.contains(CookingEnergy.none) ||
-      energy.contains(CookingEnergy.camping);
+      energy.contains(CookingEnergy.camping) ||
+      energy.contains(CookingEnergy.fire);
 
   /// Ist das Rezept sauer genug fürs Wasserbad? Säurearme Zutaten brauchen
   /// Essig in nennenswerter Menge (hier mindestens 30 % ihres Gewichts, wie

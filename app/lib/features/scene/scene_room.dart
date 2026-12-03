@@ -1,0 +1,258 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+
+/// Ein antippbarer Platz in einem gerenderten Nebenraum (Küche, draußen).
+class SceneSpot {
+  const SceneSpot({
+    required this.id,
+    required this.rect,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  /// Kennung für Tests (`scene-<id>`).
+  final String id;
+
+  /// Klickfläche relativ zum Bild (0..1).
+  final Rect rect;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+}
+
+/// Gerendertes Raumbild mit Schildern über den Plätzen. Wie der
+/// Vorratsraum: nie beschnitten, höchstens [maxHeight] hoch. Später
+/// genannte Plätze liegen obenauf (Vordergrund).
+class SceneRoom extends StatelessWidget {
+  const SceneRoom({
+    super.key,
+    required this.asset,
+    required this.aspectRatio,
+    required this.spots,
+    this.maxHeight,
+    this.semanticLabel,
+  });
+
+  final String asset;
+  final double aspectRatio;
+  final List<SceneSpot> spots;
+  final double? maxHeight;
+
+  /// Beschreibung des Bildes für Screenreader.
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: maxHeight == null
+              ? double.infinity
+              : maxHeight! * aspectRatio,
+        ),
+        child: AspectRatio(
+          aspectRatio: aspectRatio,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final size = box.biggest;
+              return ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Semantics(
+                        image: true,
+                        label: semanticLabel,
+                        child: Image.asset(
+                          asset,
+                          fit: BoxFit.cover,
+                          filterQuality: FilterQuality.medium,
+                          errorBuilder: (_, _, _) => ColoredBox(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerHighest,
+                          ),
+                        ),
+                      ),
+                    ),
+                    for (final spot in spots)
+                      Positioned(
+                        left: spot.rect.left * size.width,
+                        top: spot.rect.top * size.height,
+                        width: spot.rect.width * size.width,
+                        height: spot.rect.height * size.height,
+                        child: _SpotHotspot(spot: spot),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SpotHotspot extends StatelessWidget {
+  const _SpotHotspot({required this.spot});
+
+  final SceneSpot spot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: spot.label,
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: ValueKey('scene-${spot.id}'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: spot.onTap,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // Schmale Plätze (Handy): nur das Symbol, der Name steht im
+              // Tooltip und im Label für Screenreader.
+              final compact = box.maxWidth < 72;
+              return Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Tooltip(
+                    message: spot.label,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 5 : 8,
+                          vertical: compact ? 5 : 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xEBFFFFFF),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x33000000), blurRadius: 4),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(spot.icon, size: 15, color: AppColors.seed),
+                            if (!compact) ...[
+                              const SizedBox(width: 4),
+                              Text(
+                                spot.label,
+                                style: const TextStyle(
+                                  color: Color(0xFF2F3B2E),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Raum oben, darunter die Plätze als Liste (für kleine Bildschirme und
+/// Screenreader). Im Querformat stehen Raum und Liste nebeneinander.
+class SceneScaffold extends StatelessWidget {
+  const SceneScaffold({
+    super.key,
+    required this.title,
+    required this.room,
+    required this.children,
+  });
+
+  final String title;
+
+  /// Baut den Raum für die verfügbare Höhe.
+  final Widget Function(double maxHeight) room;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final wide =
+                box.maxWidth > box.maxHeight * 1.2 && box.maxWidth >= 700;
+            if (wide) {
+              return Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: room(box.maxHeight - 32)),
+                    const SizedBox(width: 16),
+                    Expanded(flex: 2, child: ListView(children: children)),
+                  ],
+                ),
+              );
+            }
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              children: [
+                room(box.maxHeight * 0.6),
+                const SizedBox(height: 12),
+                ...children,
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Eintrag der Platzliste unter dem Raum.
+class SceneAreaTile extends StatelessWidget {
+  const SceneAreaTile({
+    super.key,
+    required this.id,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String id;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        key: ValueKey('area-$id'),
+        leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+        title: Text(title),
+        subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+}
