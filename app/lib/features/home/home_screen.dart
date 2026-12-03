@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/back_to_exit.dart';
 import '../../core/theme.dart';
 import '../../domain/inventory/catalog.dart';
 import '../pro/pro_sheet.dart';
@@ -105,97 +106,106 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final data = ref.watch(appDataProvider);
     final s = ref.watch(stringsProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(s.appName),
-        actions: [
-          const LanguageFlagButton(),
-          IconButton(
-            tooltip: _view == _View.room ? s.menuList : s.menuRoom,
-            icon: Icon(
-              _view == _View.room
-                  ? Icons.view_list_outlined
-                  : Icons.home_outlined,
+    return BackToExit(
+      message: s.pressBackAgainToExit,
+      // Aus der Liste führt „Zurück“ erst in den Raum.
+      onBack: () {
+        if (_view == _View.room) return false;
+        setState(() => _view = _View.room);
+        return true;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(s.appName),
+          actions: [
+            const LanguageFlagButton(),
+            IconButton(
+              tooltip: _view == _View.room ? s.menuList : s.menuRoom,
+              icon: Icon(
+                _view == _View.room
+                    ? Icons.view_list_outlined
+                    : Icons.home_outlined,
+              ),
+              onPressed: () => setState(
+                () => _view = _view == _View.room ? _View.list : _View.room,
+              ),
             ),
-            onPressed: () => setState(
-              () => _view = _view == _View.room ? _View.list : _View.room,
+            IconButton(
+              tooltip: s.menuHousehold,
+              icon: const Icon(Icons.groups_outlined),
+              onPressed: () => showHouseholdSheet(context),
             ),
-          ),
-          IconButton(
-            tooltip: s.menuHousehold,
-            icon: const Icon(Icons.groups_outlined),
-            onPressed: () => showHouseholdSheet(context),
-          ),
-          PopupMenuButton<_Menu>(
-            tooltip: s.more,
-            onSelected: _onMenu,
-            itemBuilder: (_) => [
-              PopupMenuItem(value: _Menu.addItem, child: Text(s.menuAddItem)),
-              PopupMenuItem(
-                value: _Menu.reminders,
-                child: Text(s.menuReminders),
-              ),
-              PopupMenuItem(value: _Menu.sync, child: Text(s.menuSync)),
-              PopupMenuItem(value: _Menu.pro, child: Text(s.menuPro)),
-              PopupMenuItem(
-                value: _Menu.shoppingPdf,
-                child: Text(s.menuShoppingPdf),
-              ),
-              PopupMenuItem(
-                value: _Menu.inventoryPdf,
-                child: Text(s.menuInventoryPdf),
-              ),
-              const PopupMenuDivider(),
-              PopupMenuItem(value: _Menu.about, child: Text(s.menuAbout)),
-              const PopupMenuDivider(),
-              PopupMenuItem(value: _Menu.demo, child: Text(s.menuDemo)),
-              PopupMenuItem(value: _Menu.clear, child: Text(s.menuClear)),
-            ],
-          ),
-        ],
-      ),
-      body: data.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(s.loadError(e)),
-          ),
-        ),
-        data: (_) => SafeArea(
-          child: Column(
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: _SummaryCard(),
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: _ScenarioSwitch(),
+            PopupMenuButton<_Menu>(
+              tooltip: s.more,
+              onSelected: _onMenu,
+              itemBuilder: (_) => [
+                PopupMenuItem(value: _Menu.addItem, child: Text(s.menuAddItem)),
+                PopupMenuItem(
+                  value: _Menu.reminders,
+                  child: Text(s.menuReminders),
                 ),
-              ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-                child: _ScenarioInfo(),
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: switch (_view) {
-                  _View.room => ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    children: const [
-                      RoomView(),
-                      SizedBox(height: 12),
-                      GapsCard(),
-                    ],
+                PopupMenuItem(value: _Menu.sync, child: Text(s.menuSync)),
+                PopupMenuItem(value: _Menu.pro, child: Text(s.menuPro)),
+                PopupMenuItem(
+                  value: _Menu.shoppingPdf,
+                  child: Text(s.menuShoppingPdf),
+                ),
+                PopupMenuItem(
+                  value: _Menu.inventoryPdf,
+                  child: Text(s.menuInventoryPdf),
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem(value: _Menu.about, child: Text(s.menuAbout)),
+                const PopupMenuDivider(),
+                PopupMenuItem(value: _Menu.demo, child: Text(s.menuDemo)),
+                PopupMenuItem(value: _Menu.clear, child: Text(s.menuClear)),
+              ],
+            ),
+          ],
+        ),
+        body: data.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(s.loadError(e)),
+            ),
+          ),
+          data: (_) => SafeArea(
+            child: Column(
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: _SummaryCard(),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: _ScenarioSwitch(),
                   ),
-                  _View.list => const InventoryListView(),
-                },
-              ),
-              const _Disclaimer(),
-            ],
+                ),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: _ScenarioInfo(),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: switch (_view) {
+                    _View.room => ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      children: const [
+                        RoomView(),
+                        SizedBox(height: 12),
+                        GapsCard(),
+                      ],
+                    ),
+                    _View.list => const InventoryListView(),
+                  },
+                ),
+                const _Disclaimer(),
+              ],
+            ),
           ),
         ),
       ),

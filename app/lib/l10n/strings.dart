@@ -77,6 +77,10 @@ class S {
   String get appName => 'Vorratskammer';
   String get cancel => _t('Abbrechen', 'Cancel');
   String get yes => _t('Ja', 'Yes');
+  String get expand => _t('Ausklappen', 'Expand');
+  String get collapse => _t('Einklappen', 'Collapse');
+  String get pressBackAgainToExit =>
+      _t('Zum Beenden erneut „Zurück“ drücken', 'Press back again to exit');
   String get delete => _t('Löschen', 'Delete');
   String get save => _t('Speichern', 'Save');
   String get close => _t('Schließen', 'Close');

@@ -16,6 +16,10 @@ import 'package:vorratskammer/domain/household/household.dart';
 import 'package:vorratskammer/domain/inventory/batch.dart';
 import 'package:vorratskammer/domain/inventory/catalog.dart';
 import 'package:vorratskammer/domain/scenarios/scenario.dart';
+import 'package:vorratskammer/features/gaps/gaps_card.dart';
+import 'package:vorratskammer/features/home/home_screen.dart';
+import 'package:vorratskammer/features/list/inventory_list_view.dart';
+import 'package:vorratskammer/features/room/room_view.dart';
 import 'package:vorratskammer/l10n/strings.dart';
 import 'package:vorratskammer/main.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
@@ -667,5 +671,67 @@ void main() {
     c.read(inventoryProvider.notifier).adjust('generator', 1);
     await tester.pumpAndSettle();
     expect(c.read(supplyResultProvider)!.coverageOf(Category.energy), before);
+  });
+
+  group('Was noch fehlt', () {
+    Finder gapRows() => find.descendant(
+      of: find.byType(GapsCard),
+      matching: find.byType(ListTile),
+    );
+
+    testWidgets('startet eingeklappt und klappt per Pfeil aus und zu', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('gaps-header')),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Was für 10 Tage noch fehlt'), findsOneWidget);
+      expect(gapRows(), findsNothing);
+      expect(find.byIcon(Icons.keyboard_arrow_down), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('gaps-header')));
+      await tester.pumpAndSettle();
+      expect(gapRows(), findsWidgets);
+
+      await tester.tap(find.byKey(const ValueKey('gaps-header')));
+      await tester.pumpAndSettle();
+      expect(gapRows(), findsNothing);
+    });
+  });
+
+  group('Zurück-Taste', () {
+    testWidgets('erster Druck zeigt Hinweis statt die App zu schließen', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text('Zum Beenden erneut „Zurück“ drücken'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('aus der Liste führt Zurück erst in den Raum', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.byTooltip('Liste'));
+      await tester.pumpAndSettle();
+      expect(find.byType(InventoryListView), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(InventoryListView), findsNothing);
+      expect(find.byType(RoomView), findsOneWidget);
+      expect(find.text('Zum Beenden erneut „Zurück“ drücken'), findsNothing);
+    });
+
+    testWidgets('auch beim ersten Start (Einrichtung) gibt es den Hinweis', (
+      tester,
+    ) async {
+      await pumpApp(tester, onboarded: false);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text('Zum Beenden erneut „Zurück“ drücken'), findsOneWidget);
+    });
   });
 }
