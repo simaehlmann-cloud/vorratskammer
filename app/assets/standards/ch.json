@@ -1,0 +1,36 @@
+{
+  "country": "CH",
+  "version": "2026-12-03",
+  "source": {
+    "name": "BWL – Kluger Rat: Notvorrat (über Kanton Aargau)",
+    "url": "https://www.ag.ch/notvorrat",
+    "asOf": "2026-01"
+  },
+  "defaultDays": 7,
+  "minDays": 3,
+  "dayOptions": [3, 7, 14],
+  "water": {
+    "litersPerAdultDay": 3.0,
+    "verified": false,
+    "note": "BWL: „9 Liter Wasser pro Person“ (3 Tage à 3 l) plus weitere Getränke, Notvorrat „für sieben Tage“. Die App rechnet 3 l pro Tag über die ganze Dauer – strenger als das BWL, vor Release abstimmen."
+  },
+  "energy": {
+    "kcalPerAdultDay": 2200,
+    "verified": false,
+    "note": "Kein Tageswert in der Quelle (nur Lebensmittel für rund eine Woche)."
+  },
+  "memberFactors": {
+    "verified": false,
+    "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
+    "adult": { "water": 1.0, "energy": 1.0 },
+    "child": { "water": 0.75, "energy": 0.75 },
+    "baby": { "water": 0.5, "energy": 0.4 }
+  },
+  "pets": {
+    "verified": false,
+    "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
+    "dog": { "waterLitersPerDay": 0.6 },
+    "cat": { "waterLitersPerDay": 0.2 },
+    "small": { "waterLitersPerDay": 0.05 }
+  }
+}

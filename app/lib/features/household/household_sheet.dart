@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/standards/country_standard.dart';
+import '../../domain/standards/countries.dart';
 import '../../state/providers.dart';
 
 Future<void> showHouseholdSheet(BuildContext context) =>
@@ -51,6 +52,25 @@ class HouseholdForm extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text('Land', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final c in countries)
+              ChoiceChip(
+                label: Text(c.name),
+                selected: h.country == c.code,
+                // Neues Land: Empfehlung des Landes als Dauer übernehmen.
+                onSelected: (_) => notifier.update(
+                  (x) => x.country == c.code
+                      ? x
+                      : x.copyWith(country: c.code, targetDays: c.defaultDays),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
         _Stepper(
           label: 'Erwachsene',
           value: h.adults,

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../domain/inventory/catalog.dart';
+import '../domain/standards/countries.dart';
 import '../domain/standards/country_standard.dart';
 
 /// Unveränderliche Stammdaten eines Landes: Behördenstandard + Artikelkatalog.
@@ -21,7 +22,7 @@ class AppData {
 
     final results = await Future.wait([
       read('assets/standards/$country.json'),
-      read('assets/catalog/$country.json'),
+      read('assets/catalog/${countryByCode(country).catalogFile}.json'),
     ]);
     return AppData(
       standard: CountryStandard.fromJson(results[0]),
