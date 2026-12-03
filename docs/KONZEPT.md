@@ -1,4 +1,4 @@
-# App-Konzept & Spezifikation: „Vorratskammer“ (Arbeitstitel)
+# App-Konzept & Spezifikation: „Vorratskammer – Notvorrat einfach planen“
 
 *Visueller Krisenvorsorge- & Notvorratsplaner (DE / AT / CH / US)*
 

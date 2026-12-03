@@ -1,4 +1,4 @@
-# Vorratskammer (Arbeitstitel)
+# Vorratskammer – Notvorrat einfach planen
 
 **Visueller Krisenvorsorge- und Notvorratsplaner für DE / AT / CH / US**
 
