@@ -6,6 +6,8 @@ Die App macht die staatlichen Empfehlungen zur Krisenvorsorge (BBK, Zivilschutzv
 
 > Status: **Phase 2a.** Klickbarer Prototyp in [`app/`](app/README.md): Vorratsraum, Liste, Engpass-Berechnung, Chargen mit MHD, PDF-Export, alle vier Szenarien, Notfallrucksack und Dokumentenmappe, eigene Artikel per Barcode. Jede Phase kommt als eigener Pull Request.
 
+**Web-Vorschau:** https://simaehlmann-cloud.github.io/vorratskammer/ (Stand von `main`, Pro freigeschaltet, Daten bleiben im Browser).
+
 <p>
   <img src="docs/screenshots/03-demo.png" width="240" alt="Vorratsraum mit Beispielvorrat">
   <img src="docs/screenshots/04-stromausfall.png" width="240" alt="Szenario Stromausfall">

@@ -1,0 +1,55 @@
+name: Web-Vorschau (GitHub Pages)
+
+# Baut die Flutter-Web-Version von main und veröffentlicht sie auf
+# GitHub Pages: https://simaehlmann-cloud.github.io/vorratskammer/
+# Voraussetzung: Settings → Pages → Source „GitHub Actions“.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+      - run: flutter pub get
+      # Testvorschau: Pro ist freigeschaltet (PRO_UNLOCKED=true).
+      - run: >
+          flutter build web --release
+          --base-href /vorratskammer/
+          --no-web-resources-cdn
+          --dart-define=PRO_UNLOCKED=true
+      # Direktaufrufe von Unterseiten auf die App umleiten.
+      - run: cp build/web/index.html build/web/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
