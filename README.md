@@ -43,6 +43,7 @@ Details: [docs/KONZEPT.md](docs/KONZEPT.md)
 - [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) – Stack-Empfehlung und geplante Projektstruktur
 - [docs/STANDARDS.md](docs/STANDARDS.md) – Behördenwerte je Land (vor dem Bau gegen Originalquellen zu prüfen)
 - [docs/RISIKEN.md](docs/RISIKEN.md) – Recht, Haftung, Datenquellen
+- [docs/RELEASE.md](docs/RELEASE.md) – Android-APK, TestFlight, Signatur und Secrets
 
 ## Stack
 

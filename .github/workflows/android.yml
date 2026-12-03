@@ -1,0 +1,153 @@
+name: Android-APK
+
+# Baut eine installierbare APK (und mit Schlüssel das AAB für Google Play).
+#
+#   Push auf main      APK als Artefakt am Lauf und als Vorabversion
+#                      „android-test“ unter Releases (direkter Download
+#                      aufs Handy, immer der neueste Stand von main)
+#   Pull Request       nur bauen: beweist, dass Android übersetzt
+#   Tag v1.2.3         zusätzlich GitHub-Release mit der APK zum Herunterladen
+#   manuell            Actions → Android-APK → Run workflow
+#
+# Signatur: Mit den vier Secrets ANDROID_KEYSTORE_BASE64,
+# ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD wird mit
+# dem eigenen Schlüssel signiert (Updates ohne Neuinstallation, Play Store).
+# Ohne sie signiert Gradle mit einem Debug-Schlüssel, der je Lauf neu
+# entsteht: zum Ausprobieren gut, aber vor jedem Update muss die alte App
+# deinstalliert werden (dabei gehen die Daten auf dem Gerät verloren).
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      pro_frei:
+        description: 'Pro-Funktionen ohne Kauf freischalten (Testbuild)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # nur für das Release bei Tags
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Testbuilds: Pro frei. Store-Builds (Tags v*): Pro nur per Kauf.
+  PRO_UNLOCKED: ${{ (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && !inputs.pro_frei)) && 'false' || 'true' }}
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # 21, nicht 17: Android-Lint der aktuellen AGP nutzt Java-21-APIs
+          # (List.removeLast) und stürzt unter 17 in lintVitalAnalyzeRelease ab.
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Signierschlüssel einrichten
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -e
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "signiert=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Kein Keystore hinterlegt – APK wird mit Debug-Schlüssel signiert (nur zum Testen)."
+            exit 0
+          fi
+          KS="$RUNNER_TEMP/vorratskammer.keystore"
+          # Unsichtbare Zeichen vom Kopieren entfernen (BOM, Umbrüche).
+          printf '%s' "$KEYSTORE_B64" | sed '1s/^\xEF\xBB\xBF//' | tr -d ' \t\r\n' | base64 -d > "$KS"
+          [ -s "$KS" ] || { echo "::error::Der Keystore ließ sich nicht dekodieren."; exit 1; }
+          {
+            echo "storeFile=$KS"
+            echo "storePassword=$STORE_PW"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PW"
+          } > android/key.properties
+          echo "signiert=true" >> "$GITHUB_OUTPUT"
+
+      # Versionsname aus pubspec.yaml, Versionsnummer = Laufnummer: steigt
+      # immer, damit Android Updates annimmt.
+      - name: APK bauen
+        run: >
+          flutter build apk --release
+          --build-number=${{ github.run_number }}
+          --dart-define=PRO_UNLOCKED=${{ env.PRO_UNLOCKED }}
+
+      - name: AAB für Google Play bauen
+        if: steps.keystore.outputs.signiert == 'true'
+        run: >
+          flutter build appbundle --release
+          --build-number=${{ github.run_number }}
+          --dart-define=PRO_UNLOCKED=${{ env.PRO_UNLOCKED }}
+
+      - name: Dateien benennen
+        id: name
+        run: |
+          set -e
+          VERSION=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          SUFFIX=$([ "${{ steps.keystore.outputs.signiert }}" = true ] && echo "" || echo "-test")
+          NAME="Vorratskammer-${VERSION}-${{ github.run_number }}${SUFFIX}"
+          mkdir -p ../dist
+          cp build/app/outputs/flutter-apk/app-release.apk "../dist/${NAME}.apk"
+          if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
+            cp build/app/outputs/bundle/release/app-release.aab "../dist/${NAME}.aab"
+          fi
+          rm -f android/key.properties
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          ls -la ../dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.name }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Release für den Tag anlegen
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk
+          generate_release_notes: true
+
+      # Fester Link fürs Handy: Releases → „android-test“ → APK antippen.
+      # Wird bei jedem Push auf main ersetzt.
+      - name: Vorabversion „android-test“ erneuern
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.name.outputs.name }}
+        run: |
+          set -e
+          cp "dist/${NAME}.apk" dist/Vorratskammer-test.apk
+          gh release delete android-test --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+          gh release create android-test dist/Vorratskammer-test.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Android-Testversion (neuester Stand von main)" \
+            --notes "Build ${{ github.run_number }} von ${GITHUB_SHA::7}. Zum Installieren auf dem Handy die APK antippen und „Aus dieser Quelle installieren“ erlauben."

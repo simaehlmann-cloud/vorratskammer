@@ -1,0 +1,188 @@
+name: iOS / TestFlight
+
+# Baut die iOS-App und lädt sie auf Wunsch zu TestFlight hoch.
+#
+#   Push auf main, PR  unsignierter Build: beweist, dass iOS übersetzt
+#   manuell            Actions → iOS / TestFlight → Run workflow:
+#                      signierte IPA als Artefakt und Upload nach
+#                      App Store Connect (TestFlight)
+#
+# Gleiche Secret-Namen wie bei Zirkelwerk/FairMix (Secrets gelten aber je
+# Repository und müssen hier neu eingetragen werden):
+#   IOS_CERTIFICATE_P12_BASE64   Apple-Distribution-Zertifikat samt privatem
+#                                Schlüssel (.p12), base64
+#   IOS_CERTIFICATE_PASSWORD     Passwort dieser .p12
+#   IOS_PROVISIONING_PROFILE     App-Store-Profil für de.vorratskammer.app
+#                                (.mobileprovision), base64 – NEU anlegen
+#   IOS_TEAM_ID                  zehnstellige Team-ID
+#   IOS_SIGNING_IDENTITY         z. B. "Apple Distribution: Simon Mählmann (TEAMID)"
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8   App-Store-Connect-API-Schlüssel
+# Fehlen sie, läuft nur der unsignierte Build.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      hochladen:
+        description: 'Nach App Store Connect (TestFlight) hochladen'
+        type: boolean
+        default: true
+      pro_frei:
+        description: 'Pro-Funktionen ohne Kauf freischalten (Testbuild)'
+        type: boolean
+        default: true
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_ID: de.vorratskammer.app
+  PRO_UNLOCKED: ${{ (github.event_name == 'workflow_dispatch' && !inputs.pro_frei) && 'false' || 'true' }}
+
+jobs:
+  ios:
+    # Festgepinnt wie bei Zirkelwerk: „latest“ springt sonst unangekündigt
+    # auf eine neue Xcode-Fassung. Ab April 2027 verlangt Apple das
+    # iOS-27-SDK.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Nur fertige Fassungen (Beta-Builds lassen sich nicht einreichen).
+      - name: Xcode auswählen
+        run: |
+          set -e
+          APP=$(ls -d /Applications/Xcode_27.*.app 2>/dev/null | grep -E '/Xcode_27\.[0-9.]+\.app$' | sort -V | tail -1)
+          [ -n "$APP" ] || { echo "::error::Kein fertiges Xcode 27 auf diesem Läufer."; ls /Applications | grep -i xcode; exit 1; }
+          sudo xcode-select -switch "$APP"
+          xcodebuild -version
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - run: flutter pub get
+
+      # Versionsname aus pubspec.yaml, Build-Nummer = Laufnummer. Apple
+      # verlangt je Version steigende Nummern; die Laufnummer steigt immer.
+      - name: Unsigniert bauen (Kompilierbarkeit)
+        if: github.event_name != 'workflow_dispatch'
+        run: >
+          flutter build ios --release --no-codesign
+          --build-number=${{ github.run_number }}
+          --dart-define=PRO_UNLOCKED=${{ env.PRO_UNLOCKED }}
+
+      - name: Signierschlüssel einrichten
+        id: signieren
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ZERT_B64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          ZERT_PW: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          PROFIL_B64: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IDENTITAET: ${{ secrets.IOS_SIGNING_IDENTITY }}
+        run: |
+          set -e
+          if [ -z "$ZERT_B64" ] || [ -z "$PROFIL_B64" ] || [ -z "$TEAM_ID" ]; then
+            echo "::error::Signier-Secrets fehlen (IOS_CERTIFICATE_P12_BASE64, IOS_PROVISIONING_PROFILE, IOS_TEAM_ID). Siehe docs/RELEASE.md."
+            exit 1
+          fi
+          saeubern() { printf '%s' "$1" | sed '1s/^\xEF\xBB\xBF//' | tr -d ' \t\r\n' | base64 -d; }
+          ZERT="$RUNNER_TEMP/dist.p12"; PROFIL="$RUNNER_TEMP/profil.mobileprovision"
+          saeubern "$ZERT_B64" > "$ZERT"; saeubern "$PROFIL_B64" > "$PROFIL"
+          [ -s "$ZERT" ]   || { echo "::error::Zertifikat ließ sich nicht dekodieren."; exit 1; }
+          [ -s "$PROFIL" ] || { echo "::error::Profil ließ sich nicht dekodieren."; exit 1; }
+
+          # Eigener Schlüsselbund; der Standardbund des Läufers ist gesperrt.
+          BUND="$RUNNER_TEMP/signieren.keychain-db"; BUND_PW=$(uuidgen)
+          security create-keychain -p "$BUND_PW" "$BUND"
+          security set-keychain-settings -lut 21600 "$BUND"
+          security unlock-keychain -p "$BUND_PW" "$BUND"
+          security import "$ZERT" -P "$ZERT_PW" -A -t cert -f pkcs12 -k "$BUND"
+          security set-key-partition-list -S apple-tool:,apple: -k "$BUND_PW" "$BUND" > /dev/null
+          security list-keychain -d user -s "$BUND" login.keychain-db
+
+          PLIST="$RUNNER_TEMP/profil.plist"
+          security cms -D -i "$PROFIL" > "$PLIST"
+          UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$PLIST")
+          PROFIL_APP=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$PLIST")
+          rm -f "$PLIST"
+          case "$PROFIL_APP" in
+            *".$APP_ID") echo "Profil passt: $PROFIL_APP" ;;
+            *) echo "::error::Profil gehört zu '$PROFIL_APP', gebaut wird '$APP_ID'."; exit 1 ;;
+          esac
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFIL" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
+          rm -f "$ZERT" "$PROFIL"
+
+          IDENTITAET=${IDENTITAET:-Apple Distribution}
+          # Nur das Runner-Ziel liest Release.xcconfig → Signing.xcconfig.
+          {
+            echo "CODE_SIGN_STYLE = Manual"
+            echo "DEVELOPMENT_TEAM = $TEAM_ID"
+            echo "PROVISIONING_PROFILE_SPECIFIER = $UUID"
+            echo "CODE_SIGN_IDENTITY = $IDENTITAET"
+            echo "CODE_SIGN_IDENTITY[sdk=iphoneos*] = $IDENTITAET"
+          } > ios/Flutter/Signing.xcconfig
+
+          # jq statt Heredoc: Sonderzeichen ergäben sonst ungültige Werte.
+          jq -n --arg team "$TEAM_ID" --arg app "$APP_ID" --arg uuid "$UUID" --arg id "$IDENTITAET" \
+            '{method: "app-store-connect", signingStyle: "manual", teamID: $team,
+              signingCertificate: $id, provisioningProfiles: {($app): $uuid},
+              uploadSymbols: true, manageAppVersionAndBuildNumber: false}' > "$RUNNER_TEMP/export.json"
+          plutil -convert xml1 "$RUNNER_TEMP/export.json" -o "$RUNNER_TEMP/ExportOptions.plist"
+          echo "export=$RUNNER_TEMP/ExportOptions.plist" >> "$GITHUB_OUTPUT"
+
+      - name: Signierte IPA bauen
+        if: github.event_name == 'workflow_dispatch'
+        run: >
+          flutter build ipa --release
+          --build-number=${{ github.run_number }}
+          --dart-define=PRO_UNLOCKED=${{ env.PRO_UNLOCKED }}
+          --export-options-plist="${{ steps.signieren.outputs.export }}"
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: Vorratskammer-ios-${{ github.run_number }}
+          path: app/build/ios/ipa/*.ipa
+          if-no-files-found: error
+
+      # Erst prüfen, dann senden: Der Prüflauf findet fehlende Info.plist-
+      # Schlüssel und Icon-Fehler, bevor eine Build-Nummer verbraucht ist.
+      - name: Zu TestFlight hochladen
+        if: github.event_name == 'workflow_dispatch' && inputs.hochladen
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -e
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8" ]; then
+            echo "::warning::Keine App-Store-Connect-Schlüssel – Upload übersprungen, IPA liegt als Artefakt bereit."
+            exit 0
+          fi
+          mkdir -p "$HOME/private_keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          xcrun altool --validate-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          rm -f "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          echo "Hochgeladen. App Store Connect braucht 5–30 Minuten, dann erscheint der Build in TestFlight."
+
+      - name: Aufräumen
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signieren.keychain-db" 2>/dev/null || true
+          rm -f ios/Flutter/Signing.xcconfig

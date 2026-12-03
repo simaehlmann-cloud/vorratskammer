@@ -1,1 +1,5 @@
 #include "Generated.xcconfig"
+// Signatur für App Store/TestFlight. Die Datei schreibt nur die CI
+// (.github/workflows/ios.yml) aus Repository-Secrets; lokal fehlt sie und
+// Xcode signiert wie gewohnt automatisch.
+#include? "Signing.xcconfig"

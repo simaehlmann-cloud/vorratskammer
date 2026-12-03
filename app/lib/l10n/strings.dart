@@ -78,6 +78,10 @@ class S {
   String get appName => 'Vorratskammer';
   String get cancel => _t('Abbrechen', 'Cancel');
   String get yes => _t('Ja', 'Yes');
+  String get expand => _t('Ausklappen', 'Expand');
+  String get collapse => _t('Einklappen', 'Collapse');
+  String get pressBackAgainToExit =>
+      _t('Zum Beenden erneut „Zurück“ drücken', 'Press back again to exit');
   String get delete => _t('Löschen', 'Delete');
   String get save => _t('Speichern', 'Save');
   String get close => _t('Schließen', 'Close');
@@ -235,6 +239,9 @@ class S {
 
   String get menuList => _t('Liste', 'List');
   String get menuRoom => _t('Raum', 'Room');
+  String get roomFullscreen => _t('Raum im Vollbild', 'Room in full screen');
+  String get roomFullscreenClose =>
+      _t('Vollbild schließen', 'Close full screen');
   String get menuHousehold => _t('Haushalt', 'Household');
   String get menuAddItem =>
       _t('Eigenen Artikel / Barcode', 'Own item / barcode');
