@@ -12,7 +12,6 @@ Stand: 3. Dezember 2026. Simon hat den Stil freigegeben („erstmal so umsetzen�
 
 | Datei | Zweck |
 |---|---|
-| `art/blender/vorratsraum.blend` | Blender-Szene, Quelle des Bildes |
 | `art/blender/build_vorratsraum.py` | Baut die Szene reproduzierbar neu auf |
 | `art/blender/render_ebenen.py` / `.bat` | Rendert Basis und Füllstands-Ebenen headless (Windows: Doppelklick auf die .bat) |
 | `app/assets/rooms/speisekammer/basis.webp` | Raum mit Möbeln, ohne Inhalte (2000 × 1400) |
@@ -31,14 +30,11 @@ Bei Stromausfall dunkelt die App den Raum ab; ist die Laterne vorhanden (Energie
 
 ## Neu rendern (Füllstände)
 
-`render_ebenen.bat` (oder `blender -b --factory-startup -P build_vorratsraum.py -P render_ebenen.py -- <ordner>`) schreibt `basis.png`, je Bereich `<zone>_1..4.png` und `ebenen.json` mit den Ausschnitten. Danach PNGs in WebP umwandeln und die Ausschnitte als `fillLayers` in `room_layout.dart` eintragen.
+`render_ebenen.bat` (oder `blender -b --factory-startup -P build_vorratsraum.py -P render_ebenen.py -- <ordner>`) schreibt `basis.png`, je Bereich `<zone>_1..4.png` und `ebenen.json` mit den Ausschnitten. Danach mit `python art/blender/ebenen_zu_webp.py <ordner> app/assets/rooms/speisekammer` in WebP umwandeln (entfernt den Grundschleier des Schattenfängers und lässt die Ränder auslaufen) und die Ausschnitte als `fillLayers` in `room_layout.dart` eintragen.
 
-## Neu rendern (Einzelbild, alt)
+## Klickflächen neu berechnen
 
-1. `art/blender/vorratsraum.blend` in Blender (5.x) öffnen. Kamera `RaumKamera`, 2000 × 1400.
-2. Rendern und als PNG speichern, dann in WebP umwandeln:
-   `cwebp -q 82 vorratsraum.png -o app/assets/rooms/speisekammer.webp` (Ziel: unter 400 KB, der Test prüft das).
-3. Klickflächen berechnen (Blender, Skript-Konsole):
+Szene in Blender mit `build_vorratsraum.py` aufbauen (Skript-Arbeitsbereich, Ausführen), dann in der Python-Konsole:
 
 ```python
 import bpy
@@ -58,11 +54,10 @@ print({k: [round(v[0]*1000), round(v[1]*700), round(v[2]*1000), round(v[3]*700)]
 
 ## Prüfen
 
-- `flutter test` prüft, dass das Bild existiert, WebP ist, unter 400 KB bleibt und zum Seitenverhältnis passt, und dass jede Kategorie eine Klickfläche hat.
+- `flutter test` prüft, dass Basisbild und alle Ebenen existieren, WebP sind, zusammen unter 1,5 MB bleiben und das Basisbild zum Seitenverhältnis passt, und dass jede Kategorie eine Klickfläche hat.
 - Für den Blick aufs Ganze: Web-Build mit Playwright als Handy-Screenshot abfotografieren, einmal normal und einmal mit Szenario „Stromausfall“.
 - Flutter-Doku (z. B. Golden-Tests mit `matchesGoldenFile`) bei Bedarf über Context7 nachschlagen, damit der Code zur aktuellen Version passt.
 
 ## Nächste Schritte
 
-- Optional Ebenen je Bereich (z. B. halb leeres und volles Regal), die die App nach Abdeckung wechselt.
-- Eigene Nacht-Variante statt nur Overlay für den Stromausfall.
+- Eigene Nacht-Variante statt Overlay und Lichtschein für den Stromausfall.
