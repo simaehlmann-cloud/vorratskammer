@@ -1,0 +1,88 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../domain/reminders/reminder_planner.dart';
+import 'reminder_scheduler.dart';
+
+/// Lokale Benachrichtigungen auf Android und iOS. Kein Server, kein Push.
+class LocalNotificationsScheduler implements ReminderScheduler {
+  LocalNotificationsScheduler([FlutterLocalNotificationsPlugin? plugin])
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+
+  final FlutterLocalNotificationsPlugin _plugin;
+  Future<void>? _ready;
+
+  static const _details = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'mhd',
+      'MHD-Erinnerungen',
+      channelDescription: 'Hinweise, wenn Vorräte bald ablaufen',
+    ),
+    iOS: DarwinNotificationDetails(),
+  );
+
+  @override
+  bool get supported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  Future<void> _init() => _ready ??= () async {
+    tzdata.initializeTimeZones();
+    try {
+      final info = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(info.identifier));
+    } catch (_) {
+      tz.setLocalLocation(tz.getLocation('Europe/Berlin'));
+    }
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ),
+    );
+  }();
+
+  @override
+  Future<bool> requestPermission() async {
+    if (!supported) return false;
+    await _init();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (android != null) {
+      return await android.requestNotificationsPermission() ?? false;
+    }
+    final ios = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    return await ios?.requestPermissions(alert: true, sound: true) ?? false;
+  }
+
+  @override
+  Future<void> replaceAll(List<PlannedReminder> reminders) async {
+    if (!supported) return;
+    await _init();
+    await _plugin.cancelAllPendingNotifications();
+    for (final r in reminders) {
+      await _plugin.zonedSchedule(
+        id: r.id,
+        scheduledDate: tz.TZDateTime.from(r.at, tz.local),
+        notificationDetails: _details,
+        // Ungefähre Zeit reicht und braucht keine Sonderberechtigung.
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        title: r.title,
+        body: r.body,
+      );
+    }
+  }
+}
