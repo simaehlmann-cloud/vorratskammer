@@ -260,6 +260,19 @@ void main() {
       },
     );
 
+    test('Notfallplan: drei neue Abhak-Punkte in der Dokumentenmappe', () {
+      final r = run([
+        b('plan_meeting_point', 1),
+        b('plan_kids', 1),
+        b('plan_neighbors', 1),
+      ]);
+      expect(r.equipment[Category.documents]!.complete, 3);
+      expect(r.equipment[Category.documents]!.items, 12);
+      // Kühlbox und Brennholz sind Ergänzungen.
+      final e = run([b('cooler_box', 1), b('firewood', 1)]);
+      expect(e.equipment[Category.energy]!.complete, 0);
+    });
+
     test('leerer Bereich hat 0 % Abdeckung', () {
       final r = run([]);
       expect(r.coverageOf(Category.health), 0);
