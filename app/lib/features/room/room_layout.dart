@@ -6,6 +6,9 @@ import '../../domain/inventory/catalog.dart';
 /// (0..1). Ist [background] gesetzt, zeigt der Raum das gerenderte Bild
 /// (Blender), sonst den gezeichneten Platzhalter. Über dem Hintergrund
 /// liegen je Bereich Füllstands-Ebenen ([fillLayers]).
+/// Türen im Vorratsraum, die zu eigenen Seiten führen.
+enum RoomDoor { kitchen, outdoor }
+
 class RoomLayout {
   const RoomLayout({
     required this.name,
@@ -15,6 +18,7 @@ class RoomLayout {
     this.fillLayerDir,
     this.fillLayers = const {},
     this.lightSource,
+    this.doors = const {},
   });
 
   final String name;
@@ -34,6 +38,10 @@ class RoomLayout {
   /// Lage der Laterne (relativ), Mittelpunkt des Lichtscheins bei
   /// Stromausfall. `null`: kein Lichtschein.
   final Offset? lightSource;
+
+  /// Türen zu Nebenräumen (Küche, draußen), im Bild als Möbel gerendert.
+  /// Liegen über den Bereichs-Klickflächen.
+  final Map<RoomDoor, Rect> doors;
 
   /// Asset der Ebene für [category] in [level] (1–4), sonst `null`.
   String? fillLayerAsset(Category category, int level) {
@@ -81,6 +89,13 @@ final pantryLayout = RoomLayout(
     Category.goBag: _r(705, 470, 822, 652),
   },
   // Ausschnitte der Füllstands-Ebenen aus render_ebenen.py (ebenen.json).
+  // Türen aus der Blender-Szene (Zonen kitchenDoor/outdoorDoor), auf den
+  // sichtbaren Teil beschnitten: die Küchentür über den Wasserkisten, die
+  // Tür nach draußen links neben dem Wandbrett.
+  doors: {
+    RoomDoor.kitchen: _r(252, 0, 398, 290),
+    RoomDoor.outdoor: _r(0, 70, 82, 540),
+  },
   fillLayers: {
     Category.food: _r(375.8, 66.8, 670.5, 490.4),
     Category.water: _r(110.7, 282.8, 402.5, 519),

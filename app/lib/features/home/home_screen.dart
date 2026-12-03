@@ -14,6 +14,9 @@ import '../legal/about_app_screen.dart';
 import '../gaps/gaps_card.dart';
 import '../export_pdf/pdf_export.dart';
 import '../household/household_sheet.dart';
+import '../kitchen/kitchen_screen.dart';
+import '../medicine/medicine_cabinet_screen.dart';
+import '../outdoor/outdoor_screen.dart';
 import '../list/inventory_list_view.dart';
 import '../reminders/reminders_sheet.dart';
 import '../room/room_fullscreen.dart';
@@ -25,6 +28,9 @@ import '../settings/language_flag.dart';
 enum _View { room, list }
 
 enum _Menu {
+  kitchen,
+  outdoor,
+  medicine,
   addItem,
   reminders,
   sync,
@@ -50,6 +56,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final inv = ref.read(inventoryProvider.notifier);
     final s = ref.read(stringsProvider);
     switch (m) {
+      case _Menu.kitchen:
+        await showKitchen(context);
+      case _Menu.outdoor:
+        await showOutdoor(context);
+      case _Menu.medicine:
+        await showMedicineCabinet(context);
       case _Menu.addItem:
         if (requirePro(context, ref, reason: s.proReasonCustom)) {
           await showCustomItemScreen(context, scanOnOpen: !kIsWeb);
@@ -140,6 +152,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               tooltip: s.more,
               onSelected: _onMenu,
               itemBuilder: (_) => [
+                PopupMenuItem(value: _Menu.kitchen, child: Text(s.menuKitchen)),
+                PopupMenuItem(value: _Menu.outdoor, child: Text(s.menuOutdoor)),
+                PopupMenuItem(
+                  value: _Menu.medicine,
+                  child: Text(s.menuMedicine),
+                ),
+                const PopupMenuDivider(),
                 PopupMenuItem(value: _Menu.addItem, child: Text(s.menuAddItem)),
                 PopupMenuItem(
                   value: _Menu.reminders,

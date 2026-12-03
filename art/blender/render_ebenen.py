@@ -100,6 +100,17 @@ for z in zonen:
 for o in moebel:
     o.is_shadow_catcher = False
 zeige(inhalt)
+# Türen: Klickflächen im 1000 × 700-Raster (ohne Rand)
+tueren = {}
+for z in ("kitchenDoor", "outdoorDoor"):
+    teile = [o for o in moebel if o.get("zone") == z]
+    if teile:
+        x0, y0, x1, y1 = bbox(teile, pad=0)
+        tueren[z] = [round(x0 * 1000, 1), round((1 - y1) * 700, 1), round(x1 * 1000, 1), round((1 - y0) * 700, 1)]
+with open(os.path.join(out, "tueren.json"), "w") as f:
+    json.dump(tueren, f, indent=1)
+print("TUEREN", tueren, flush=True)
+
 with open(os.path.join(out, "ebenen.json"), "w") as f:
     json.dump(ebenen, f, indent=1)
 print("FERTIG", ebenen, flush=True)
