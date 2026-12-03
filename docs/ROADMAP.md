@@ -48,7 +48,10 @@ Phase 2a (umgesetzt, PR „Phase 2a“):
 - [x] Szenario-Artikel (Feuchttücher, Einweggeschirr nur bei Trinkwasserausfall)
 - [x] Pro als austauschbare Schnittstelle (`proProvider`, Build-Flag `PRO_UNLOCKED`); Pro-Hinweis statt Kauf, bis der Store angebunden ist
 - [x] Eigene Artikel und Abhak-Punkte (Pro), auch per Barcode: Kamera-Scan (Android/iOS) oder Nummer eintippen, Daten von Open Food Facts (ODbL), nur die Nummer verlässt das Gerät
-- [ ] Phase 2b: lokale MHD-Erinnerungen, Einmalkauf im App Store / Play Store
+Phase 2b:
+
+- [x] Lokale MHD-Erinnerungen: 30 Tage vorher und am MHD-Tag um 9 Uhr, pro Tag gebündelt, dazu halbjährlicher Vorrats-Check (1. März / 1. September); standardmäßig aus, Erlaubnis erst beim Einschalten; höchstens 40 geplant (iOS-Grenze 64)
+- [ ] Einmalkauf Pro im App Store / Play Store (braucht angelegte Produkte)
 
 Ursprünglicher Plan:
 

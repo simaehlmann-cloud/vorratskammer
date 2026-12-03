@@ -16,6 +16,7 @@ class PersistedState {
     this.batches = const [],
     this.onboarded = false,
     this.customItems = const [],
+    this.remindersEnabled = false,
   });
 
   static const schemaVersion = 1;
@@ -27,12 +28,17 @@ class PersistedState {
   /// Eigene Artikel (Pro), z. B. per Barcode angelegt.
   final List<CatalogItem> customItems;
 
+  /// Lokale MHD-Erinnerungen eingeschaltet (Standard: aus, erst nach
+  /// Zustimmung des Nutzers).
+  final bool remindersEnabled;
+
   Map<String, dynamic> toJson() => {
     'schema': schemaVersion,
     'onboarded': onboarded,
     'household': household.toJson(),
     'batches': [for (final b in batches) b.toJson()],
     'customItems': [for (final i in customItems) i.toJson()],
+    'remindersEnabled': remindersEnabled,
   };
 
   /// Liest tolerant: beschädigte Chargen werden übersprungen, ein
@@ -43,6 +49,7 @@ class PersistedState {
     final custom = json['customItems'];
     return PersistedState(
       onboarded: json['onboarded'] == true,
+      remindersEnabled: json['remindersEnabled'] == true,
       household: h is Map<String, dynamic>
           ? Household.fromJson(h)
           : const Household(),
@@ -62,11 +69,13 @@ class PersistedState {
     List<Batch>? batches,
     bool? onboarded,
     List<CatalogItem>? customItems,
+    bool? remindersEnabled,
   }) => PersistedState(
     household: household ?? this.household,
     batches: batches ?? this.batches,
     onboarded: onboarded ?? this.onboarded,
     customItems: customItems ?? this.customItems,
+    remindersEnabled: remindersEnabled ?? this.remindersEnabled,
   );
 }
 

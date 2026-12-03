@@ -6,12 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:vorratskammer/data/open_food_facts/off_client.dart';
+import 'package:vorratskammer/data/reminders/reminder_scheduler.dart';
 import 'package:vorratskammer/domain/inventory/catalog.dart';
 import 'package:vorratskammer/domain/scenarios/scenario.dart';
 import 'package:vorratskammer/main.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
 import 'package:vorratskammer/state/providers.dart';
 
+import '../fakes/fake_scheduler.dart';
 import '../helpers.dart';
 
 void main() {
@@ -23,6 +25,7 @@ void main() {
     bool onboarded = true,
     bool pro = true,
     http.Client? off,
+    ReminderScheduler? scheduler,
   }) async {
     await tester.binding.setSurfaceSize(const Size(430, 932));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -33,6 +36,9 @@ void main() {
         initialStateProvider.overrideWithValue(
           PersistedState(onboarded: onboarded),
         ),
+        clockProvider.overrideWithValue(() => DateTime(2026, 12, 3, 12)),
+        if (scheduler != null)
+          reminderSchedulerProvider.overrideWithValue(scheduler),
         offClientProvider.overrideWithValue(
           OffClient(
             off ?? MockClient((_) async => http.Response('{"status":0}', 200)),
@@ -352,5 +358,47 @@ void main() {
     expect(item.isChecklist, isTrue);
     expect(c.read(inventoryProvider), isEmpty);
     expect(find.text('Ersatzbrille'), findsOneWidget);
+  });
+
+  testWidgets('Erinnerungen: im Browser nur Hinweis', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Mehr'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Erinnerungen'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Im Browser gibt es keine'), findsOneWidget);
+    expect(find.byType(SwitchListTile), findsNothing);
+    expect(find.text('Als Nächstes'), findsOneWidget);
+  });
+
+  testWidgets('Erinnerungen: Erlaubnis verweigert, dann erteilt', (
+    tester,
+  ) async {
+    final s = FakeScheduler(grant: false);
+    final c = await pumpApp(tester, scheduler: s);
+    c.read(inventoryProvider.notifier).loadDemo(today);
+    await tester.tap(find.byTooltip('Mehr'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Erinnerungen'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(c.read(remindersEnabledProvider), isFalse);
+    expect(find.textContaining('nicht erlaubt'), findsOneWidget);
+    expect(s.calls, isEmpty);
+
+    s.grant = true;
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(c.read(remindersEnabledProvider), isTrue);
+    expect(s.permissionRequests, 2);
+    expect(s.calls.single, isNotEmpty);
+    expect(s.calls.single, c.read(plannedRemindersProvider));
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(c.read(remindersEnabledProvider), isFalse);
+    expect(s.calls.last, isEmpty);
   });
 }

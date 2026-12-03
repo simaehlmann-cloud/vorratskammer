@@ -72,7 +72,8 @@ class AboutScreen extends ConsumerWidget {
               'Alle Angaben bleiben auf diesem Gerät. Es gibt kein Konto, '
               'keine Cloud, keine Werbung und kein Tracking. Nur wenn du '
               'einen Barcode nachschlägst, wird diese Nummer an Open Food '
-              'Facts gesendet.',
+              'Facts gesendet. Erinnerungen plant das Gerät selbst, ohne '
+              'Server.',
             ),
           ]),
           section('Produktdaten', const [

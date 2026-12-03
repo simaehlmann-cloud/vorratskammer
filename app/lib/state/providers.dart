@@ -5,10 +5,12 @@ import 'package:http/http.dart' as http;
 import '../data/app_data.dart';
 import '../data/open_food_facts/off_client.dart';
 import '../data/persistence/app_store.dart';
+import '../data/reminders/reminder_scheduler.dart';
 import '../domain/calculation/supply_calculator.dart';
 import '../domain/household/household.dart';
 import '../domain/inventory/batch.dart';
 import '../domain/inventory/catalog.dart';
+import '../domain/reminders/reminder_planner.dart';
 import '../domain/scenarios/scenario.dart';
 
 /// Stammdaten (Standard + Katalog). In Tests per Override ersetzbar.
@@ -267,6 +269,7 @@ final persistenceProvider = Provider<void>((ref) {
       batches: ref.read(inventoryProvider),
       onboarded: ref.read(onboardedProvider),
       customItems: ref.read(customItemsProvider),
+      remindersEnabled: ref.read(remindersEnabledProvider),
     );
     queue = queue.then((_) => store.save(snapshot)).catchError((Object _) {
       // Speichern ist best effort; der nächste Änderungsvorgang versucht
@@ -278,7 +281,80 @@ final persistenceProvider = Provider<void>((ref) {
   ref.listen(inventoryProvider, (_, _) => save());
   ref.listen(onboardedProvider, (_, _) => save());
   ref.listen(customItemsProvider, (_, _) => save());
+  ref.listen(remindersEnabledProvider, (_, _) => save());
 });
+
+/// Plattform für lokale Benachrichtigungen; `main()` setzt die echte
+/// Umsetzung auf Android/iOS, sonst bleibt es beim Platzhalter.
+final reminderSchedulerProvider = Provider<ReminderScheduler>(
+  (ref) => const NoopReminderScheduler(),
+);
+
+class RemindersEnabledNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.read(initialStateProvider).remindersEnabled;
+
+  void set(bool value) => state = value;
+}
+
+final remindersEnabledProvider =
+    NotifierProvider<RemindersEnabledNotifier, bool>(
+      RemindersEnabledNotifier.new,
+    );
+
+/// Geplante Erinnerungen (unabhängig davon, ob eingeschaltet), z. B. für
+/// die Vorschau in den Einstellungen.
+final plannedRemindersProvider = Provider<List<PlannedReminder>>((ref) {
+  final catalog = ref.watch(catalogProvider);
+  if (catalog == null) return const [];
+  return planReminders(
+    batches: ref.watch(inventoryProvider),
+    catalog: catalog,
+    now: ref.watch(clockProvider)(),
+  );
+});
+
+/// Aktuelle Uhrzeit; im Test fest.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Hält die geplanten Benachrichtigungen mit Bestand und Einstellung
+/// synchron. Gleiche Listen werden nicht erneut geplant; Aufrufe laufen
+/// nacheinander, Fehler blockieren die Bedienung nicht.
+final reminderSyncProvider = Provider<void>((ref) {
+  final scheduler = ref.watch(reminderSchedulerProvider);
+  var queue = Future<void>.value();
+  List<PlannedReminder>? last;
+
+  void sync() {
+    final enabled = ref.read(remindersEnabledProvider);
+    final next = enabled
+        ? ref.read(plannedRemindersProvider)
+        : const <PlannedReminder>[];
+    // Beim Start ausgeschaltet: nichts anfassen.
+    if (last == null && next.isEmpty) return;
+    if (last != null && _sameList(last!, next)) return;
+    last = next;
+    queue = queue
+        .then((_) => scheduler.replaceAll(next))
+        .catchError((Object _) {});
+  }
+
+  ref.listen(remindersEnabledProvider, (_, _) => sync());
+  // Auf die Quellen hören statt auf den abgeleiteten Plan: Notifier melden
+  // Änderungen sofort, der Plan wird dann beim Lesen frisch berechnet.
+  ref.listen(inventoryProvider, (_, _) => sync());
+  ref.listen(customItemsProvider, (_, _) => sync());
+  ref.listen(appDataProvider, (_, _) => sync());
+  sync();
+});
+
+bool _sameList(List<PlannedReminder> a, List<PlannedReminder> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
 
 /// Abgeleitetes Ergebnis. `null`, solange die Stammdaten laden.
 final supplyResultProvider = Provider<SupplyResult?>((ref) {
