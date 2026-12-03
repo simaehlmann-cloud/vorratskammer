@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../domain/inventory/batch.dart';
 import '../../domain/inventory/catalog.dart';
 import '../../state/providers.dart';
+import '../custom_items/custom_item_screen.dart';
 
 Future<void> showBatchEditor(BuildContext context, CatalogItem item) =>
     showModalBottomSheet<void>(
@@ -42,7 +43,29 @@ class BatchEditor extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(item.name, style: theme.textTheme.titleLarge),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(item.name, style: theme.textTheme.titleLarge),
+                ),
+                if (item.isCustom)
+                  IconButton(
+                    tooltip: 'Artikel bearbeiten',
+                    onPressed: () {
+                      // Blatt schließen, dann mit dem weiterlebenden
+                      // Navigator das Formular öffnen.
+                      final nav = Navigator.of(context)..pop();
+                      nav.push(
+                        MaterialPageRoute<void>(
+                          fullscreenDialog: true,
+                          builder: (_) => CustomItemScreen(existing: item),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
+              ],
+            ),
             Text(
               batches.isEmpty
                   ? 'Noch nichts erfasst.'

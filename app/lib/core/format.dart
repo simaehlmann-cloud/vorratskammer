@@ -25,3 +25,11 @@ String isoDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
+
+/// Liest eine Zahl mit Komma oder Punkt („1,5“, „1.5“). `null` bei Unsinn.
+double? parseDecimal(String input) {
+  final s = input.trim().replaceAll(' ', '').replaceAll(',', '.');
+  if (s.isEmpty) return null;
+  final v = double.tryParse(s);
+  return v == null || v.isNaN || v.isInfinite ? null : v;
+}

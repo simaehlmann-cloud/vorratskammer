@@ -1,6 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:vorratskammer/data/open_food_facts/off_client.dart';
+import 'package:vorratskammer/domain/inventory/catalog.dart';
+import 'package:vorratskammer/domain/scenarios/scenario.dart';
 import 'package:vorratskammer/main.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
 import 'package:vorratskammer/state/providers.dart';
@@ -14,6 +21,8 @@ void main() {
   Future<ProviderContainer> pumpApp(
     WidgetTester tester, {
     bool onboarded = true,
+    bool pro = true,
+    http.Client? off,
   }) async {
     await tester.binding.setSurfaceSize(const Size(430, 932));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -24,9 +33,15 @@ void main() {
         initialStateProvider.overrideWithValue(
           PersistedState(onboarded: onboarded),
         ),
+        offClientProvider.overrideWithValue(
+          OffClient(
+            off ?? MockClient((_) async => http.Response('{"status":0}', 200)),
+          ),
+        ),
       ],
     );
     addTearDown(container.dispose);
+    container.read(proProvider.notifier).set(pro);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -172,5 +187,170 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Haftungshinweis'), findsOneWidget);
     expect(find.textContaining('Kalorien pro Tag'), findsOneWidget);
+  });
+
+  testWidgets('ohne Pro: Evakuierung zeigt Pro-Hinweis, Szenario bleibt', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester, pro: false);
+    await tester.ensureVisible(find.text('Evakuierung'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Evakuierung'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vorratskammer Pro'), findsOneWidget);
+    expect(c.read(scenarioProvider), Scenario.standard);
+    await tester.tap(find.text('Verstanden'));
+    await tester.pumpAndSettle();
+    // Stromausfall bleibt frei.
+    await tester.ensureVisible(find.text('Stromausfall'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stromausfall'));
+    await tester.pumpAndSettle();
+    expect(c.read(scenarioProvider), Scenario.blackout);
+  });
+
+  testWidgets('Evakuierung: Rucksack-Fortschritt, Liste nur Rucksack/Mappe', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await tester.ensureVisible(find.text('Evakuierung'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Evakuierung'));
+    await tester.pumpAndSettle();
+    expect(find.text('Notfallrucksack zu 0 % gepackt'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Liste'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nudeln 500 g'), findsNothing);
+    expect(find.text('Dokumentenmappe angelegt'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Rucksack griffbereit'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Rucksack griffbereit'));
+    await tester.pumpAndSettle();
+    expect(c.read(inventoryProvider).single.itemId, 'bag_ready');
+    expect(find.text('Notfallrucksack zu 7 % gepackt'), findsOneWidget);
+  });
+
+  testWidgets('ohne Pro: eigener Artikel zeigt Pro-Hinweis', (tester) async {
+    final c = await pumpApp(tester, pro: false);
+    await tester.tap(find.byKey(const ValueKey('hotspot-food')));
+    await tester.pumpAndSettle();
+    final add = find.text('Eigenen Artikel hinzufügen');
+    await tester.scrollUntilVisible(
+      add,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(find.text('Vorratskammer Pro'), findsOneWidget);
+    expect(c.read(customItemsProvider), isEmpty);
+  });
+
+  testWidgets('eigener Artikel per Barcode-Suche anlegen und löschen', (
+    tester,
+  ) async {
+    final off = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'status': 1,
+            'product': {
+              'product_name': 'Linseneintopf',
+              'product_quantity': 800,
+              'product_quantity_unit': 'g',
+              'nutriments': {'energy-kcal_100g': 85},
+            },
+          }),
+        ),
+        200,
+      ),
+    );
+    final c = await pumpApp(tester, off: off);
+    await tester.tap(find.byKey(const ValueKey('hotspot-food')));
+    await tester.pumpAndSettle();
+    final add = find.text('Eigenen Artikel hinzufügen');
+    await tester.scrollUntilVisible(
+      add,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+
+    // Ungültiger Barcode: Hinweis, keine Anfrage.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Barcode (optional)'),
+      '4006381333932',
+    );
+    await tester.tap(find.byTooltip('Online nachschlagen'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('gültige EAN'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Barcode (optional)'),
+      '4006381333931',
+    );
+    await tester.tap(find.byTooltip('Online nachschlagen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Linseneintopf'), findsOneWidget);
+    expect(find.text('680'), findsOneWidget);
+    expect(find.textContaining('Open Database License'), findsOneWidget);
+
+    await tester.tap(find.text('Artikel anlegen'));
+    await tester.pumpAndSettle();
+    final item = c.read(customItemsProvider).single;
+    expect(item.id, 'custom_ean_4006381333931');
+    expect(item.category, Category.food);
+    expect(item.kcal, 680);
+    expect(c.read(inventoryProvider).single.itemId, item.id);
+    expect(c.read(supplyResultProvider)!.kcalAvailable, 680);
+
+    // Bearbeiten über den Chargen-Editor, dann löschen.
+    await tester.tap(find.text('Linseneintopf'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Artikel bearbeiten'));
+    await tester.pumpAndSettle();
+    expect(find.text('Artikel bearbeiten'), findsWidgets);
+    await tester.tap(find.byTooltip('Artikel löschen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Löschen'));
+    await tester.pumpAndSettle();
+    expect(c.read(customItemsProvider), isEmpty);
+    expect(c.read(inventoryProvider), isEmpty);
+  });
+
+  testWidgets('eigener Rucksack-Punkt ohne Barcode, Pflichtfelder', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('hotspot-goBag')));
+    await tester.pumpAndSettle();
+    final add = find.text('Eigenen Punkt hinzufügen');
+    await tester.scrollUntilVisible(
+      add,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Artikel anlegen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bitte einen Namen'), findsOneWidget);
+    expect(c.read(customItemsProvider), isEmpty);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Name'),
+      'Ersatzbrille',
+    );
+    await tester.tap(find.text('Artikel anlegen'));
+    await tester.pumpAndSettle();
+    final item = c.read(customItemsProvider).single;
+    expect(item.isChecklist, isTrue);
+    expect(c.read(inventoryProvider), isEmpty);
+    expect(find.text('Ersatzbrille'), findsOneWidget);
   });
 }

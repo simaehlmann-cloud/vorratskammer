@@ -41,6 +41,17 @@ Ursprünglicher Plan:
 
 ## Phase 2 – Pro und Szenarien
 
+Phase 2a (umgesetzt, PR „Phase 2a“):
+
+- [x] Szenarien Trinkwasserausfall und Evakuierung (Pro); Raum blendet nicht betroffene Bereiche ab, Liste und Lückenliste filtern
+- [x] Notfallrucksack (14 Punkte) und Dokumentenmappe (8 Punkte) als Abhak-Listen
+- [x] Szenario-Artikel (Feuchttücher, Einweggeschirr nur bei Trinkwasserausfall)
+- [x] Pro als austauschbare Schnittstelle (`proProvider`, Build-Flag `PRO_UNLOCKED`); Pro-Hinweis statt Kauf, bis der Store angebunden ist
+- [x] Eigene Artikel und Abhak-Punkte (Pro), auch per Barcode: Kamera-Scan (Android/iOS) oder Nummer eintippen, Daten von Open Food Facts (ODbL), nur die Nummer verlässt das Gerät
+- [ ] Phase 2b: lokale MHD-Erinnerungen, Einmalkauf im App Store / Play Store
+
+Ursprünglicher Plan:
+
 - Szenario Blackout (kostenlos), Trinkwasserausfall und Evakuierung (Pro)
 - Notfallrucksack und Dokumentenmappe
 - Barcode-Scan über Open Food Facts mit lokalem Cache (Pro)

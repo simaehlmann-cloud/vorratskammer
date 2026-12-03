@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../batches/batch_editor.dart';
+import '../custom_items/custom_item_screen.dart';
 import '../../domain/inventory/batch.dart';
 import '../../domain/inventory/catalog.dart';
 import '../../domain/scenarios/scenario.dart';
@@ -36,6 +37,27 @@ class ItemRow extends ConsumerWidget {
         scenario == Scenario.blackout &&
         item.needsCooking &&
         !(result?.hasCookingSetup ?? false);
+
+    if (item.isChecklist) {
+      // Abhak-Punkt: erledigt = Menge 1, offen = keine Charge.
+      final done = qty >= 1;
+      return CheckboxListTile(
+        value: done,
+        controlAffinity: ListTileControlAffinity.leading,
+        title: Text(item.name),
+        secondary: item.isCustom
+            ? IconButton(
+                tooltip: '${item.name} bearbeiten',
+                onPressed: () => showCustomItemScreen(context, existing: item),
+                icon: const Icon(Icons.edit_outlined),
+              )
+            : null,
+        onChanged: (v) {
+          if (v == true && !done) notifier.adjust(item.id, 1);
+          if (v == false && done) notifier.adjust(item.id, -qty);
+        },
+      );
+    }
 
     return ListTile(
       onTap: () => showBatchEditor(context, item),

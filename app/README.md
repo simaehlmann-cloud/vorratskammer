@@ -1,6 +1,6 @@
 # App (Flutter)
 
-Prototyp Phase 0 von „Vorratskammer – Notvorrat einfach planen“.
+Prototyp von „Vorratskammer – Notvorrat einfach planen“.
 
 ## Starten
 
@@ -19,9 +19,9 @@ Getestet mit Flutter 3.50.1 (Dart 3.14).
 | Ordner | Inhalt |
 | --- | --- |
 | `lib/domain/` | UI-freies Herz: Haushalt, Katalog, Chargen, Szenarien, Berechnung |
-| `lib/data/` | Laden der Stammdaten aus `assets/` |
+| `lib/data/` | Stammdaten aus `assets/`, lokale Speicherung, Open-Food-Facts-Client |
 | `lib/state/` | Riverpod-Provider (Haushalt, Bestand, Szenario, Ergebnis) |
-| `lib/features/` | Startseite, Raum, Liste, Detailkarte, Haushalt, Lückenliste |
+| `lib/features/` | Startseite, Raum, Liste, Detailkarte, Chargen, Haushalt, Lückenliste, PDF, eigene Artikel/Scanner, Pro-Hinweis |
 | `assets/standards/de.json` | Behördenstandard DE mit Quelle, Stand und Prüfstatus |
 | `assets/catalog/de.json` | Standardartikel mit Richtwerten pro Einheit |
 
@@ -29,7 +29,10 @@ Getestet mit Flutter 3.50.1 (Dart 3.14).
 
 - Phase 1: lokale Speicherung, Onboarding, Chargen mit MHD/Lagerort, PDF-Export, Quellen-Seite
 - Raum als gezeichneter Platzhalter; gerenderte Blender-Ebenen ersetzen ihn später über `RoomLayout`
-- Nur Szenarien Standard und Stromausfall; nur Deutschland
+- Phase 2a: Szenarien Trinkwasserausfall und Evakuierung, Abhak-Listen Notfallrucksack und Dokumentenmappe, eigene Artikel mit Barcode-Suche (Open Food Facts)
+- Pro ist bis zur Store-Anbindung per Build-Flag freigeschaltet: `--dart-define=PRO_UNLOCKED=false` zeigt die Free-Version
+- Kamera-Scan nur auf Android/iOS; im Browser wird die Nummer eingetippt
+- Nur Deutschland
 
 ## Web-Build lokal testen
 

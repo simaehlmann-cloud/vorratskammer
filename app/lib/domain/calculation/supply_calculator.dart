@@ -10,6 +10,7 @@ enum Bottleneck { water, food, none }
 /// Ergebnis der Berechnung für Haushalt, Bestand und Szenario.
 class SupplyResult {
   const SupplyResult({
+    required this.scenario,
     required this.targetDays,
     required this.waterNeedPerDay,
     required this.waterAvailable,
@@ -20,6 +21,7 @@ class SupplyResult {
     required this.equipment,
   });
 
+  final Scenario scenario;
   final int targetDays;
   final double waterNeedPerDay;
   final double waterAvailable;
@@ -144,6 +146,7 @@ class SupplyCalculator {
       var complete = 0, items = 0;
       var sum = 0.0;
       for (final item in catalog.inCategory(c)) {
+        if (!item.relevantIn(scenario)) continue;
         final target = item.target ?? 1;
         final q = qtyWhere((i) => i.id == item.id);
         final r = (q / target).clamp(0.0, 1.0);
@@ -159,6 +162,7 @@ class SupplyCalculator {
     }
 
     return SupplyResult(
+      scenario: scenario,
       targetDays: household.targetDays,
       waterNeedPerDay: waterNeedPerDay(household),
       waterAvailable: water,

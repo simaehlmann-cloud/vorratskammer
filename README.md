@@ -4,7 +4,7 @@
 
 Die App macht die staatlichen Empfehlungen zur Krisenvorsorge (BBK, Zivilschutzverband AT, BWL CH, FEMA/Ready.gov) ohne Panikmache zugänglich. Herzstück ist ein illustrierter, anklickbarer Vorratsraum: Nutzer tragen ihre Vorräte ein und sehen sofort, **wie viele Tage ihr Haushalt im Ernstfall versorgt ist** und was dabei der Engpass ist.
 
-> Status: **Phase 0 – Fundament.** Erster klickbarer Prototyp in [`app/`](app/README.md): Vorratsraum, Liste, Engpass-Berechnung, Szenario Stromausfall. Jede Phase kommt als eigener Pull Request.
+> Status: **Phase 2a.** Klickbarer Prototyp in [`app/`](app/README.md): Vorratsraum, Liste, Engpass-Berechnung, Chargen mit MHD, PDF-Export, alle vier Szenarien, Notfallrucksack und Dokumentenmappe, eigene Artikel per Barcode. Jede Phase kommt als eigener Pull Request.
 
 <p>
   <img src="docs/screenshots/03-demo.png" width="240" alt="Vorratsraum mit Beispielvorrat">

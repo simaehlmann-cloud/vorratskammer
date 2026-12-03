@@ -1,9 +1,14 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../domain/inventory/catalog.dart';
+import '../pro/pro_sheet.dart';
 import '../../domain/calculation/supply_calculator.dart';
 import '../../domain/scenarios/scenario.dart';
+import '../custom_items/custom_item_screen.dart';
 import '../gaps/gaps_card.dart';
 import '../about/about_screen.dart';
 import '../export_pdf/pdf_export.dart';
@@ -14,7 +19,7 @@ import '../../state/providers.dart';
 
 enum _View { room, list }
 
-enum _Menu { shoppingPdf, inventoryPdf, about, demo, clear }
+enum _Menu { addItem, shoppingPdf, inventoryPdf, about, demo, clear }
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -29,6 +34,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _onMenu(_Menu m) async {
     final inv = ref.read(inventoryProvider.notifier);
     switch (m) {
+      case _Menu.addItem:
+        if (requirePro(context, ref, reason: 'Eigene Artikel anlegen')) {
+          await showCustomItemScreen(context, scanOnOpen: !kIsWeb);
+        }
       case _Menu.shoppingPdf:
         await exportPdf(context, ref, PdfKind.shopping);
       case _Menu.inventoryPdf:
@@ -104,6 +113,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             tooltip: 'Mehr',
             onSelected: _onMenu,
             itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: _Menu.addItem,
+                child: Text('Eigenen Artikel / Barcode'),
+              ),
               PopupMenuItem(
                 value: _Menu.shoppingPdf,
                 child: Text('Einkaufsliste als PDF'),
@@ -181,18 +194,38 @@ class _SummaryCard extends ConsumerWidget {
     final household = ref.watch(householdProvider);
     if (r == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final ratio = (r.daysCovered / r.targetDays).clamp(0.0, 1.0);
-    final color = AppColors.forRatio(ratio);
 
-    final hint = switch (r.bottleneck) {
-      Bottleneck.none => 'Ziel erreicht. Prima!',
-      Bottleneck.water =>
-        'Engpass: Wasser – es fehlen ${r.waterMissing.ceil()} l',
-      Bottleneck.food =>
-        r.kcalExcludedByScenario > 0
-            ? 'Engpass: Essen – ohne Kocher und Brennstoff bleibt Kochbares liegen'
-            : 'Engpass: Essen – es fehlen ca. ${(r.kcalMissing / 1000).ceil()}.000 kcal',
-    };
+    final String ringText, title, hint;
+    final double ratio;
+    if (r.scenario == Scenario.evacuation) {
+      // Bei Evakuierung zählt nicht der Vorrat, sondern ob Rucksack und
+      // Dokumente bereit sind.
+      final bag = r.equipment[Category.goBag];
+      final docs = r.equipment[Category.documents];
+      ratio = r.coverageOf(Category.goBag);
+      ringText = '${(ratio * 100).round()}';
+      title = 'Notfallrucksack zu ${(ratio * 100).round()} % gepackt';
+      hint =
+          '${bag?.complete ?? 0} von ${bag?.items ?? 0} Punkten erledigt · '
+          'Dokumente ${docs?.complete ?? 0} von ${docs?.items ?? 0}';
+    } else {
+      ratio = (r.daysCovered / r.targetDays).clamp(0.0, 1.0);
+      ringText = '${r.daysCovered}';
+      title = '${r.daysCovered} von ${r.targetDays} Tagen versorgt';
+      hint = switch (r.bottleneck) {
+        Bottleneck.none => 'Ziel erreicht. Prima!',
+        Bottleneck.water =>
+          'Engpass: Wasser – es fehlen ${r.waterMissing.ceil()} l',
+        Bottleneck.food =>
+          r.kcalExcludedByScenario > 0
+              ? 'Engpass: Essen – ohne Kocher und Brennstoff bleibt '
+                    'Kochbares liegen'
+              : 'Engpass: Essen – es fehlen ca. '
+                    '${formatInt(r.kcalMissing)} kcal',
+      };
+    }
+    final color = AppColors.forRatio(ratio);
+    final pets = household.pets.values.fold(0, (a, b) => a + b);
 
     return Card(
       child: Padding(
@@ -213,7 +246,7 @@ class _SummaryCard extends ConsumerWidget {
                   ),
                   Center(
                     child: Text(
-                      '${r.daysCovered}',
+                      ringText,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -228,7 +261,7 @@ class _SummaryCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${r.daysCovered} von ${r.targetDays} Tagen versorgt',
+                    title,
                     key: const ValueKey('summary-days'),
                     style: theme.textTheme.titleMedium,
                   ),
@@ -236,7 +269,7 @@ class _SummaryCard extends ConsumerWidget {
                   Text(hint, style: theme.textTheme.bodySmall),
                   Text(
                     '${household.people} Personen'
-                    '${household.pets.values.fold(0, (a, b) => a + b) > 0 ? ' + Haustiere' : ''}',
+                    '${pets > 0 ? ' + Haustiere' : ''}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -251,25 +284,56 @@ class _SummaryCard extends ConsumerWidget {
   }
 }
 
+/// Szenario-Auswahl als waagerecht scrollbare Chips. Pro-Szenarien zeigen
+/// ein Schloss, solange Pro nicht freigeschaltet ist.
 class _ScenarioSwitch extends ConsumerWidget {
   const _ScenarioSwitch();
 
+  static const _icons = {
+    Scenario.standard: Icons.checklist_outlined,
+    Scenario.blackout: Icons.power_off_outlined,
+    Scenario.waterOutage: Icons.water_drop_outlined,
+    Scenario.evacuation: Icons.directions_run_outlined,
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(scenarioProvider);
-    return SegmentedButton<Scenario>(
-      showSelectedIcon: false,
-      segments: const [
-        ButtonSegment(value: Scenario.standard, label: Text('Standard')),
-        ButtonSegment(
-          value: Scenario.blackout,
-          label: Text('Stromausfall'),
-          icon: Icon(Icons.power_off_outlined),
-        ),
-      ],
-      selected: {s},
-      onSelectionChanged: (v) =>
-          ref.read(scenarioProvider.notifier).select(v.first),
+    final current = ref.watch(scenarioProvider);
+    final pro = ref.watch(proProvider);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final s in Scenario.values)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Builder(
+                builder: (chipContext) => ChoiceChip(
+                  avatar: Icon(
+                    s.pro && !pro ? Icons.lock_outline : _icons[s],
+                    size: 18,
+                  ),
+                  label: Text(s.label),
+                  selected: current == s,
+                  showCheckmark: false,
+                  tooltip: s.pro && !pro ? '${s.label} (Pro)' : s.label,
+                  onSelected: (_) {
+                    if (!ref.read(scenarioProvider.notifier).select(s)) {
+                      showProSheet(context, reason: 'Das Szenario ${s.label}');
+                      return;
+                    }
+                    // Gewählten Chip ganz ins Bild holen (schmale Displays).
+                    Scrollable.ensureVisible(
+                      chipContext,
+                      alignment: 0.5,
+                      duration: const Duration(milliseconds: 250),
+                    );
+                  },
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

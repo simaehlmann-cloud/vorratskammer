@@ -1,3 +1,5 @@
+import '../scenarios/scenario.dart';
+
 /// Bereiche des Vorratsraums. Jeder Bereich ist im Raum eine Klickfläche.
 enum Category {
   water('Wasser'),
@@ -28,6 +30,10 @@ class CatalogItem {
     this.needsCooking = false,
     this.role = ItemRole.none,
     this.target,
+    this.isChecklist = false,
+    this.scenarios = const {},
+    this.isCustom = false,
+    this.barcode,
   }) : _unitPlural = unitPlural ?? unit;
 
   final String id;
@@ -56,6 +62,52 @@ class CatalogItem {
   /// von der Haushaltsgröße. `null` = Menge ergibt sich aus der Berechnung.
   final int? target;
 
+  /// Abhak-Punkt (erledigt ja/nein) statt Mengenangabe, z. B. für
+  /// Dokumentenmappe und Notfallrucksack.
+  final bool isChecklist;
+
+  /// Nur in diesen Szenarien relevant (leer = immer), z. B. Feuchttücher
+  /// beim Trinkwasserausfall.
+  final Set<Scenario> scenarios;
+
+  bool relevantIn(Scenario s) => scenarios.isEmpty || scenarios.contains(s);
+
+  /// Vom Nutzer angelegt (Pro), nicht aus dem Katalog.
+  final bool isCustom;
+
+  /// EAN/GTIN, wenn per Barcode angelegt.
+  final String? barcode;
+
+  String get unitPlural => _unitPlural;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'category': category.name,
+    'name': name,
+    'unit': unit,
+    if (_unitPlural != unit) 'unitPlural': _unitPlural,
+    if (liters > 0) 'liters': liters,
+    if (kcal > 0) 'kcal': kcal,
+    if (needsCooking) 'needsCooking': true,
+    if (role != ItemRole.none) 'role': role.name,
+    if (target != null) 'target': target,
+    if (isChecklist) 'kind': 'check',
+    if (scenarios.isNotEmpty) 'scenarios': [for (final s in scenarios) s.name],
+    if (isCustom) 'custom': true,
+    if (barcode != null) 'barcode': barcode,
+  };
+
+  /// `null`, wenn der Eintrag beschädigt ist (nur für gespeicherte eigene
+  /// Artikel relevant; der mitgelieferte Katalog wird im Test geprüft).
+  static CatalogItem? tryFromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    try {
+      return CatalogItem.fromJson(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
   factory CatalogItem.fromJson(Map<String, dynamic> json) => CatalogItem(
     id: json['id'] as String,
     category: Category.values.byName(json['category'] as String),
@@ -67,11 +119,26 @@ class CatalogItem {
     needsCooking: json['needsCooking'] as bool? ?? false,
     role: ItemRole.values.byName(json['role'] as String? ?? 'none'),
     target: json['target'] as int?,
+    isChecklist: json['kind'] == 'check',
+    scenarios: {
+      for (final n in (json['scenarios'] as List?) ?? const [])
+        Scenario.values.byName(n as String),
+    },
+    isCustom: json['custom'] == true,
+    barcode: json['barcode'] as String?,
   );
 }
 
 class Catalog {
   Catalog(List<CatalogItem> items) : _byId = {for (final i in items) i.id: i};
+
+  /// Katalog plus eigene Artikel. Eigene Artikel können keine
+  /// Katalogartikel überschreiben.
+  Catalog withCustom(Iterable<CatalogItem> custom) => Catalog([
+    ...items,
+    for (final c in custom)
+      if (!_byId.containsKey(c.id)) c,
+  ]);
 
   final Map<String, CatalogItem> _byId;
 

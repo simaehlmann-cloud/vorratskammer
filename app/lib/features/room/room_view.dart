@@ -19,6 +19,7 @@ class RoomView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final room = layout ?? pantryLayout;
     final result = ref.watch(supplyResultProvider);
+    final focus = ref.watch(scenarioProvider).focus;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -43,9 +44,15 @@ class RoomView extends ConsumerWidget {
                       top: rect.top * size.height,
                       width: rect.width * size.width,
                       height: rect.height * size.height,
-                      child: _Hotspot(
-                        category: category,
-                        ratio: result?.coverageOf(category) ?? 0,
+                      // Bereiche außerhalb des Szenarios treten zurück,
+                      // bleiben aber antippbar.
+                      child: AnimatedOpacity(
+                        opacity: focus.contains(category) ? 1 : 0.3,
+                        duration: const Duration(milliseconds: 250),
+                        child: _Hotspot(
+                          category: category,
+                          ratio: result?.coverageOf(category) ?? 0,
+                        ),
                       ),
                     ),
                 ],
