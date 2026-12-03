@@ -188,6 +188,9 @@ class S {
     ),
   };
 
+  String hotspotLabel(String category, int percent) =>
+      _t('$category, $percent Prozent', '$category, $percent percent');
+
   String scenario(Scenario s) => switch (s) {
     Scenario.standard => _t('Standard', 'Standard'),
     Scenario.blackout => _t('Stromausfall', 'Power outage'),

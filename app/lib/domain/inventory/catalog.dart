@@ -1,18 +1,8 @@
 import '../scenarios/scenario.dart';
 
 /// Bereiche des Vorratsraums. Jeder Bereich ist im Raum eine Klickfläche.
-enum Category {
-  water('Wasser'),
-  food('Lebensmittel'),
-  energy('Energie & Licht'),
-  info('Radio & Information'),
-  health('Hausapotheke & Hygiene'),
-  documents('Dokumentenmappe'),
-  goBag('Notfallrucksack');
-
-  const Category(this.label);
-  final String label;
-}
+/// Namen stehen in `S.category`.
+enum Category { water, food, energy, info, health, documents, goBag }
 
 /// Besondere Rolle eines Artikels in der Berechnung.
 enum ItemRole { none, stove, fuel }
