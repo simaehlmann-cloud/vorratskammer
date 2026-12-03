@@ -34,9 +34,9 @@ class RoomView extends ConsumerWidget {
               borderRadius: BorderRadius.circular(16),
               child: Stack(
                 children: [
-                  const Positioned.fill(
+                  Positioned.fill(
                     child: ExcludeSemantics(
-                      child: CustomPaint(painter: PantryPainter()),
+                      child: _RoomBackground(asset: room.background),
                     ),
                   ),
                   // Stromausfall: Licht aus.
@@ -74,6 +74,28 @@ class RoomView extends ConsumerWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// Gerendertes Raumbild; fällt auf den gezeichneten Platzhalter zurück,
+/// wenn kein Bild gesetzt ist oder es nicht geladen werden kann.
+class _RoomBackground extends StatelessWidget {
+  const _RoomBackground({required this.asset});
+
+  final String? asset;
+
+  static const _placeholder = CustomPaint(painter: PantryPainter());
+
+  @override
+  Widget build(BuildContext context) {
+    final path = asset;
+    if (path == null) return _placeholder;
+    return Image.asset(
+      path,
+      fit: BoxFit.cover,
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (_, _, _) => _placeholder,
     );
   }
 }

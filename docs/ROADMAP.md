@@ -8,7 +8,7 @@ Grundsatz: erst Deutschland, ein Raum und eine belastbare Berechnung. Weitere L�
 - [x] Stack-Entscheidung: Flutter + Riverpod
 - [x] Behördenwerte DE als versioniertes JSON mit Quelle und Prüfstatus (`app/assets/standards/de.json`)
 - [ ] Offene Werte DE prüfen (kcal, Faktoren Kinder/Babys, Haustiere)
-- [ ] Stil des Raums festlegen (Blender-Entwurf, isometrisch, als 2D-Ebenen gerendert)
+- [x] Stil des Raums festlegen (Blender, isometrisch, als Bild gerendert, siehe `docs/OPTIK.md`)
 - [x] Klick-Prototyp des Raums in Flutter (gezeichneter Platzhalter), Listenansicht, Detailkarten
 - [x] Engpass-Berechnung inkl. Szenario Stromausfall, mit Unit- und Widget-Tests
 - [x] CI: Format, Analyse, Tests bei jedem Pull Request
