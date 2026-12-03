@@ -67,6 +67,7 @@ Ursprünglicher Plan:
 ## Phase 3 – International und Komfort
 
 - [x] Länder AT und CH (Behördenwerte mit Quelle, Auswahl im Haushalt/Onboarding)
+- [x] USA: Ready.gov-Werte (1 Gallone/Tag, 3 Tage); Englisch und imperiale Einheiten folgen
 
 - Länder-Engine AT, CH, US; metrisch/imperial; Englisch
 - [x] Familien-Sync per Datei (`.vorrat`): Teilen, Zusammenführen oder Ersetzen
