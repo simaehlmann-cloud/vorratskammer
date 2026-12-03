@@ -8,7 +8,9 @@ plugins {
 
 android {
     namespace = "de.vorratskammer.vorratskammer"
-    compileSdk = flutter.compileSdkVersion
+    // 37: flutter_local_notifications und androidx.core verlangen es.
+    // targetSdk bleibt bei Flutters Vorgabe.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
