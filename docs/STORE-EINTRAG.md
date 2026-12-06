@@ -29,7 +29,7 @@ Bilder und Videos liegen in den Projektdateien unter `store/`; neu erzeugen mit 
 **Werbetext** (170):
 
 ```
-Neu: Küche, Draußen, Auto und Wald als eigene Räume. Dazu Knoten, Feuer und Kompass zum Mitmachen, Schritt für Schritt animiert.
+Plane deinen Notvorrat in Ruhe: Haushalt eingeben, Lücken sehen, Haltbarkeit im Blick behalten. Für Stromausfall, Unwetter und jede Krise – offline und ohne Konto.
 ```
 
 **Beschreibung** (4000):
@@ -100,7 +100,7 @@ Erste Version von Vorratskammer. Viel Freude beim Planen, und schreib uns gern, 
 **Promotional text** (170):
 
 ```
-New: kitchen, outside, car and forest as rooms of their own. Plus knots, fire and compass to try yourself, animated step by step.
+Plan your emergency supplies with ease: enter your household, see what's missing and track expiry dates. Ready for blackouts, storms and more – offline, no account.
 ```
 
 **Description** (4000):
