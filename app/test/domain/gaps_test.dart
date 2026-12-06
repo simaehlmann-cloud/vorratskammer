@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vorratskammer/domain/calculation/gaps.dart';
+import 'package:vorratskammer/domain/calculation/shopping_text.dart';
+import 'package:vorratskammer/l10n/strings.dart';
 import 'package:vorratskammer/domain/calculation/supply_calculator.dart';
 import 'package:vorratskammer/domain/household/household.dart';
 import 'package:vorratskammer/domain/inventory/batch.dart';
@@ -136,5 +138,48 @@ void main() {
       Category.documents,
     });
     expect(g.every((x) => x.hint == 'noch offen'), isTrue);
+  });
+
+  group('Einkaufsliste als Text', () {
+    test('nach Bereichen gruppiert, abgehakt markiert, mit Kopf und Fuß', () {
+      final g = gapsFor(const []);
+      final groups = gapsByCategory(g);
+      expect(groups.keys.first, Category.water);
+      expect(groups.values.expand((l) => l), hasLength(g.length));
+
+      final text = shoppingListText(
+        gaps: g,
+        s: S.de,
+        targetDays: 10,
+        checked: {gapKey(g.first)},
+      );
+      final lines = text.split('\n');
+      expect(lines.first, 'Einkaufsliste Notvorrat (10 Tage)');
+      expect(text, contains('☑ 20 l Wasser – z. B. 14 Flaschen à 1,5 l'));
+      expect(text, contains('☐ ca. 22.000 kcal Lebensmittel'));
+      expect(lines.last, 'Erstellt mit Vorratskammer');
+      // Jede Lücke steht genau einmal drin.
+      expect(
+        lines.where((l) => l.startsWith('☐') || l.startsWith('☑')),
+        hasLength(g.length),
+      );
+    });
+
+    test('Schlüssel sind eindeutig und stabil', () {
+      final g = gapsFor(const []);
+      final keys = g.map(gapKey).toList();
+      expect(keys.toSet(), hasLength(keys.length));
+      expect(gapsFor(const []).map(gapKey).toList(), keys);
+    });
+
+    test('Englisch', () {
+      final text = shoppingListText(
+        gaps: gapsFor(const []),
+        s: S.en,
+        targetDays: 3,
+      );
+      expect(text, startsWith('Emergency supplies shopping list (3 days)'));
+      expect(text, endsWith('Made with Vorratskammer'));
+    });
   });
 }

@@ -363,9 +363,31 @@ class S {
   String gapsTitle(int days) =>
       _t('Was für $days Tage noch fehlt', 'Still missing for $days days');
   String gapsMore(int n) => _t(
-    '+ $n weitere – vollständig in der Einkaufsliste (PDF)',
-    '+ $n more, full list in the shopping list (PDF)',
+    '+ $n weitere – vollständig in der Einkaufsliste',
+    '+ $n more, full list in the shopping list',
   );
+  String get shoppingOpen => _t('Einkaufsliste öffnen', 'Open shopping list');
+  String get shoppingHint => _t(
+    'Im Laden abhaken, was im Wagen liegt. Zu Hause über das Haus-Symbol '
+        'eintragen, dann verschwindet der Punkt von der Liste.',
+    'Tick off what is in your cart. At home, add it with the house icon '
+        'and it disappears from the list.',
+  );
+  String shoppingInCart(int n, int total) =>
+      _t('$n von $total im Wagen', '$n of $total in the cart');
+  String get shoppingReset => _t('Haken entfernen', 'Clear ticks');
+  String get shoppingShareText => _t('Als Text teilen', 'Share as text');
+  String get shoppingAddHome => _t('Im Vorrat eintragen', 'Add to supplies');
+  String get shoppingEmpty => _t(
+    'Nichts mehr zu kaufen. Dein Vorrat ist komplett.',
+    'Nothing left to buy. Your supplies are complete.',
+  );
+  String shoppingTextHeader(int days) => _t(
+    'Einkaufsliste Notvorrat ($days Tage)',
+    'Emergency supplies shopping list ($days days)',
+  );
+  String get shoppingTextFooter =>
+      _t('Erstellt mit Vorratskammer', 'Made with Vorratskammer');
   String gapWaterTitle(double liters) =>
       _t('${water(liters)} Wasser', '${water(liters)} of water');
   String gapWaterHint(double liters) => imperial
