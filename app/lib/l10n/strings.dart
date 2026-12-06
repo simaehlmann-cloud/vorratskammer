@@ -366,6 +366,18 @@ class S {
     '+ $n weitere – vollständig in der Einkaufsliste',
     '+ $n more, full list in the shopping list',
   );
+  String celebrateGoal(int days) => _t(
+    'Geschafft! Euer Vorrat reicht jetzt $days Tage.',
+    'Done! Your supplies now last $days days.',
+  );
+  String celebrateCategory(String category) => _t(
+    '$category ist komplett. Gut gemacht!',
+    '$category is complete. Well done!',
+  );
+  String celebrateDays(int days, int target) => _t(
+    '$days Tage geschafft, noch ${target - days} bis zum Ziel.',
+    '$days days covered, ${target - days} more to go.',
+  );
   String get shoppingOpen => _t('Einkaufsliste öffnen', 'Open shopping list');
   String get shoppingHint => _t(
     'Im Laden abhaken, was im Wagen liegt. Zu Hause über das Haus-Symbol '
