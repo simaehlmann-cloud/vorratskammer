@@ -39,6 +39,7 @@ class OutdoorSpot {
 
   /// Mitmach-Anleitungen zu diesem Platz (IDs aus hands_on.dart).
   final List<String> handsOn;
+
   /// Zeigt den Briketts-Rechner mit Zeitschaltuhr (Feuerstelle).
   final bool dutchOvenCalculator;
 }
