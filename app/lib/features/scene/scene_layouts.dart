@@ -56,8 +56,8 @@ final carSpotRects = <String, Rect>{
 /// fährt zurück (art/blender/build_wald.py).
 final forestSpotRects = <String, Rect>{
   'car': _r(150, 0, 560, 250),
-  'tarp': _r(340, 250, 650, 360),
-  'sleep': _r(362, 360, 589, 460),
+  'tarp': _r(360, 215, 640, 355),
+  'sleep': _r(405, 355, 625, 480),
   'tent': _r(604, 351, 893, 561),
   'water': _r(560, 520, 1000, 700),
   'navigation': _r(190, 405, 290, 475),

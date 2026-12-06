@@ -103,17 +103,27 @@ for x, y in (t1, t2):
     kugel("tarp", (x, y, 2.6), 0.6, laub, (1, 1, 0.8))
 stab("tarp", (t1[0], t1[1], 1.5), (t2[0], t2[1], 1.5), 0.01, schnur)
 mx, my = (t1[0] + t2[0]) / 2, (t1[1] + t2[1]) / 2
-dach = box("tarp", (mx, my - 0.55, 1.05), (2.2, 1.25, 0.02), tarpm, 0.0)
-dach.rotation_euler = (math.radians(-38), 0, math.atan2(t2[1] - t1[1], t2[0] - t1[0]))
-for k in (-0.9, 0.9):
-    stab("tarp", (mx + k, my - 1.05, 0.62), (mx + k * 1.2, my - 1.5, 0.0), 0.008, schnur)
-    stab("tarp", (mx + k * 1.2, my - 1.5, 0.0), (mx + k * 1.2, my - 1.5, 0.15), 0.015, W)
+a = math.atan2(t2[1] - t1[1], t2[0] - t1[0])
+nx_, ny_ = -math.sin(a), math.cos(a)
+# A-Dach: zwei Bahnen hängen 40° schräg von der Firstleine (z = 1,5)
+for seite, kipp in ((1, -40), (-1, 40)):
+    off, tief = 0.65 * math.cos(math.radians(40)), 0.65 * math.sin(math.radians(40))
+    bahn = box("tarp", (mx + seite * nx_ * off, my + seite * ny_ * off, 1.5 - tief),
+               (2.3, 1.3, 0.015), tarpm, 0.0)
+    bahn.rotation_euler = (math.radians(kipp), 0, a)
+    # Abspannleinen an den Ecken mit Heringen
+    for k in (-1.05, 1.05):
+        ex = mx + k * math.cos(a) + seite * nx_ * 1.0
+        ey = my + k * math.sin(a) + seite * ny_ * 1.0
+        stab("tarp", (ex, ey, 1.5 - 2 * tief), (ex + seite * nx_ * 0.5, ey + seite * ny_ * 0.5, 0.0), 0.007, schnur)
+        stab("tarp", (ex + seite * nx_ * 0.5, ey + seite * ny_ * 0.5, 0.0),
+             (ex + seite * nx_ * 0.5, ey + seite * ny_ * 0.5, 0.14), 0.015, W)
 
 # SLEEP: unter dem Tarp Isomatte, Schlafsack, Wolldecke
-box("sleep", (mx - 0.3, my - 0.45, 0.02), (1.8, 0.55, 0.03), matte, 0.01, rot=0.13)
-box("sleep", (mx - 0.2, my - 0.45, 0.1), (1.6, 0.5, 0.14), schlafsack, 0.06, rot=0.13)
-kugel("sleep", (mx - 1.0, my - 0.55, 0.14), 0.18, schlafsack, (1, 1.4, 0.7))
-box("sleep", (mx + 0.75, my - 0.75, 0.06), (0.5, 0.45, 0.1), decke, 0.04, rot=0.3)
+box("sleep", (mx - 0.1, my - 0.05, 0.02), (1.8, 0.55, 0.03), matte, 0.01, rot=a)
+box("sleep", (mx, my - 0.05, 0.1), (1.6, 0.5, 0.14), schlafsack, 0.06, rot=a)
+kugel("sleep", (mx - 0.8, my - 0.15, 0.14), 0.18, schlafsack, (1, 1.4, 0.7))
+box("sleep", (mx + 0.75, my - 1.25, 0.06), (0.5, 0.45, 0.1), decke, 0.04, rot=0.3)
 
 # TENT: Kuppel-/Firstzelt rechts hinten
 zx, zy = 2.2, 1.3
