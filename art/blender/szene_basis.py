@@ -132,7 +132,9 @@ def box(zone, loc, size, m, bevel=0.01, rot=0.0, rot_xyz=None):
     bpy.ops.mesh.primitive_cube_add(location=loc)
     o = bpy.context.active_object
     o.scale = (size[0] / 2, size[1] / 2, size[2] / 2)
-    bpy.ops.object.transform_apply(scale=True)
+    # Nur die Skalierung einbacken: Ursprung bleibt in der Quadermitte,
+    # damit sich gedrehte Quader um sich selbst drehen.
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     o.rotation_euler = rot_xyz or (0, 0, rot)
     if bevel:
         b = o.modifiers.new("bevel", "BEVEL")
@@ -230,7 +232,12 @@ def render_einstellungen(samples=96):
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
     r.film_transparent = False
-    r.resolution_x, r.resolution_y, r.resolution_percentage = 2000, 1400, 100
+    # VORSCHAU=25 rendert schnell in 25 % Größe mit wenig Samples.
+    import os
+    vorschau = int(os.environ.get("VORSCHAU", "100"))
+    if vorschau < 100:
+        sc.cycles.samples = 16
+    r.resolution_x, r.resolution_y, r.resolution_percentage = 2000, 1400, vorschau
     r.image_settings.file_format = "PNG"
     r.image_settings.color_mode = "RGB"
     sc.view_settings.view_transform = "AgX"

@@ -75,7 +75,11 @@ Hinter den beiden Türen liegen eigene, gerenderte Räume im gleichen Stil (glei
 | `art/blender/szene_basis.py` | Gemeinsame Bausteine (Materialien, Formen, Kamera, Licht, Klickflächen) |
 | `art/blender/build_kueche.py` | Küche: Einmachregal (`preserve`), Herd mit Backofen (`stove`), Tisch mit Campingkocher und Kochkiste (`camping`), Tafel mit Kochbüchern (`knowledge`) |
 | `art/blender/build_draussen.py` | Draußen: Holzunterstand (`woodpile`), Feuerschale mit Dreibein, Kessel, Dutch Oven und Stockbrot (`fire`), Gasgrill (`grill`), Aggregat (`generator`), Regentonne (`rainBarrel`), Feuerlöscher (`extinguisher`) |
-| `app/assets/rooms/kueche.webp`, `draussen.webp` | Gerenderte Räume (2000 × 1400) |
+| `art/blender/build_draussen.py` (Fortsetzung) | Auto in der Einfahrt rechts (`car`), Kamera etwas weiter weg (ortho 7,4) |
+| `art/blender/auto_modell.py` | Kombi aus Seitenprofilen: Radkästen per Boolean, Türfugen, Felgen, Heckklappe offen oder zu |
+| `art/blender/build_auto.py` | Auto-Szene: Tank (`tank`), Kanister (`fuel`), Ladegerät (`charger`), Überbrückungskabel (`jumper`), Cockpit mit Radio (`radio`) und 12-V-Adapter (`phone`), Warndreieck/Weste/Verbandkasten (`safety`), Notfallbox im Kofferraum (`carkit`), Abschleppseil (`tow`), Feldweg in den Wald (`drive`) |
+| `art/blender/build_wald.py` | Waldlichtung: Zelt (`tent`), Schlafplatz (`sleep`), Tarp an Paracord (`tarp`), Feuerstelle (`fire`), Baumstumpf mit Werkzeug (`tools`), Bach mit Filter (`water`), Karte/Kompass (`navigation`), Falle nur als Prinzip (`traps`), Auto zurück (`car`) |
+| `app/assets/rooms/kueche.webp`, `draussen.webp`, `auto.webp`, `wald.webp` | Gerenderte Räume (2000 × 1400) |
 | `app/lib/features/scene/scene_layouts.dart` | Klickflächen der Plätze |
 
 Rendern (Blender oder Python-Modul `bpy` 5.3, z. B. in der Cloud):
@@ -83,7 +87,13 @@ Rendern (Blender oder Python-Modul `bpy` 5.3, z. B. in der Cloud):
 ```
 python art/blender/build_kueche.py -- kueche.png
 python art/blender/build_draussen.py -- draussen.png
+python art/blender/build_auto.py -- auto.png
+python art/blender/build_wald.py -- wald.png
 ```
+
+Schnelle Vorschau: `VORSCHAU=25 python art/blender/build_auto.py -- vorschau.png` rendert in 25 % Größe mit 16 Samples (unter einer Minute).
+
+Hinweis: `box(…, rot=…)` dreht Quader seit Dezember 2026 um ihre eigene Mitte (vorher um den Weltursprung, weil `transform_apply` auch die Position eingebacken hat). Wer die Küche neu rendert, sollte gedrehte Teile (Bücher, Dach der Tafel) einmal prüfen.
 
 Das Skript schreibt neben das Bild eine JSON-Datei mit den Klickflächen je Zone (Raster 1000 × 700). Die Werte stehen, von Hand so beschnitten, dass sich Plätze kaum überlappen, in `scene_layouts.dart`; spätere Einträge liegen im Vordergrund. Umwandeln in WebP mit Pillow (`quality=80`), jedes Bild unter 400 KB.
 

@@ -5,7 +5,10 @@ import 'package:vorratskammer/domain/kitchen/recipe.dart';
 import 'package:vorratskammer/domain/kitchen/recipes.dart';
 import 'package:vorratskammer/domain/medicine/medicine_cabinet.dart';
 import 'package:vorratskammer/domain/outdoor/outdoor_guide.dart';
+import 'package:vorratskammer/domain/outdoor/car_guide.dart';
+import 'package:vorratskammer/domain/outdoor/forest_guide.dart';
 import 'package:vorratskammer/features/common/guide_icons.dart';
+import 'package:vorratskammer/features/scene/scene_layouts.dart';
 import 'package:vorratskammer/l10n/bi.dart';
 
 import '../helpers.dart';
@@ -279,6 +282,61 @@ void main() {
       for (final id in ['gas_grill', 'generator']) {
         expect(catalog[id]!.note, contains('Freien'), reason: id);
       }
+    });
+  });
+
+  group('Auto und Wald', () {
+    test('IDs eindeutig, Symbole bekannt, jeder Platz im Bild', () {
+      for (final (spots, rects) in [
+        (carSpots, carSpotRects),
+        (forestSpots, forestSpotRects),
+      ]) {
+        expect(spots.map((s) => s.id).toSet(), hasLength(spots.length));
+        for (final spot in spots) {
+          expect(guideIcons.keys, contains(spot.icon), reason: spot.id);
+          expect(rects.keys, contains(spot.id), reason: spot.id);
+          for (final t in [spot.title, ...spot.text]) {
+            expect(t.de.trim(), isNotEmpty, reason: spot.id);
+            expect(t.en.trim(), isNotEmpty, reason: spot.id);
+          }
+          for (final section in spot.sections) {
+            for (final p in section.paragraphs) {
+              expect(p.en, isNot(p.de), reason: section.id);
+            }
+          }
+        }
+        for (final r in rects.values) {
+          expect(r.left, greaterThanOrEqualTo(0));
+          expect(r.top, greaterThanOrEqualTo(0));
+          expect(r.right, lessThanOrEqualTo(1));
+          expect(r.bottom, lessThanOrEqualTo(1));
+        }
+      }
+      expect(outdoorSpotRects.keys, contains('car'));
+      expect(carSpotRects.keys, contains('drive'));
+      expect(forestSpotRects.keys, contains('car'));
+    });
+
+    test('Rechtliche Kernaussagen für Deutschland stehen drin', () {
+      String de(List<OutdoorSpot> l) => [
+        for (final s in l) ...[
+          ...s.text.map((t) => t.de),
+          for (final sec in s.sections) ...sec.paragraphs.map((p) => p.de),
+        ],
+      ].join(' ');
+      final car = de(carSpots);
+      expect(car, contains('240 Liter'));
+      expect(car, contains('20 Liter Benzin'));
+      expect(car, contains('UN-'));
+      expect(car, contains('Kohlenmonoxid'));
+      expect(car, contains('DIN 13164'));
+      expect(car, contains('blankes Metallteil'));
+      final forest = de(forestSpots);
+      expect(forest, contains('Wilderei'));
+      expect(forest, contains('§ 42a'));
+      expect(forest, contains('100 m'));
+      expect(forest, contains('112'));
+      expect(forest, contains('abkochen'));
     });
   });
 }

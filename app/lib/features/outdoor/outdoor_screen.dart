@@ -9,6 +9,7 @@ import '../detail_card/item_row.dart';
 import '../kitchen/kitchen_screen.dart';
 import '../scene/scene_layouts.dart';
 import '../scene/scene_room.dart';
+import 'car_screen.dart';
 
 Future<void> showOutdoor(BuildContext context) =>
     Navigator.of(context)
@@ -36,7 +37,15 @@ class OutdoorScreen extends ConsumerWidget {
         semanticLabel: s.outdoorTitle,
         spots: [
           for (final MapEntry(key: id, value: rect) in outdoorSpotRects.entries)
-            if (byId[id] case final spot?)
+            if (id == 'car')
+              SceneSpot(
+                id: id,
+                rect: rect,
+                icon: Icons.directions_car_outlined,
+                label: s.carSpot,
+                onTap: () => showCar(context),
+              )
+            else if (byId[id] case final spot?)
               SceneSpot(
                 id: id,
                 rect: rect,
@@ -56,6 +65,13 @@ class OutdoorScreen extends ConsumerWidget {
             subtitle: spot.text.first.of(s),
             onTap: () => showOutdoorSpot(context, spot),
           ),
+        SceneAreaTile(
+          id: 'car',
+          icon: Icons.directions_car_outlined,
+          title: s.carSpot,
+          subtitle: s.carSpotSubtitle,
+          onTap: () => showCar(context),
+        ),
       ],
     );
   }
