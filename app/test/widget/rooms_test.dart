@@ -474,10 +474,11 @@ void main() {
     expect(kwh(), '2.690 kWh');
     await tester.tap(find.byKey(const ValueKey('unit-loose')));
     await tester.pumpAndSettle();
-    expect(find.text('2 srm'), findsOneWidget);
+    // Gleiche Holzmenge: 2 rm ≈ 3 srm.
+    expect(find.text('3 srm'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('wood-more')));
     await tester.pumpAndSettle();
-    expect(find.text('2,5 srm'), findsOneWidget);
+    expect(find.text('3,5 srm'), findsOneWidget);
 
     // Nasses Holz: Hinweis auf die 1. BImSchV.
     await tester.drag(
@@ -503,7 +504,82 @@ void main() {
     expect(find.text('Firewood calculator'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('unit-cord')));
     await tester.pumpAndSettle();
-    expect(find.text('2 cord'), findsOneWidget);
+    // 2 stacked m³ ≈ half a cord.
+    expect(find.text('0.5 cord'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Brennholz im Vorrat: Einheit wählbar, Menge wird umgerechnet', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-woodpile')));
+    await tester.pumpAndSettle();
+
+    // Standard: Raummeter, Plus zählt halbe Raummeter.
+    final plus = find.byTooltip('Brennholz für vorhandenen Kaminofen erhöhen');
+    await tester.scrollUntilVisible(plus, 300);
+    await tester.tap(plus);
+    await tester.tap(plus);
+    await tester.pumpAndSettle();
+    expect(quantityOf(c.read(inventoryProvider), 'firewood'), 1);
+    expect(find.text('Raummeter (Ster)'), findsWidgets);
+    expect(find.text('1 rm', findRichText: true), findsOneWidget);
+    expect(find.textContaining('Buche · reicht ca. 29 Tage'), findsOneWidget);
+
+    // Auf Kilogramm umstellen: 1 rm Buche ≈ 461 kg.
+    await tester.ensureVisible(find.byKey(const ValueKey('firewood-unit')));
+    await tester.tap(find.byKey(const ValueKey('firewood-unit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('firewood-unit-kilogram')).last);
+    await tester.pumpAndSettle();
+    expect(c.read(householdProvider).firewoodUnit.name, 'kilogram');
+    expect(quantityOf(c.read(inventoryProvider), 'firewood'), 461);
+    expect(find.text('Vorrat umgerechnet: 461 kg'), findsOneWidget);
+    expect(find.text('461 kg', findRichText: true), findsOneWidget);
+    // Gleiche Holzmenge, gleiche Reichweite.
+    expect(find.textContaining('reicht ca. 29 Tage'), findsOneWidget);
+    // Hinweis abwarten, er liegt über der Zeile.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(plus);
+    await tester.pumpAndSettle();
+    await tester.tap(plus);
+    await tester.pumpAndSettle();
+    expect(quantityOf(c.read(inventoryProvider), 'firewood'), 466);
+    expect(c.read(catalogProvider)!['firewood']!.unitFor(2), 'kg');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Brennholz-Rechner übernimmt Menge und Holzart in den Vorrat', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-woodpile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('wood-oak')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('unit-loose')));
+    await tester.tap(find.byKey(const ValueKey('unit-loose')));
+    await tester.pumpAndSettle();
+    final save = find.byKey(const ValueKey('wood-save-stock'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    final h = c.read(householdProvider);
+    expect(h.firewoodUnit.name, 'loose');
+    expect(h.firewoodSpecies.name, 'oak');
+    // 2 rm werden zu 3 srm (gleiche Holzmenge, auf halbe gerundet).
+    expect(quantityOf(c.read(inventoryProvider), 'firewood'), 3);
+    expect(
+      find.text('Brennholz-Vorrat: 3 Schüttraummeter Eiche'),
+      findsOneWidget,
+    );
+    expect(find.text('Schüttraummeter'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

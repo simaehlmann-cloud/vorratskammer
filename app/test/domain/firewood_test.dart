@@ -68,4 +68,50 @@ void main() {
     // 6-kW-Ofen, 8 h am Tag: 48 kWh/Tag bei 75 % Wirkungsgrad.
     expect(r.heatingDays(stoveKw: 6, hoursPerDay: 8), closeTo(29.4, 0.5));
   });
+
+  test('Kilogramm: Umrechnung hängt von Holzart ab und ist umkehrbar', () {
+    final kg = convertWood(
+      amount: 1,
+      from: WoodUnit.stacked,
+      to: WoodUnit.kilogram,
+      species: WoodSpecies.beech,
+    );
+    // 0,7 fm × 558 kg / (1 − 15,3 % Wasser) ≈ 461 kg.
+    expect(kg, closeTo(461, 1));
+    expect(
+      convertWood(
+        amount: kg,
+        from: WoodUnit.kilogram,
+        to: WoodUnit.stacked,
+        species: WoodSpecies.beech,
+      ),
+      closeTo(1, 1e-9),
+    );
+    // Fichte ist leichter: gleiche Kilos = mehr Raummeter.
+    expect(
+      convertWood(
+        amount: 461,
+        from: WoodUnit.kilogram,
+        to: WoodUnit.stacked,
+        species: WoodSpecies.spruce,
+      ),
+      greaterThan(1.4),
+    );
+    // Energie hängt am Gewicht, nicht an der Einheit.
+    final byKg = computeFirewood(
+      species: WoodSpecies.beech,
+      amount: kg,
+      unit: WoodUnit.kilogram,
+      moisture: stockMoisture,
+    );
+    final byRm = computeFirewood(
+      species: WoodSpecies.beech,
+      amount: 1,
+      unit: WoodUnit.stacked,
+      moisture: stockMoisture,
+    );
+    expect(byKg.kwh, closeTo(byRm.kwh, 1e-6));
+    expect(WoodUnit.kilogram.step, 5);
+    expect(WoodUnit.stacked.step, 0.5);
+  });
 }

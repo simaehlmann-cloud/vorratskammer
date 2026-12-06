@@ -1124,13 +1124,45 @@ class S {
     WoodUnit.loose => _t('Schüttraummeter', 'Loose m³'),
     WoodUnit.solid => _t('Festmeter', 'Solid m³'),
     WoodUnit.cord => _t('Cord (USA)', 'Cord'),
+    WoodUnit.kilogram => _t('Kilogramm', 'Kilograms'),
   };
   String woodUnitShort(WoodUnit u) => switch (u) {
     WoodUnit.stacked => _t('rm', 'stacked m³'),
     WoodUnit.loose => _t('srm', 'loose m³'),
     WoodUnit.solid => _t('fm', 'solid m³'),
     WoodUnit.cord => _t('Cord', 'cord'),
+    WoodUnit.kilogram => 'kg',
   };
+
+  /// Einheit als Wort für Vorratsliste, Chargen und PDF.
+  String woodUnitName(WoodUnit u, double n) => switch (u) {
+    WoodUnit.stacked => _t('Raummeter', 'stacked m³'),
+    WoodUnit.loose => _t('Schüttraummeter', 'loose m³'),
+    WoodUnit.solid => _t('Festmeter', 'solid m³'),
+    WoodUnit.cord => n == 1 ? 'cord' : 'cords',
+    WoodUnit.kilogram => 'kg',
+  };
+  String get firewoodUnitPick =>
+      _t('Einheit für Brennholz wählen', 'Choose the firewood unit');
+  String firewoodConverted(String amount) =>
+      _t('Vorrat umgerechnet: $amount', 'Stock converted: $amount');
+  String firewoodReach(String species, double days) => days < 1
+      ? _t(
+          '$species · reicht weniger als 1 Tag im Kaminofen',
+          '$species · lasts less than 1 day in a wood stove',
+        )
+      : _t(
+          '$species · reicht ca. ${int_(days.floorToDouble())} Tage im '
+              'Kaminofen',
+          '$species · lasts about ${int_(days.floorToDouble())} days in a '
+              'wood stove',
+        );
+  String get firewoodFromStock =>
+      _t('Startwerte aus deinem Vorrat.', 'Starting values from your stock.');
+  String get firewoodSaveStock =>
+      _t('Als meinen Vorrat übernehmen', 'Use as my stock');
+  String firewoodSaved(String amount) =>
+      _t('Brennholz-Vorrat: $amount', 'Firewood stock: $amount');
   String firewoodMoisture(String value) => _t(
     'Holzfeuchte laut Messgerät: $value',
     'Moisture reading on the meter: $value',

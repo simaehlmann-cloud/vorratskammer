@@ -18,11 +18,47 @@ class _FirewoodCalculatorState extends ConsumerState<FirewoodCalculator> {
   WoodSpecies _species = WoodSpecies.beech;
   WoodUnit? _unit;
   double _amount = 2;
-  double _moisture = 0.18;
-  double _stoveKw = 6;
+  double _moisture = stockMoisture;
+  double _stoveKw = typicalStoveKw;
+  bool _fromStock = false;
 
-  static const _hoursPerDay = 8.0;
-  static const _amountStep = 0.5;
+  static const _hoursPerDay = heatingHoursPerDay;
+
+  @override
+  void initState() {
+    super.initState();
+    // Mit dem eigenen Vorrat starten, wenn Brennholz erfasst ist.
+    final household = ref.read(householdProvider);
+    _species = household.firewoodSpecies;
+    final stock = quantityOf(ref.read(inventoryProvider), firewoodId);
+    if (stock > 0) {
+      _unit = household.firewoodUnit;
+      _amount = stock;
+      _fromStock = true;
+    }
+  }
+
+  /// Übernimmt Menge, Einheit und Holzart in den Vorrat.
+  void _saveAsStock(WoodUnit unit) {
+    ref
+        .read(householdProvider.notifier)
+        .update(
+          (h) => h.copyWith(firewoodUnit: unit, firewoodSpecies: _species),
+        );
+    ref.read(inventoryProvider.notifier).setTotal(firewoodId, _amount);
+    final s = ref.read(stringsProvider);
+    setState(() => _fromStock = true);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          s.firewoodSaved(
+            '${s.qty(_amount)} ${s.woodUnitName(unit, _amount)} '
+            '${_species.label.of(s)}',
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,9 +69,11 @@ class _FirewoodCalculatorState extends ConsumerState<FirewoodCalculator> {
       WoodUnit.stacked,
       WoodUnit.loose,
       WoodUnit.solid,
+      WoodUnit.kilogram,
       if (s.isEn) WoodUnit.cord,
     ];
-    final unit = _unit ?? (s.imperial ? WoodUnit.cord : WoodUnit.stacked);
+    final unit = _unit ?? ref.read(householdProvider).firewoodUnit;
+    final step = unit.step;
     final r = computeFirewood(
       species: _species,
       amount: _amount,
@@ -91,8 +129,8 @@ class _FirewoodCalculatorState extends ConsumerState<FirewoodCalculator> {
                 IconButton.outlined(
                   key: const ValueKey('wood-less'),
                   tooltip: s.firewoodLess,
-                  onPressed: _amount > _amountStep
-                      ? () => setState(() => _amount -= _amountStep)
+                  onPressed: _amount > step
+                      ? () => setState(() => _amount -= step)
                       : null,
                   icon: const Icon(Icons.remove),
                 ),
@@ -107,8 +145,8 @@ class _FirewoodCalculatorState extends ConsumerState<FirewoodCalculator> {
                 IconButton.outlined(
                   key: const ValueKey('wood-more'),
                   tooltip: s.firewoodMore,
-                  onPressed: _amount < 50
-                      ? () => setState(() => _amount += _amountStep)
+                  onPressed: _amount < (unit.isMass ? 5000 : 50)
+                      ? () => setState(() => _amount += step)
                       : null,
                   icon: const Icon(Icons.add),
                 ),
@@ -124,7 +162,21 @@ class _FirewoodCalculatorState extends ConsumerState<FirewoodCalculator> {
                     key: ValueKey('unit-${u.name}'),
                     label: Text(s.woodUnit(u)),
                     selected: u == unit,
-                    onSelected: (_) => setState(() => _unit = u),
+                    onSelected: (_) => setState(() {
+                      // Menge mitnehmen, damit es dieselbe Holzmenge bleibt.
+                      final converted = convertWood(
+                        amount: _amount,
+                        from: unit,
+                        to: u,
+                        species: _species,
+                        moisture: _moisture,
+                      );
+                      _amount = u.isMass
+                          ? (converted / 5).round() * 5.0
+                          : (converted / 0.5).round() * 0.5;
+                      if (_amount < u.step) _amount = u.step;
+                      _unit = u;
+                    }),
                   ),
               ],
             ),
@@ -199,7 +251,22 @@ class _FirewoodCalculatorState extends ConsumerState<FirewoodCalculator> {
               value: s.firewoodDaysValue(days),
               strong: true,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            if (_fromStock)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  s.firewoodFromStock,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            OutlinedButton.icon(
+              key: const ValueKey('wood-save-stock'),
+              onPressed: () => _saveAsStock(unit),
+              icon: const Icon(Icons.inventory_2_outlined),
+              label: Text(s.firewoodSaveStock),
+            ),
+            const SizedBox(height: 12),
             Text(s.firewoodNote, style: theme.textTheme.bodySmall),
           ],
         ),
