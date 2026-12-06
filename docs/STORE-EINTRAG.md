@@ -93,7 +93,7 @@ Erste Version von Vorratskammer. Viel Freude beim Planen, und schreib uns gern, 
 
 ## English
 
-**Name** (30): `Vorratskammer: Emergency Kit`
+**Name** (30): `Pantry Prep: Emergency Kit`
 
 **Subtitle** (30): `Emergency supplies made simple`
 
