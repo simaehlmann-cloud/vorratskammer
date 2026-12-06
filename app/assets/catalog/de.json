@@ -405,15 +405,14 @@
       "id": "firewood",
       "category": "energy",
       "name": "Brennholz für vorhandenen Kaminofen",
-      "unit": "Kiste",
-      "unitPlural": "Kisten",
+      "unit": "Raummeter",
       "optional": true,
       "note": "Nur sinnvoll, wenn ein Kamin- oder Kachelofen da ist. Die meisten Gas- und Ölheizungen brauchen Strom für Pumpe und Steuerung. CO-Melder dazu, regelmäßig lüften. Nie mit Grill, Heizpilz oder Campingkocher drinnen heizen.",
       "en": {
         "name": "Firewood for an existing wood stove",
-        "unit": "box",
+        "unit": "stacked m³",
         "note": "Only useful if you have a wood or tiled stove. Most gas and oil heating systems need power for pumps and controls. Add a CO detector and air the room regularly. Never heat indoors with a grill, patio heater or camping stove.",
-        "unitPlural": "boxes"
+        "unitPlural": "stacked m³"
       }
     },
     {

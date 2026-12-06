@@ -7,6 +7,7 @@ import '../../domain/scenarios/scenario.dart';
 import '../../state/providers.dart';
 import '../detail_card/category_info.dart';
 import '../detail_card/detail_sheet.dart';
+import '../shopping/shopping_list_screen.dart';
 
 /// Lücken bis zum Ziel, abgeleitet aus Ergebnis, Szenario und Bestand.
 final gapsProvider = Provider<List<Gap>>((ref) {
@@ -127,6 +128,15 @@ class _GapsCardState extends ConsumerState<GapsCard> {
                               style: theme.textTheme.bodySmall,
                             ),
                           ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                          child: TextButton.icon(
+                            key: const ValueKey('open-shopping-list'),
+                            icon: const Icon(Icons.shopping_cart_outlined),
+                            label: Text(s.shoppingOpen),
+                            onPressed: () => showShoppingList(context),
+                          ),
+                        ),
                       ],
                     ),
                   )

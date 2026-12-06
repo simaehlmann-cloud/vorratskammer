@@ -6,6 +6,7 @@ import '../batches/batch_editor.dart';
 import '../custom_items/custom_item_screen.dart';
 import '../../domain/inventory/batch.dart';
 import '../../domain/inventory/catalog.dart';
+import '../../domain/outdoor/firewood.dart';
 import '../../domain/scenarios/scenario.dart';
 import '../../state/providers.dart';
 
@@ -34,6 +35,21 @@ class ItemRow extends ConsumerWidget {
       if (item.optional) s.optionalTag,
     ];
     final info = item.note == null ? null : _InfoButton(item: item);
+    final isWood = item.id == firewoodId && !item.isCustom;
+    final household = ref.watch(householdProvider);
+    final step = isWood ? household.firewoodUnit.step : 1.0;
+    if (isWood && qty > 0) {
+      notes.add(
+        s.firewoodReach(
+          household.firewoodSpecies.label.of(s),
+          stockHeatingDays(
+            amount: qty,
+            unit: household.firewoodUnit,
+            species: household.firewoodSpecies,
+          ),
+        ),
+      );
+    }
 
     final blackoutBlocked =
         scenario == Scenario.blackout &&
@@ -66,14 +82,21 @@ class ItemRow extends ConsumerWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       leading: _StatusDot(status: status, blocked: blackoutBlocked),
       title: Text(item.name),
-      subtitle: Text(
-        [
-          ...notes,
-          if (status == BestBeforeStatus.expired) s.expired,
-          if (status == BestBeforeStatus.soon) s.expiresSoon,
-          if (blackoutBlocked) s.unusableWithoutStove,
-        ].join(' · '),
-        style: theme.textTheme.bodySmall,
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            [
+              ...notes,
+              if (status == BestBeforeStatus.expired) s.expired,
+              if (status == BestBeforeStatus.soon) s.expiresSoon,
+              if (blackoutBlocked) s.unusableWithoutStove,
+            ].join(' · '),
+            style: theme.textTheme.bodySmall,
+          ),
+          if (isWood) _WoodUnitPicker(unit: household.firewoodUnit),
+        ],
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -81,24 +104,128 @@ class ItemRow extends ConsumerWidget {
           ?info,
           IconButton(
             tooltip: s.decrease(item.name),
-            onPressed: qty > 0 ? () => notifier.adjust(item.id, -1) : null,
+            onPressed: qty > 0 ? () => notifier.adjust(item.id, -step) : null,
             icon: const Icon(Icons.remove_circle_outline),
           ),
           SizedBox(
-            width: 32,
-            child: Text(
-              s.qty(qty),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium,
-              semanticsLabel: '${s.qty(qty)} ${item.unitFor(qty)}',
+            width: isWood ? 60 : 32,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                TextSpan(
+                  text: s.qty(qty),
+                  children: [
+                    // Brennholz: Einheit direkt an der Zahl (rm, srm, fm, kg).
+                    if (isWood)
+                      TextSpan(
+                        text: ' ${s.woodUnitShort(household.firewoodUnit)}',
+                        style: theme.textTheme.labelSmall,
+                      ),
+                  ],
+                ),
+                key: const ValueKey('item-qty'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium,
+                semanticsLabel: '${s.qty(qty)} ${item.unitFor(qty)}',
+              ),
             ),
           ),
           IconButton(
             tooltip: s.increase(item.name),
-            onPressed: () => notifier.adjust(item.id, 1),
+            onPressed: () => notifier.adjust(item.id, step),
             icon: const Icon(Icons.add_circle_outline),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Einheit des Brennholz-Vorrats. Beim Wechsel wird die vorhandene Menge
+/// umgerechnet, damit es dieselbe Holzmenge bleibt.
+class _WoodUnitPicker extends ConsumerWidget {
+  const _WoodUnitPicker({required this.unit});
+
+  final WoodUnit unit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final units = [
+      WoodUnit.stacked,
+      WoodUnit.loose,
+      WoodUnit.solid,
+      WoodUnit.kilogram,
+      if (s.isEn) WoodUnit.cord,
+    ];
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: PopupMenuButton<WoodUnit>(
+        key: const ValueKey('firewood-unit'),
+        tooltip: s.firewoodUnitPick,
+        initialValue: unit,
+        onSelected: (to) => changeFirewoodUnit(context, ref, to),
+        itemBuilder: (_) => [
+          for (final u in units)
+            PopupMenuItem(
+              key: ValueKey('firewood-unit-${u.name}'),
+              value: u,
+              child: Text(s.woodUnit(u)),
+            ),
+        ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  s.woodUnit(unit),
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(color: Theme.of(context).colorScheme.primary),
+                ),
+              ),
+              Icon(
+                Icons.arrow_drop_down,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Stellt die Brennholz-Einheit um und rechnet den Vorrat um.
+void changeFirewoodUnit(BuildContext context, WidgetRef ref, WoodUnit to) {
+  final household = ref.read(householdProvider);
+  final from = household.firewoodUnit;
+  if (from == to) return;
+  final species = household.firewoodSpecies;
+  final round = to.isMass ? 1.0 : 0.1;
+  ref
+      .read(inventoryProvider.notifier)
+      .convert(
+        firewoodId,
+        (q) =>
+            (convertWood(amount: q, from: from, to: to, species: species) /
+                    round)
+                .round() *
+            round,
+      );
+  ref
+      .read(householdProvider.notifier)
+      .update((h) => h.copyWith(firewoodUnit: to));
+  final total = quantityOf(ref.read(inventoryProvider), firewoodId);
+  if (total > 0) {
+    final s = ref.read(stringsProvider);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          s.firewoodConverted('${s.qty(total)} ${s.woodUnitName(to, total)}'),
+        ),
       ),
     );
   }

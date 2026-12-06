@@ -117,6 +117,22 @@ void main() {
         expect(r.note?.de, contains('Waldbrand'), reason: r.id);
         expect(r.note?.en, contains('burn ban'), reason: r.id);
       }
+      // Feuer-Rezepte sind nach Kochgeschirr sortiert, jedes kommt vor.
+      final fire = recipes.where((r) => r.kind == RecipeKind.campfire);
+      for (final r in fire) {
+        expect(r.vessel, isNotNull, reason: r.id);
+      }
+      for (final v in Vessel.values) {
+        expect(
+          fire.where((r) => r.vessel == v).length,
+          greaterThanOrEqualTo(3),
+        );
+      }
+      // Nur Feuer-Rezepte haben ein Kochgeschirr.
+      for (final r in recipes.where((r) => r.kind != RecipeKind.campfire)) {
+        expect(r.vessel, isNull, reason: r.id);
+        expect(r.dutchOven, isNull, reason: r.id);
+      }
       // Campingkocher drinnen: Hinweis auf Kohlenmonoxid.
       expect(recipeById('lentil_stew').note!.de, contains('Kohlenmonoxid'));
       expect(recipeById('haybox_rice').note!.de, contains('Bacillus cereus'));
@@ -130,6 +146,21 @@ void main() {
         recipeById('stick_bread').kcalPerPortion,
         closeTo((1700 + 22.4 + 20 + 264) / 10, 0.01),
       );
+    });
+
+    test('mehr Rezepte: Dutch Oven, Kessel, Vorrat', () {
+      expect(recipes.length, greaterThanOrEqualTo(28));
+      // 500 g Erbsen à 340, 500 g Kartoffeln à 77, 200 g Möhren à 36,
+      // 100 g Zwiebel à 40, 20 g Öl à 880 auf 6 Teller.
+      expect(
+        recipeById('kettle_pea_soup').kcalPerPortion,
+        closeTo((1700 + 385 + 72 + 40 + 176) / 6, 0.01),
+      );
+      // Trockenrezepte ohne Wasserbad, Suppe im Glas mit Kohlenmonoxid-Hinweis.
+      expect(recipeById('fruit_leather').method, PreserveMethod.dry);
+      expect(recipeById('fruit_leather').canning, isNull);
+      expect(recipeById('soup_in_jar').note!.de, contains('Kohlenmonoxid'));
+      expect(recipeById('crispbread').kind, RecipeKind.bar);
     });
 
     test('Rezepte mit Honig warnen vor Honig für Babys', () {

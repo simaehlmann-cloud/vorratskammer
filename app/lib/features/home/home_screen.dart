@@ -13,6 +13,7 @@ import '../custom_items/custom_item_screen.dart';
 import '../legal/about_app_screen.dart';
 import '../gaps/gaps_card.dart';
 import '../export_pdf/pdf_export.dart';
+import '../shopping/shopping_list_screen.dart';
 import '../household/household_sheet.dart';
 import '../kitchen/kitchen_screen.dart';
 import '../medicine/medicine_cabinet_screen.dart';
@@ -35,7 +36,7 @@ enum _Menu {
   reminders,
   sync,
   pro,
-  shoppingPdf,
+  shopping,
   inventoryPdf,
   about,
   demo,
@@ -87,8 +88,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         await showSyncSheet(context);
       case _Menu.pro:
         await showProSheet(context);
-      case _Menu.shoppingPdf:
-        await exportPdf(context, ref, PdfKind.shopping);
+      case _Menu.shopping:
+        await showShoppingList(context);
       case _Menu.inventoryPdf:
         await exportPdf(context, ref, PdfKind.inventory);
       case _Menu.about:
@@ -180,8 +181,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 PopupMenuItem(value: _Menu.sync, child: Text(s.menuSync)),
                 PopupMenuItem(value: _Menu.pro, child: Text(s.menuPro)),
                 PopupMenuItem(
-                  value: _Menu.shoppingPdf,
-                  child: Text(s.menuShoppingPdf),
+                  value: _Menu.shopping,
+                  child: Text(s.shoppingList),
                 ),
                 PopupMenuItem(
                   value: _Menu.inventoryPdf,

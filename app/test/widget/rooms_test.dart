@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vorratskammer/data/open_food_facts/off_client.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
+import 'package:vorratskammer/features/outdoor/dutch_oven_calculator.dart';
 import 'package:vorratskammer/l10n/strings.dart';
 import 'package:vorratskammer/main.dart';
 import 'package:vorratskammer/state/providers.dart';
@@ -169,6 +170,99 @@ void main() {
     await tester.tap(find.byTooltip('Gasgrill (nur im Freien) erhöhen'));
     await tester.pumpAndSettle();
     expect(quantityOf(c.read(inventoryProvider), 'gas_grill'), 1);
+  });
+
+  testWidgets('Feuerstelle: Rezepte nach Kochgeschirr, Briketts und Uhr', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 12, 6, 12);
+    DutchOvenCalculator.now = () => now;
+    addTearDown(() => DutchOvenCalculator.now = DateTime.now);
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-fire')));
+    await tester.pumpAndSettle();
+
+    // Filter: nur Kessel-Rezepte.
+    await tester.tap(find.byKey(const ValueKey('vessel-kettle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Erbsensuppe aus dem Kessel'), findsOneWidget);
+    expect(find.text('Stockbrot'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('vessel-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('Stockbrot'), findsOneWidget);
+
+    // Rechner an der Feuerstelle: 12 Zoll, 180 °C, Backen = 16 + 8.
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('do-total')),
+      300,
+    );
+    expect(find.text('Zusammen 24 Briketts'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('do-size-14')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('do-size-14')));
+    await tester.pumpAndSettle();
+    expect(find.text('Zusammen 28 Briketts'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('do-mode-fry')));
+    await tester.tap(find.byKey(const ValueKey('do-mode-fry')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('do-top'))).data,
+      '0 Briketts',
+    );
+    // Hoch- und wieder runterscrollen: die Auswahl bleibt erhalten.
+    await tester.scrollUntilVisible(find.text('Stockbrot'), -300);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('do-total')),
+      300,
+    );
+    expect(find.text('Zusammen 28 Briketts'), findsOneWidget);
+
+    // Rezept mit Dutch-Oven-Hitze: Rechner vorbelegt, Uhr meldet Drehen.
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('recipe-dutch_oven_potatoes')),
+      -300,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('recipe-dutch_oven_potatoes')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recipe-dutch_oven_potatoes')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('do-startstop')),
+      300,
+    );
+    // 190 °C, Schmoren: 24 + 1 = 25 Briketts, 13 oben (gerundet), 12 unten.
+    expect(find.text('Zusammen 25 Briketts'), findsOneWidget);
+    expect(find.text('60 Min.'), findsOneWidget);
+    expect(find.text('60:00'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('do-reset')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('do-startstop')));
+    await tester.pump();
+    now = now.add(const Duration(minutes: 15, seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const ValueKey('do-alert')), findsOneWidget);
+    expect(find.textContaining('Vierteldrehung'), findsOneWidget);
+    expect(find.text('44:59'), findsOneWidget);
+    // Pause hält die Uhr an, auch wenn Zeit vergeht.
+    await tester.tap(find.byKey(const ValueKey('do-startstop')));
+    await tester.pump();
+    now = now.add(const Duration(minutes: 10));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('44:59'), findsOneWidget);
+    // Weiter bis zum Ende: „Fertig?“ und die Uhr steht.
+    await tester.tap(find.byKey(const ValueKey('do-startstop')));
+    await tester.pump();
+    now = now.add(const Duration(minutes: 46));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Fertig?'), findsOneWidget);
+    expect(find.text('00:00'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('do-reset')));
+    await tester.pump();
+    expect(find.text('60:00'), findsOneWidget);
   });
 
   testWidgets('Hausapotheke öffnet sich, Gegenstände zeigen Infos', (
@@ -555,10 +649,11 @@ void main() {
     expect(kwh(), '2.690 kWh');
     await tester.tap(find.byKey(const ValueKey('unit-loose')));
     await tester.pumpAndSettle();
-    expect(find.text('2 srm'), findsOneWidget);
+    // Gleiche Holzmenge: 2 rm ≈ 3 srm.
+    expect(find.text('3 srm'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('wood-more')));
     await tester.pumpAndSettle();
-    expect(find.text('2,5 srm'), findsOneWidget);
+    expect(find.text('3,5 srm'), findsOneWidget);
 
     // Nasses Holz: Hinweis auf die 1. BImSchV.
     await tester.drag(
@@ -584,7 +679,82 @@ void main() {
     expect(find.text('Firewood calculator'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('unit-cord')));
     await tester.pumpAndSettle();
-    expect(find.text('2 cord'), findsOneWidget);
+    // 2 stacked m³ ≈ half a cord.
+    expect(find.text('0.5 cord'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Brennholz im Vorrat: Einheit wählbar, Menge wird umgerechnet', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-woodpile')));
+    await tester.pumpAndSettle();
+
+    // Standard: Raummeter, Plus zählt halbe Raummeter.
+    final plus = find.byTooltip('Brennholz für vorhandenen Kaminofen erhöhen');
+    await tester.scrollUntilVisible(plus, 300);
+    await tester.tap(plus);
+    await tester.tap(plus);
+    await tester.pumpAndSettle();
+    expect(quantityOf(c.read(inventoryProvider), 'firewood'), 1);
+    expect(find.text('Raummeter (Ster)'), findsWidgets);
+    expect(find.text('1 rm', findRichText: true), findsOneWidget);
+    expect(find.textContaining('Buche · reicht ca. 29 Tage'), findsOneWidget);
+
+    // Auf Kilogramm umstellen: 1 rm Buche ≈ 461 kg.
+    await tester.ensureVisible(find.byKey(const ValueKey('firewood-unit')));
+    await tester.tap(find.byKey(const ValueKey('firewood-unit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('firewood-unit-kilogram')).last);
+    await tester.pumpAndSettle();
+    expect(c.read(householdProvider).firewoodUnit.name, 'kilogram');
+    expect(quantityOf(c.read(inventoryProvider), 'firewood'), 461);
+    expect(find.text('Vorrat umgerechnet: 461 kg'), findsOneWidget);
+    expect(find.text('461 kg', findRichText: true), findsOneWidget);
+    // Gleiche Holzmenge, gleiche Reichweite.
+    expect(find.textContaining('reicht ca. 29 Tage'), findsOneWidget);
+    // Hinweis abwarten, er liegt über der Zeile.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(plus);
+    await tester.pumpAndSettle();
+    await tester.tap(plus);
+    await tester.pumpAndSettle();
+    expect(quantityOf(c.read(inventoryProvider), 'firewood'), 466);
+    expect(c.read(catalogProvider)!['firewood']!.unitFor(2), 'kg');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Brennholz-Rechner übernimmt Menge und Holzart in den Vorrat', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-woodpile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('wood-oak')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('unit-loose')));
+    await tester.tap(find.byKey(const ValueKey('unit-loose')));
+    await tester.pumpAndSettle();
+    final save = find.byKey(const ValueKey('wood-save-stock'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    final h = c.read(householdProvider);
+    expect(h.firewoodUnit.name, 'loose');
+    expect(h.firewoodSpecies.name, 'oak');
+    // 2 rm werden zu 3 srm (gleiche Holzmenge, auf halbe gerundet).
+    expect(quantityOf(c.read(inventoryProvider), 'firewood'), 3);
+    expect(
+      find.text('Brennholz-Vorrat: 3 Schüttraummeter Eiche'),
+      findsOneWidget,
+    );
+    expect(find.text('Schüttraummeter'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

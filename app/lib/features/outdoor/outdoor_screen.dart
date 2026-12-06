@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/handson/hands_on.dart';
+import '../../domain/kitchen/recipe.dart';
 import '../../domain/kitchen/recipes.dart';
+import '../../l10n/strings.dart';
 import '../../domain/outdoor/outdoor_guide.dart';
 import '../../state/providers.dart';
 import '../common/guide_icons.dart';
@@ -12,6 +14,7 @@ import '../kitchen/kitchen_screen.dart';
 import '../scene/scene_layouts.dart';
 import '../scene/scene_room.dart';
 import 'car_screen.dart';
+import 'dutch_oven_calculator.dart';
 import 'firewood_calculator.dart';
 
 Future<void> showOutdoor(BuildContext context) =>
@@ -97,6 +100,16 @@ class OutdoorSpotScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Text(text, style: theme.textTheme.titleLarge),
     );
+    final items = [
+      if (catalog != null && spot.catalogIds.isNotEmpty) ...[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(s.outdoorEdit, style: theme.textTheme.labelLarge),
+        ),
+        for (final id in spot.catalogIds)
+          if (catalog[id] case final item?) ItemRow(item: item),
+      ],
+    ];
     return Scaffold(
       appBar: AppBar(title: Text(spot.title.of(s))),
       body: ListView(
@@ -111,14 +124,16 @@ class OutdoorSpotScreen extends ConsumerWidget {
           if (spot.firewoodCalculator) ...[
             const SizedBox(height: 8),
             const FirewoodCalculator(),
+            // Vorrat gleich unter dem Rechner, der ihn übernehmen kann.
+            ...items,
           ],
           if (kind != null) ...[
             heading(s.outdoorRecipes),
-            for (final r in recipes.where((r) => r.kind == kind))
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: RecipeCard(recipe: r, s: s),
-              ),
+            _RecipeList(kind: kind, s: s),
+          ],
+          if (spot.dutchOvenCalculator) ...[
+            const SizedBox(height: 8),
+            const DutchOvenCalculator(),
           ],
           if (spot.handsOn.isNotEmpty) ...[
             heading(HandsOnTexts.title.of(s)),
@@ -136,16 +151,76 @@ class OutdoorSpotScreen extends ConsumerWidget {
                 child: GuideSectionView(section: section, s: s),
               ),
           ],
-          if (catalog != null && spot.catalogIds.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Text(s.outdoorEdit, style: theme.textTheme.labelLarge),
-            ),
-            for (final id in spot.catalogIds)
-              if (catalog[id] case final item?) ItemRow(item: item),
-          ],
+          if (!spot.firewoodCalculator) ...items,
         ],
       ),
+    );
+  }
+}
+
+/// Rezepte eines Platzes; bei Feuer-Rezepten mit Filter nach Kochgeschirr
+/// (Dutch Oven, Kessel, Pfanne und Stock).
+class _RecipeList extends StatefulWidget {
+  const _RecipeList({required this.kind, required this.s});
+
+  final RecipeKind kind;
+  final S s;
+
+  @override
+  State<_RecipeList> createState() => _RecipeListState();
+}
+
+class _RecipeListState extends State<_RecipeList> {
+  Vessel? _vessel;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.s;
+    // Nach Kochgeschirr geordnet (Pfanne und Stock, Dutch Oven, Kessel),
+    // innerhalb in der Reihenfolge der Rezeptliste.
+    final ofKind = recipes.where((r) => r.kind == widget.kind);
+    final all = [
+      for (final v in Vessel.values) ...ofKind.where((r) => r.vessel == v),
+      ...ofKind.where((r) => r.vessel == null),
+    ];
+    final vessels = Vessel.values
+        .where((v) => all.any((r) => r.vessel == v))
+        .toList();
+    final shown = _vessel == null
+        ? all
+        : all.where((r) => r.vessel == _vessel).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (vessels.length > 1)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                ChoiceChip(
+                  key: const ValueKey('vessel-all'),
+                  label: Text(s.outdoorVesselAll),
+                  selected: _vessel == null,
+                  onSelected: (_) => setState(() => _vessel = null),
+                ),
+                for (final v in vessels)
+                  ChoiceChip(
+                    key: ValueKey('vessel-${v.name}'),
+                    label: Text(s.vessel(v)),
+                    selected: _vessel == v,
+                    onSelected: (_) => setState(() => _vessel = v),
+                  ),
+              ],
+            ),
+          ),
+        for (final r in shown)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: RecipeCard(recipe: r, s: s),
+          ),
+      ],
     );
   }
 }
