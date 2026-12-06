@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/handson/hands_on.dart';
 import '../../domain/outdoor/forest_guide.dart';
 import '../../state/providers.dart';
 import '../common/guide_icons.dart';
+import '../handson/hands_on_screen.dart';
 import '../scene/scene_layouts.dart';
 import '../scene/scene_room.dart';
 import 'outdoor_screen.dart';
@@ -70,6 +72,15 @@ class ForestScreen extends ConsumerWidget {
       footer: [
         Padding(
           padding: const EdgeInsets.only(top: 16),
+          child: FilledButton.tonalIcon(
+            key: const ValueKey('forest-hands-on'),
+            onPressed: () => showHandsOn(context),
+            icon: const Icon(Icons.back_hand_outlined),
+            label: Text(HandsOnTexts.openAll.of(s)),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
           child: OutlinedButton.icon(
             key: const ValueKey('forest-back'),
             onPressed: back,

@@ -16,6 +16,7 @@ class OutdoorSpot {
     this.sections = const [],
     this.recipeKind,
     this.firewoodCalculator = false,
+    this.handsOn = const [],
   });
 
   final String id;
@@ -34,6 +35,9 @@ class OutdoorSpot {
 
   /// Zeigt den Brennholz-Rechner (Holzunterstand).
   final bool firewoodCalculator;
+
+  /// Mitmach-Anleitungen zu diesem Platz (IDs aus hands_on.dart).
+  final List<String> handsOn;
 }
 
 const outdoorIntro = Bi(

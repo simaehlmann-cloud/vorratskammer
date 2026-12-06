@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/handson/hands_on.dart';
 import '../../domain/kitchen/recipes.dart';
 import '../../domain/outdoor/outdoor_guide.dart';
 import '../../state/providers.dart';
 import '../common/guide_icons.dart';
 import '../detail_card/item_row.dart';
+import '../handson/hands_on_screen.dart';
 import '../kitchen/kitchen_screen.dart';
 import '../scene/scene_layouts.dart';
 import '../scene/scene_room.dart';
@@ -116,6 +118,14 @@ class OutdoorSpotScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: RecipeCard(recipe: r, s: s),
+              ),
+          ],
+          if (spot.handsOn.isNotEmpty) ...[
+            heading(HandsOnTexts.title.of(s)),
+            for (final id in spot.handsOn)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: HandsOnTile(guide: handsOnById(id), s: s),
               ),
           ],
           if (spot.sections.isNotEmpty) ...[
