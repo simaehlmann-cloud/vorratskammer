@@ -6,6 +6,7 @@ import '../../domain/handson/knots.dart';
 import '../../domain/handson/rope.dart';
 import '../../state/providers.dart';
 import 'rope_painter.dart';
+import 'step_player.dart';
 
 Future<void> showKnots(BuildContext context) =>
     Navigator.of(context)
@@ -154,35 +155,31 @@ class _KnotScreenState extends ConsumerState<KnotScreen>
     final n = k.steps.length;
     final finished = _step == n - 1;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(k.title.of(s))),
-      body: ListView(
-        key: ValueKey('knot-screen-${k.id}'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+    return ExerciseScaffold(
+      title: k.title.of(s),
+      bodyKey: ValueKey('knot-screen-${k.id}'),
+      info: [
+        ...infoSection(context, HandsOnTexts.useFor.of(s), k.use.of(s)),
+        ...infoSection(context, HandsOnTexts.check.of(s), k.check.of(s)),
+        ...infoSection(context, null, HandsOnTexts.knotsIntro.of(s)),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(HandsOnTexts.useFor.of(s), style: theme.textTheme.labelLarge),
-          const SizedBox(height: 4),
-          Text(k.use.of(s)),
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
-              color: _paper(dark),
-              child: AspectRatio(
-                aspectRatio: 100 / k.scene.height,
-                child: Semantics(
-                  label: _step < 0 ? k.title.of(s) : k.steps[_step].text.of(s),
-                  child: AnimatedBuilder(
-                    animation: _anim,
-                    builder: (_, _) => CustomPaint(
-                      key: const ValueKey('knot-canvas'),
-                      painter: RopePainter(
-                        scene: k.scene,
-                        progress: _progress,
-                        dark: dark,
-                        showTip: !_preview,
-                      ),
-                    ),
+          ExercisePicture(
+            aspectRatio: 100 / k.scene.height,
+            background: _paper(dark),
+            child: Semantics(
+              label: _step < 0 ? k.title.of(s) : k.steps[_step].text.of(s),
+              child: AnimatedBuilder(
+                animation: _anim,
+                builder: (_, _) => CustomPaint(
+                  key: const ValueKey('knot-canvas'),
+                  painter: RopePainter(
+                    scene: k.scene,
+                    progress: _progress,
+                    dark: dark,
+                    showTip: !_preview,
                   ),
                 ),
               ),
@@ -215,12 +212,14 @@ class _KnotScreenState extends ConsumerState<KnotScreen>
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: scheme.secondaryContainer,
+                color: finished
+                    ? scheme.primaryContainer
+                    : scheme.secondaryContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: _step < 0
                   ? Text(
-                      HandsOnTexts.knotsIntro.of(s),
+                      k.use.of(s),
                       style: TextStyle(color: scheme.onSecondaryContainer),
                     )
                   : Column(
@@ -239,6 +238,26 @@ class _KnotScreenState extends ConsumerState<KnotScreen>
                             color: scheme.onSecondaryContainer,
                           ),
                         ),
+                        if (finished) ...[
+                          const SizedBox(height: 8),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.check_circle,
+                                size: 18,
+                                color: scheme.primary,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  k.check.of(s),
+                                  key: const ValueKey('knot-check'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
             ),
@@ -275,21 +294,6 @@ class _KnotScreenState extends ConsumerState<KnotScreen>
                 ),
             ],
           ),
-          if (finished) ...[
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Icon(Icons.check_circle, color: scheme.primary),
-                const SizedBox(width: 8),
-                Text(
-                  HandsOnTexts.check.of(s),
-                  style: theme.textTheme.titleMedium,
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(k.check.of(s), key: const ValueKey('knot-check')),
-          ],
         ],
       ),
     );

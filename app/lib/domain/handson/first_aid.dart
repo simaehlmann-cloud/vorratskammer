@@ -65,13 +65,17 @@ abstract final class FirstAidTexts {
   ];
   static const trainerTitle = Bi('Takt-Trainer', 'Rhythm trainer');
   static const trainerHint = Bi(
-    'Drück im Takt der Hände auf den Knopf. Ein Kissen auf dem Tisch macht '
-        'es echter. Ein Lied im richtigen Takt: „Stayin’ Alive“ von den Bee Gees.',
-    'Tap the button along with the hands. A cushion on the table makes it '
-        'more real. A song with the right beat: “Stayin’ Alive” by the Bee '
-        'Gees.',
+    'Tippe unten auf den roten Knopf, jedes Mal wenn die Hände im Bild nach '
+        'unten drücken und der Knopf aufleuchtet. Ziel: 100 bis 120 Mal pro '
+        'Minute. „Stayin’ Alive“ von den Bee Gees hat genau diesen Takt.',
+    'Tap the red button below every time the hands in the picture push down '
+        'and the button lights up. Aim for 100 to 120 times a minute. '
+        '“Stayin’ Alive” by the Bee Gees has exactly this beat.',
   );
-  static const press = Bi('Drücken', 'Press');
+  static const press = Bi('Hier im Takt tippen', 'Tap here to the beat');
+  static const tabTrainer = Bi('Takt üben', 'Practise rhythm');
+  static const tabSteps = Bi('Ablauf', 'What to do');
+  static const tabRecovery = Bi('Seitenlage', 'Recovery');
   static Bi count(int n) => Bi('$n Mal gedrückt', '$n compressions');
   static Bi rate(int r) =>
       Bi('Dein Takt: $r pro Minute', 'Your rate: $r per minute');
