@@ -281,6 +281,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Hausapotheke'), findsOneWidget);
     expect(find.byTooltip('Schrank schließen'), findsOneWidget);
+    // Hinweis gleich oben: ersetzt keine ärztliche Beratung, Notruf 112.
+    expect(
+      find
+          .textContaining(
+            'Ersetzt keine ärztliche Beratung. Im Notfall sofort 112',
+            findRichText: true,
+          )
+          .hitTestable(),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const ValueKey('cabinet-thermometer')));
     await tester.pumpAndSettle();
@@ -304,6 +314,8 @@ void main() {
     await tester.tap(find.byKey(const Key('cabinet-stock')));
     await tester.pumpAndSettle();
     expect(find.text('Erste-Hilfe-Set'), findsOneWidget);
+    // Auch die Detailkarte der Hausapotheke trägt den Hinweis.
+    expect(find.byKey(const ValueKey('health-notice')), findsNWidgets(2));
   });
 
   testWidgets('Küche, Draußen und Hausapotheke auch über das Menü', (
@@ -669,6 +681,13 @@ void main() {
 
     // Erste Hilfe: Takt-Trainer misst 110 pro Minute.
     await open('first_aid');
+    expect(
+      find.textContaining(
+        'Ersetzt keinen Erste-Hilfe-Kurs',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
     // Der Takt-Trainer füllt den ersten Reiter, ohne Scrollen.
     expect(
       find.byKey(const ValueKey('cpr-press')).hitTestable(),

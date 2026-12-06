@@ -8,6 +8,8 @@ import '../../domain/inventory/catalog.dart';
 import '../../state/providers.dart';
 import '../../domain/inventory/custom_item.dart';
 import '../custom_items/custom_item_screen.dart';
+import '../../domain/medicine/health_notice.dart';
+import '../common/health_notice.dart';
 import '../pro/pro_sheet.dart';
 import 'category_info.dart';
 import 'item_row.dart';
@@ -101,6 +103,11 @@ class CategoryDetail extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (category == Category.health)
+                const HealthNotice(
+                  kind: HealthNoticeKind.medicine,
+                  margin: EdgeInsets.only(top: 8),
+                ),
             ],
           ),
         ),

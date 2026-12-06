@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/handson/first_aid.dart';
+import '../common/health_notice.dart';
 import '../../domain/handson/hands_on.dart';
 import '../../l10n/bi.dart';
 import '../../state/providers.dart';
@@ -18,6 +19,10 @@ Future<void> showFirstAid(BuildContext context) =>
 /// Notruf als Karten zum Aufklappen und die stabile Seitenlage.
 class FirstAidScreen extends ConsumerWidget {
   const FirstAidScreen({super.key});
+
+  /// Unter dieser Höhe (Platz unter den Reitern) steht der
+  /// Gesundheitshinweis in einer Zeile.
+  static const compactBelow = 560.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,50 +69,76 @@ class FirstAidScreen extends ConsumerWidget {
             ],
           ),
         ),
-        body: TabBarView(
-          key: const ValueKey('first-aid'),
-          children: [
-            const SafeArea(
-              top: false,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: CprTrainer(),
+        // Der Hinweis steht über allen drei Reitern und scrollt nicht mit,
+        // so ist er auch beim Takt-Trainer im Vollbild immer zu sehen.
+        body: LayoutBuilder(
+          builder: (context, box) => Column(
+            children: [
+              SafeArea(
+                top: false,
+                bottom: false,
+                // Wenig Höhe (kleines Handy, quer): eine Zeile, damit der
+                // Takt-Trainer weiter ohne Scrollen passt.
+                child: HealthNotice(
+                  compact: box.maxHeight < compactBelow,
+                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                ),
               ),
-            ),
-            ListView(
-              key: const ValueKey('first-aid-steps'),
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-              children: [
-                heading(FirstAidTexts.cprTitle),
-                for (final (i, step) in FirstAidTexts.cprSteps.indexed)
-                  _NumberedRow(n: i + 1, text: step.of(s)),
-                heading(FirstAidTexts.callTitle),
-                Text(FirstAidTexts.callIntro.of(s)),
-                const SizedBox(height: 8),
-                for (final (id, q, a) in FirstAidTexts.callQuestions)
-                  Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ExpansionTile(
-                      key: ValueKey('call-$id'),
-                      leading: const Icon(Icons.phone_in_talk_outlined),
-                      title: Text(q.of(s)),
-                      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      expandedAlignment: Alignment.centerLeft,
-                      children: [Text(a.of(s))],
+              Expanded(
+                child: TabBarView(
+                  key: const ValueKey('first-aid'),
+                  children: [
+                    const SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                        child: CprTrainer(),
+                      ),
                     ),
-                  ),
-              ],
-            ),
-            ListView(
-              key: const ValueKey('first-aid-recovery'),
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-              children: [
-                heading(FirstAidTexts.recoveryTitle),
-                for (final (i, step) in FirstAidTexts.recoverySteps.indexed)
-                  _NumberedRow(n: i + 1, text: step.of(s)),
-              ],
-            ),
-          ],
+                    ListView(
+                      key: const ValueKey('first-aid-steps'),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                      children: [
+                        heading(FirstAidTexts.cprTitle),
+                        for (final (i, step) in FirstAidTexts.cprSteps.indexed)
+                          _NumberedRow(n: i + 1, text: step.of(s)),
+                        heading(FirstAidTexts.callTitle),
+                        Text(FirstAidTexts.callIntro.of(s)),
+                        const SizedBox(height: 8),
+                        for (final (id, q, a) in FirstAidTexts.callQuestions)
+                          Card(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            child: ExpansionTile(
+                              key: ValueKey('call-$id'),
+                              leading: const Icon(Icons.phone_in_talk_outlined),
+                              title: Text(q.of(s)),
+                              childrenPadding: const EdgeInsets.fromLTRB(
+                                16,
+                                0,
+                                16,
+                                12,
+                              ),
+                              expandedAlignment: Alignment.centerLeft,
+                              children: [Text(a.of(s))],
+                            ),
+                          ),
+                      ],
+                    ),
+                    ListView(
+                      key: const ValueKey('first-aid-recovery'),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                      children: [
+                        heading(FirstAidTexts.recoveryTitle),
+                        for (final (i, step)
+                            in FirstAidTexts.recoverySteps.indexed)
+                          _NumberedRow(n: i + 1, text: step.of(s)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

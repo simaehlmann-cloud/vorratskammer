@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/inventory/catalog.dart';
 import '../../domain/medicine/medicine_cabinet.dart';
 import '../../state/providers.dart';
+import '../../domain/medicine/health_notice.dart';
 import '../common/guide_icons.dart';
+import '../common/health_notice.dart';
 import '../detail_card/detail_sheet.dart';
 
 Future<void> showMedicineCabinet(BuildContext context) => Navigator.of(
@@ -84,6 +86,10 @@ class _MedicineCabinetScreenState extends ConsumerState<MedicineCabinetScreen>
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
+          const HealthNotice(
+            kind: HealthNoticeKind.medicine,
+            margin: EdgeInsets.only(bottom: 12),
+          ),
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 460),
