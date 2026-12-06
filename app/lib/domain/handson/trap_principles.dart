@@ -10,7 +10,7 @@ enum TrapPrinciple { deadfall, snare, fishTrap }
 
 extension TrapPrincipleText on TrapPrinciple {
   Bi get title => switch (this) {
-    TrapPrinciple.deadfall => const Bi('Stellholz und Last', 'Deadfall'),
+    TrapPrinciple.deadfall => const Bi('Stellholz', 'Deadfall'),
     TrapPrinciple.snare => const Bi('Schlinge', 'Snare'),
     TrapPrinciple.fishTrap => const Bi('Reuse', 'Fish trap'),
   };
@@ -72,6 +72,12 @@ abstract final class TrapTexts {
     'Survival films like to show traps as a quick meal. Here you only see '
         'how they work in principle. The pictures are sketches without '
         'measurements, not building instructions.',
+  );
+  static const legalShort = Bi(
+    'Nur das Prinzip: Fallen stellen ist in Deutschland ohne Jagdschein '
+        'verboten, Schlingen für alle.',
+    'Principle only: setting traps is illegal without a hunting licence in '
+        'Germany, snares for everyone.',
   );
   static const legalTitle = Bi('Rechtslage in Deutschland', 'The law');
   static const legal = Bi(

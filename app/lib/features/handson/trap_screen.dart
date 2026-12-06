@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/handson/hands_on.dart';
 import '../../domain/handson/trap_principles.dart';
 import '../../l10n/bi.dart';
-import '../../l10n/strings.dart';
 import '../../state/providers.dart';
 import 'step_player.dart';
 
@@ -14,98 +13,18 @@ Future<void> showTrapPrinciples(BuildContext context) =>
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const TrapScreen()));
 
-/// Fallen nur als Prinzip: Skizzen, die einmal ablaufen, mit
-/// Rechtshinweis vorneweg.
-class TrapScreen extends ConsumerWidget {
+/// Fallen nur als Prinzip: eine Skizze je Art im Vollbild, die einmal
+/// abläuft, mit Rechtshinweis oben. Ausführliches hinter dem Info-Knopf.
+class TrapScreen extends ConsumerStatefulWidget {
   const TrapScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(stringsProvider);
-    final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(handsOnById('traps').title.of(s))),
-      body: ListView(
-        key: const ValueKey('traps'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          Card(
-            key: const ValueKey('traps-legal'),
-            color: theme.colorScheme.errorContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.gavel, color: theme.colorScheme.onErrorContainer),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          TrapTexts.legalTitle.of(s),
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: theme.colorScheme.onErrorContainer,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          TrapTexts.legal.of(s),
-                          style: TextStyle(
-                            color: theme.colorScheme.onErrorContainer,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(TrapTexts.intro.of(s)),
-          const SizedBox(height: 12),
-          for (final p in TrapPrinciple.values) _PrincipleCard(p: p, s: s),
-          const SizedBox(height: 8),
-          Text(TrapTexts.betterTitle.of(s), style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          for (final b in TrapTexts.better)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.check_circle_outline,
-                    size: 20,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(b.of(s))),
-                ],
-              ),
-            ),
-          const SizedBox(height: 12),
-          Text(TrapTexts.sources.of(s), style: theme.textTheme.bodySmall),
-        ],
-      ),
-    );
-  }
+  ConsumerState<TrapScreen> createState() => _TrapScreenState();
 }
 
-class _PrincipleCard extends StatefulWidget {
-  const _PrincipleCard({required this.p, required this.s});
-
-  final TrapPrinciple p;
-  final S s;
-
-  @override
-  State<_PrincipleCard> createState() => _PrincipleCardState();
-}
-
-class _PrincipleCardState extends State<_PrincipleCard>
+class _TrapScreenState extends ConsumerState<TrapScreen>
     with SingleTickerProviderStateMixin {
+  TrapPrinciple _p = TrapPrinciple.deadfall;
   late final _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 4200),
@@ -118,7 +37,15 @@ class _PrincipleCardState extends State<_PrincipleCard>
     super.didChangeDependencies();
     if (!_started) {
       _started = true;
-      if (loopAnimationsAllowed(context)) _c.forward(from: 0);
+      _play();
+    }
+  }
+
+  void _play() {
+    if (loopAnimationsAllowed(context)) {
+      _c.forward(from: 0);
+    } else {
+      _c.value = 1;
     }
   }
 
@@ -130,68 +57,161 @@ class _PrincipleCardState extends State<_PrincipleCard>
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.s;
-    final p = widget.p;
+    final s = ref.watch(stringsProvider);
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final dark = theme.brightness == Brightness.dark;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return ExerciseScaffold(
+      title: handsOnById('traps').title.of(s),
+      bodyKey: const ValueKey('traps'),
+      info: [
+        ...infoSection(
+          context,
+          TrapTexts.legalTitle.of(s),
+          TrapTexts.legal.of(s),
+        ),
+        ...infoSection(context, null, TrapTexts.intro.of(s)),
+        Text(TrapTexts.betterTitle.of(s), style: theme.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        for (final b in TrapTexts.better)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.check_circle_outline,
+                  size: 20,
+                  color: scheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: Text(b.of(s))),
+              ],
+            ),
+          ),
+        const SizedBox(height: 12),
+        Text(TrapTexts.sources.of(s), style: theme.textTheme.bodySmall),
+      ],
+      top: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            color: dark ? const Color(0xFF2B2F27) : const Color(0xFFF1EEE4),
-            child: AspectRatio(
-              aspectRatio: 100 / 62,
-              child: AnimatedBuilder(
-                animation: _c,
-                builder: (context, _) => CustomPaint(
-                  key: ValueKey('trap-${p.name}'),
-                  painter: TrapPainter(
-                    principle: p,
-                    t: _c.value,
-                    dark: dark,
-                    label: (b) => b.of(s),
-                  ),
+          Material(
+            key: const ValueKey('traps-legal'),
+            color: scheme.errorContainer,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => showExerciseInfo(
+                context,
+                TrapTexts.legalTitle.of(s),
+                infoSection(context, null, TrapTexts.legal.of(s)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                child: Row(
+                  children: [
+                    Icon(Icons.gavel, size: 20, color: scheme.onErrorContainer),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        TrapTexts.legalShort.of(s),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onErrorContainer,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, color: scheme.onErrorContainer),
+                  ],
                 ),
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(p.title.of(s), style: theme.textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text(p.how.of(s)),
-                const SizedBox(height: 6),
-                Row(
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              IconButton.filledTonal(
+                key: const ValueKey('trap-replay'),
+                tooltip: TrapTexts.replay.of(s),
+                onPressed: () => _c.forward(from: 0),
+                icon: const Icon(Icons.replay),
+              ),
+              for (final p in TrapPrinciple.values)
+                ChoiceChip(
+                  key: ValueKey('trap-tab-${p.name}'),
+                  label: Text(p.title.of(s)),
+                  selected: p == _p,
+                  onSelected: (_) {
+                    setState(() => _p = p);
+                    _play();
+                  },
+                ),
+            ],
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExercisePicture(
+            aspectRatio: 100 / 62,
+            background: dark
+                ? const Color(0xFF2B2F27)
+                : const Color(0xFFF1EEE4),
+            child: AnimatedBuilder(
+              animation: _c,
+              builder: (context, _) => CustomPaint(
+                key: ValueKey('trap-${_p.name}'),
+                painter: TrapPainter(
+                  principle: _p,
+                  t: _c.value,
+                  dark: dark,
+                  label: (b) => b.of(s),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          // Auf sehr kleinen Bildschirmen teilen sich Bild und Text den
+          // Platz; der Text rollt dann innerhalb seines Kastens.
+          Flexible(
+            child: SingleChildScrollView(
+              child: Container(
+                key: ValueKey('trap-text-${_p.name}'),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.block, size: 18, color: theme.colorScheme.error),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        p.law.of(s),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.error,
+                    Text(
+                      _p.how.of(s),
+                      style: TextStyle(color: scheme.onSecondaryContainer),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.block, size: 18, color: scheme.error),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            _p.law.of(s),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.error,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              key: ValueKey('trap-replay-${p.name}'),
-              onPressed: () => _c.forward(from: 0),
-              icon: const Icon(Icons.replay),
-              label: Text(TrapTexts.replay.of(s)),
+              ),
             ),
           ),
         ],
@@ -357,7 +377,7 @@ class TrapPainter extends CustomPainter {
       1 - _seg(t, 0.62, 0.75),
     );
 
-    _text(canvas, TrapTexts.weight, Offset(58, 22 + 22 * fall));
+    _text(canvas, TrapTexts.weight, Offset(58, 22 + 17 * fall));
     _text(canvas, TrapTexts.prop, const Offset(20, 36));
     _text(canvas, TrapTexts.trigger, const Offset(44, 57));
   }

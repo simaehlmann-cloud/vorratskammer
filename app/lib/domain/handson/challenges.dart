@@ -62,7 +62,7 @@ Challenge challengeById(String id) => challenges.firstWhere((c) => c.id == id);
 const challenges = <Challenge>[
   Challenge(
     id: 'power_weekend',
-    icon: 'electrical_services',
+    icon: 'power_off',
     badge: 0xFFF2A900,
     title: Bi('Wochenende ohne Strom', 'A weekend without power'),
     intro: Bi(
