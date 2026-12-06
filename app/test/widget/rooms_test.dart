@@ -55,6 +55,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('door-kitchen')));
     await tester.pumpAndSettle();
     expect(find.text('Küche'), findsOneWidget);
+    // Die Liste unter dem Bild startet eingeklappt.
+    expect(find.byKey(const ValueKey('area-preserve')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('collapsible-scene-list')));
+    await tester.pumpAndSettle();
     // Jedes Möbel ist antippbar und steht auch als Liste darunter.
     for (final id in ['preserve', 'stove', 'camping', 'knowledge']) {
       expect(find.byKey(ValueKey('scene-$id')), findsOneWidget, reason: id);
@@ -89,7 +93,7 @@ void main() {
     await tester.tap(find.byType(BackButton).last);
     await tester.pumpAndSettle();
 
-    // Herd: Riegel und Zwieback.
+    // Herd: Riegel und Zwieback (Liste bleibt ausgeklappt).
     await tester.tap(find.byKey(const ValueKey('area-stove')));
     await tester.pumpAndSettle();
     expect(find.text('Haferriegel ohne Backen'), findsOneWidget);
@@ -206,6 +210,8 @@ void main() {
     await tester.tap(find.text('Kitchen: cooking for your pantry'));
     await tester.pumpAndSettle();
     expect(find.text('Kitchen'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('collapsible-scene-list')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('area-preserve')));
     await tester.pumpAndSettle();
     expect(find.text('Canned pears'), findsOneWidget);
@@ -254,9 +260,62 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('door-kitchen')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('collapsible-scene-list')));
+    await tester.pumpAndSettle();
     final room = tester.getRect(find.byKey(const ValueKey('scene-preserve')));
     final tile = tester.getRect(find.byKey(const ValueKey('area-preserve')));
     expect(tile.left, greaterThan(room.right - 1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Draußen: Liste klappt auf, Bild geht ins Vollbild', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('area-woodpile')), findsNothing);
+    expect(find.text('Alle Plätze als Liste'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('collapsible-scene-list')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('area-woodpile')), findsOneWidget);
+    // Wieder zuklappen.
+    await tester.tap(find.byKey(const ValueKey('collapsible-scene-list')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('area-woodpile')), findsNothing);
+
+    // Vollbild: Plätze bleiben antippbar, ✕ schließt.
+    await tester.tap(find.byKey(const ValueKey('scene-fullscreen')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('scene-fullscreen-close')),
+      findsOneWidget,
+    );
+    final full = tester.getRect(find.byKey(const ValueKey('scene-fire')));
+    await tester.tap(find.byKey(const ValueKey('scene-fire')));
+    await tester.pumpAndSettle();
+    expect(find.text('Stockbrot'), findsOneWidget);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const ValueKey('scene-fire'))), full);
+    await tester.tap(find.byKey(const ValueKey('scene-fullscreen-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('scene-fullscreen-close')), findsNothing);
+    expect(find.text('Draußen'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Küche im Vollbild nutzt Querformat ganz aus', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-kitchen')));
+    await tester.pumpAndSettle();
+    final small = tester.getRect(find.byKey(const ValueKey('scene-preserve')));
+    await tester.binding.setSurfaceSize(const Size(932, 430));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-fullscreen')));
+    await tester.pumpAndSettle();
+    final big = tester.getRect(find.byKey(const ValueKey('scene-preserve')));
+    expect(big.height, greaterThan(small.height));
     expect(tester.takeException(), isNull);
   });
 }

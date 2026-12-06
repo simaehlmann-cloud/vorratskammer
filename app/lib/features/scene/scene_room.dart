@@ -1,6 +1,10 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
+import '../../state/providers.dart';
+import '../common/collapsible_card.dart';
 
 /// Ein antippbarer Platz in einem gerenderten Nebenraum (Küche, draußen).
 class SceneSpot {
@@ -33,6 +37,9 @@ class SceneRoom extends StatelessWidget {
     required this.spots,
     this.maxHeight,
     this.semanticLabel,
+    this.onFullscreen,
+    this.fullscreenTooltip,
+    this.alignment = Alignment.topCenter,
   });
 
   final String asset;
@@ -40,13 +47,37 @@ class SceneRoom extends StatelessWidget {
   final List<SceneSpot> spots;
   final double? maxHeight;
 
+  /// Zeigt unten rechts einen Vollbild-Knopf, wenn gesetzt.
+  final VoidCallback? onFullscreen;
+  final String? fullscreenTooltip;
+
+  /// Lage des Bildes im verfügbaren Platz.
+  final AlignmentGeometry alignment;
+
+  /// Dieselbe Szene mit anderer Höhe, Lage und Vollbild-Knopf.
+  SceneRoom sized({
+    double? maxHeight,
+    VoidCallback? onFullscreen,
+    String? fullscreenTooltip,
+    AlignmentGeometry alignment = Alignment.topCenter,
+  }) => SceneRoom(
+    asset: asset,
+    aspectRatio: aspectRatio,
+    spots: spots,
+    semanticLabel: semanticLabel,
+    maxHeight: maxHeight,
+    onFullscreen: onFullscreen,
+    fullscreenTooltip: fullscreenTooltip,
+    alignment: alignment,
+  );
+
   /// Beschreibung des Bildes für Screenreader.
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.topCenter,
+      alignment: alignment,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: maxHeight == null
@@ -85,6 +116,17 @@ class SceneRoom extends StatelessWidget {
                         width: spot.rect.width * size.width,
                         height: spot.rect.height * size.height,
                         child: _SpotHotspot(spot: spot),
+                      ),
+                    if (onFullscreen case final open?)
+                      Positioned(
+                        right: 8,
+                        bottom: 8,
+                        child: IconButton.filledTonal(
+                          key: const ValueKey('scene-fullscreen'),
+                          tooltip: fullscreenTooltip,
+                          icon: const Icon(Icons.fullscreen),
+                          onPressed: open,
+                        ),
                       ),
                   ],
                 ),
@@ -169,24 +211,49 @@ class _SpotHotspot extends StatelessWidget {
   }
 }
 
-/// Raum oben, darunter die Plätze als Liste (für kleine Bildschirme und
-/// Screenreader). Im Querformat stehen Raum und Liste nebeneinander.
-class SceneScaffold extends StatelessWidget {
+/// Raum oben, darunter eine kurze Einleitung und die Plätze als
+/// eingeklappte Liste (für kleine Bildschirme und Screenreader). Im
+/// Querformat stehen Raum und Liste nebeneinander. Der Knopf unten rechts
+/// im Bild öffnet die Szene im Vollbild.
+class SceneScaffold extends ConsumerWidget {
   const SceneScaffold({
     super.key,
     required this.title,
     required this.room,
-    required this.children,
+    required this.intro,
+    required this.tiles,
+    this.footer = const [],
   });
 
   final String title;
 
-  /// Baut den Raum für die verfügbare Höhe.
-  final Widget Function(double maxHeight) room;
-  final List<Widget> children;
+  /// Die Szene; Höhe, Lage und Vollbild-Knopf setzt das Gerüst.
+  final SceneRoom room;
+  final String intro;
+
+  /// Die Plätze als Liste, standardmäßig eingeklappt.
+  final List<Widget> tiles;
+
+  /// Weitere Inhalte unter der Liste (z. B. „Losfahren“).
+  final List<Widget> footer;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    void fullscreen() => showSceneFullscreen(context, room, title: title);
+    final children = [
+      Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(intro)),
+      CollapsibleCard(
+        id: 'scene-list',
+        title: s.sceneListTitle,
+        leading: Icons.list_alt_outlined,
+        count: tiles.length,
+        expandLabel: s.expand,
+        collapseLabel: s.collapse,
+        children: tiles,
+      ),
+      ...footer,
+    ];
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: SafeArea(
@@ -201,7 +268,14 @@ class SceneScaffold extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(flex: 3, child: room(box.maxHeight - 32)),
+                    Expanded(
+                      flex: 3,
+                      child: room.sized(
+                        maxHeight: box.maxHeight - 32,
+                        onFullscreen: fullscreen,
+                        fullscreenTooltip: s.sceneFullscreen,
+                      ),
+                    ),
                     const SizedBox(width: 16),
                     Expanded(flex: 2, child: ListView(children: children)),
                   ],
@@ -211,13 +285,98 @@ class SceneScaffold extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
-                room(box.maxHeight * 0.6),
+                room.sized(
+                  maxHeight: box.maxHeight * 0.6,
+                  onFullscreen: fullscreen,
+                  fullscreenTooltip: s.sceneFullscreen,
+                ),
                 const SizedBox(height: 12),
                 ...children,
               ],
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// Öffnet eine Szene bildschirmfüllend, wie den Vorratsraum: Querformat
+/// erlaubt, Zoomen mit zwei Fingern, Plätze bleiben antippbar.
+Future<void> showSceneFullscreen(
+  BuildContext context,
+  SceneRoom room, {
+  required String title,
+}) {
+  return Navigator.of(context).push(
+    PageRouteBuilder<void>(
+      opaque: true,
+      transitionDuration: const Duration(milliseconds: 200),
+      pageBuilder: (_, _, _) => SceneFullscreen(room: room, title: title),
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
+}
+
+class SceneFullscreen extends ConsumerStatefulWidget {
+  const SceneFullscreen({super.key, required this.room, required this.title});
+
+  final SceneRoom room;
+  final String title;
+
+  @override
+  ConsumerState<SceneFullscreen> createState() => _SceneFullscreenState();
+}
+
+class _SceneFullscreenState extends ConsumerState<SceneFullscreen> {
+  @override
+  void initState() {
+    super.initState();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          LayoutBuilder(
+            builder: (context, box) => InteractiveViewer(
+              maxScale: 4,
+              child: Center(
+                child: widget.room.sized(
+                  maxHeight: box.maxHeight,
+                  alignment: Alignment.center,
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: IconButton.filledTonal(
+                  key: const ValueKey('scene-fullscreen-close'),
+                  tooltip: s.sceneFullscreenClose(widget.title),
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -242,17 +401,15 @@ class SceneAreaTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        key: ValueKey('area-$id'),
-        leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-        title: Text(title),
-        subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
+    return ListTile(
+      key: ValueKey('area-$id'),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+      title: Text(title),
+      subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
     );
   }
 }

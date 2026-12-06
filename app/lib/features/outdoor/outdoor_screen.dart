@@ -30,10 +30,9 @@ class OutdoorScreen extends ConsumerWidget {
     final byId = {for (final spot in outdoorSpots) spot.id: spot};
     return SceneScaffold(
       title: s.outdoorTitle,
-      room: (maxHeight) => SceneRoom(
+      room: SceneRoom(
         asset: outdoorAsset,
         aspectRatio: sceneAspectRatio,
-        maxHeight: maxHeight,
         semanticLabel: s.outdoorTitle,
         spots: [
           for (final MapEntry(key: id, value: rect) in outdoorSpotRects.entries)
@@ -47,11 +46,8 @@ class OutdoorScreen extends ConsumerWidget {
               ),
         ],
       ),
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Text(outdoorIntro.of(s)),
-        ),
+      intro: outdoorIntro.of(s),
+      tiles: [
         for (final spot in outdoorSpots)
           SceneAreaTile(
             id: spot.id,

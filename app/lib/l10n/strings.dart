@@ -1017,6 +1017,12 @@ class S {
         'box saves gas. Some things need no cooking at all. All ingredients '
         'come from ordinary supplies.',
   );
+  String get sceneListTitle =>
+      _t('Alle Plätze als Liste', 'All spots as a list');
+  String get sceneFullscreen =>
+      _t('Bild im Vollbild', 'Picture in full screen');
+  String sceneFullscreenClose(String title) =>
+      _t('Vollbild schließen ($title)', 'Close full screen ($title)');
   String get outdoorRecipes => _t('Rezepte fürs Feuer', 'Recipes for the fire');
   String get outdoorMore => _t('Gut zu wissen', 'Good to know');
   String kcalPerPortion(double kcal, String portion) => _t(
