@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/kitchen/recipe.dart';
 import '../../domain/kitchen/recipes.dart';
 import '../../state/providers.dart';
+import '../outdoor/dutch_oven_calculator.dart';
 import 'kitchen_screen.dart';
 
 Future<void> showRecipe(BuildContext context, Recipe recipe) => Navigator.of(
@@ -83,6 +84,14 @@ class RecipeScreen extends ConsumerWidget {
                 ],
               ),
             ),
+          if (recipe.dutchOven case final heat?) ...[
+            const SizedBox(height: 12),
+            DutchOvenCalculator(
+              key: ValueKey('recipe-dutch-oven-${recipe.id}'),
+              initial: heat,
+              margin: EdgeInsets.zero,
+            ),
+          ],
           heading(s.recipeKeeps),
           Text(recipe.keeps.of(s)),
           if (recipe.note case final note?) ...[

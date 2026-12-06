@@ -50,7 +50,14 @@ enum Ingredient {
   rice(350, Acidity.neutral),
   oil(880, Acidity.neutral),
   yeast(320, Acidity.neutral),
-  milkPowder(360, Acidity.neutral);
+  milkPowder(360, Acidity.neutral),
+  bakingPowder(100, Acidity.neutral),
+  ryeFlour(320, Acidity.neutral),
+  pasta(355, Acidity.neutral),
+  splitPeas(340, Acidity.lowAcid),
+
+  /// Rindfleisch im eigenen Saft aus Glas oder Dose.
+  cannedBeef(180, Acidity.lowAcid);
 
   const Ingredient(this.kcalPer100, this.acidity, {this.acidifier = false});
 
@@ -120,6 +127,46 @@ enum CookingEnergy {
   fire,
 }
 
+/// Worin über dem Feuer gekocht wird. Ordnet die Feuer-Rezepte.
+enum Vessel {
+  /// Pfanne, Stock oder Rost.
+  pan,
+
+  /// Gusseisentopf mit Deckel für Glut oben und unten.
+  dutchOven,
+
+  /// Kessel oder Topf am Dreibein bzw. auf dem Rost.
+  kettle,
+}
+
+/// Wie die Glut am Dutch Oven verteilt wird.
+enum HeatMode {
+  /// Backen: zwei Drittel auf den Deckel, ein Drittel darunter.
+  bake,
+
+  /// Schmoren und Braten im Ofen: halb oben, halb unten.
+  roast,
+
+  /// Köcheln und Eintopf: ein Viertel oben, drei Viertel unten.
+  stew,
+
+  /// Anbraten und Kochen ohne Deckel: alles unten.
+  fry,
+}
+
+/// Hitze und Garzeit für den Briketts-Rechner im Rezept.
+class DutchOvenHeat {
+  const DutchOvenHeat({
+    required this.celsius,
+    required this.minutes,
+    required this.mode,
+  });
+
+  final int celsius;
+  final int minutes;
+  final HeatMode mode;
+}
+
 class Recipe {
   const Recipe({
     required this.id,
@@ -136,6 +183,8 @@ class Recipe {
     this.note,
     this.canning,
     this.method = PreserveMethod.waterBath,
+    this.vessel,
+    this.dutchOven,
   });
 
   final String id;
@@ -165,6 +214,13 @@ class Recipe {
 
   /// Verfahren für [RecipeKind.preserve]; bei anderen Arten ohne Bedeutung.
   final PreserveMethod method;
+
+  /// Kochgeschirr für Rezepte über dem Feuer.
+  final Vessel? vessel;
+
+  /// Temperatur, Garzeit und Glutverteilung im Dutch Oven: öffnet den
+  /// Briketts-Rechner mit Zeitschaltuhr direkt im Rezept.
+  final DutchOvenHeat? dutchOven;
 
   double get kcalTotal => lines.fold(0.0, (sum, l) => sum + l.kcal);
   double get kcalPerPortion => kcalTotal / portions;

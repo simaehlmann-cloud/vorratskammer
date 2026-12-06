@@ -16,6 +16,7 @@ class OutdoorSpot {
     this.sections = const [],
     this.recipeKind,
     this.firewoodCalculator = false,
+    this.dutchOvenCalculator = false,
   });
 
   final String id;
@@ -34,6 +35,9 @@ class OutdoorSpot {
 
   /// Zeigt den Brennholz-Rechner (Holzunterstand).
   final bool firewoodCalculator;
+
+  /// Zeigt den Briketts-Rechner mit Zeitschaltuhr (Feuerstelle).
+  final bool dutchOvenCalculator;
 }
 
 const outdoorIntro = Bi(
@@ -66,6 +70,7 @@ const outdoorSpots = <OutdoorSpot>[
     catalogIds: ['fire_extinguisher'],
     sections: [fireSafety, fireBuilding, fireKettle, fireDutchOven],
     recipeKind: RecipeKind.campfire,
+    dutchOvenCalculator: true,
   ),
   OutdoorSpot(
     id: 'woodpile',

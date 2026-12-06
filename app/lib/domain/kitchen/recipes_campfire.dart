@@ -6,7 +6,7 @@ import 'recipe.dart';
 // Zutaten. Die Sicherheitsregeln fürs Feuer stehen im Ratgeber draußen
 // (outdoor_guide.dart), damit sie nur einmal gepflegt werden.
 
-const _fireNote = Bi(
+const fireNote = Bi(
   'Nur in einer Feuerschale oder an einer erlaubten Feuerstelle, mit '
       'Abstand zu Haus, Hecke und Wald. Bei Waldbrandgefahr oder Feuerverbot '
       'bleibt das Feuer aus. Ein Eimer Wasser steht immer daneben.',
@@ -26,6 +26,7 @@ const campfireRecipes = <Recipe>[
       'Yeast dough baked on a stick over the embers. Filling, and children '
           'love it.',
     ),
+    vessel: Vessel.pan,
     energy: {CookingEnergy.fire},
     portions: 10,
     portionLabel: Bi('Stockbrot', 'stick'),
@@ -95,7 +96,7 @@ const campfireRecipes = <Recipe>[
       'Eat fresh from the fire. The dry ingredients can be stored as a '
           'baking mix in a jar for months; then you only add water and oil.',
     ),
-    note: _fireNote,
+    note: fireNote,
     history: Bi(
       'Brot am Stock über dem Feuer zu backen, ist uralt. Als Stockbrot kennt '
           'man es heute vor allem vom Zeltlager der Pfadfinder und von '
@@ -113,6 +114,8 @@ const campfireRecipes = <Recipe>[
           'Deckel.',
       'A whole crusty loaf, baked with coals below and on top of the lid.',
     ),
+    vessel: Vessel.dutchOven,
+    dutchOven: DutchOvenHeat(celsius: 180, minutes: 45, mode: HeatMode.bake),
     energy: {CookingEnergy.fire, CookingEnergy.oven},
     portions: 12,
     portionLabel: Bi('Scheibe', 'slice'),
@@ -178,7 +181,7 @@ const campfireRecipes = <Recipe>[
       'Wrapped in a cloth, two to three days. Dry stale bread in slices; '
           'as rusks it keeps for many weeks.',
     ),
-    note: _fireNote,
+    note: fireNote,
     history: Bi(
       'Gusseiserne Töpfe mit Füßen und Deckelrand für Glut gab es schon im '
           '18. Jahrhundert. Im amerikanischen Westen wurden sie zum '
@@ -200,6 +203,8 @@ const campfireRecipes = <Recipe>[
       'A hearty stew made only from cans and onions that simmers away in '
           'the embers.',
     ),
+    vessel: Vessel.dutchOven,
+    dutchOven: DutchOvenHeat(celsius: 160, minutes: 40, mode: HeatMode.stew),
     energy: {CookingEnergy.fire, CookingEnergy.camping, CookingEnergy.stove},
     portions: 4,
     portionLabel: Bi('Teller', 'bowl'),
@@ -271,7 +276,7 @@ const campfireRecipes = <Recipe>[
       'Eat fresh. The cans keep two to three years in your supplies, onions '
           'several months stored cool, dark and airy.',
     ),
-    note: _fireNote,
+    note: fireNote,
   ),
   Recipe(
     id: 'kettle_soup',
@@ -283,6 +288,7 @@ const campfireRecipes = <Recipe>[
       'For a crowd at once: in a kettle hanging from a tripod over the '
           'fire, like an old field kitchen.',
     ),
+    vessel: Vessel.kettle,
     energy: {CookingEnergy.fire, CookingEnergy.camping, CookingEnergy.stove},
     portions: 6,
     portionLabel: Bi('Teller', 'bowl'),
@@ -350,7 +356,7 @@ const campfireRecipes = <Recipe>[
           'Potatoes keep for several months stored dark and cool (4 to 8 °C, '
           '40 to 46 °F).',
     ),
-    note: _fireNote,
+    note: fireNote,
     history: Bi(
       'Ein Kessel über offenem Feuer war über Jahrhunderte die Küche schlechthin. '
           'Gulaschkanonen und Feldküchen versorgten später ganze Kompanien '
