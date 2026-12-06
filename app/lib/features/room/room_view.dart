@@ -13,6 +13,7 @@ import '../pro/pro_sheet.dart';
 import '../outdoor/outdoor_screen.dart';
 import 'pantry_painter.dart';
 import 'room_layout.dart';
+import '../common/night_dim.dart';
 
 /// Der interaktive Vorratsraum: Hintergrund + Klickflächen mit Ampel.
 class RoomView extends ConsumerWidget {
@@ -84,6 +85,8 @@ class RoomView extends ConsumerWidget {
                           ),
                         ),
                       ),
+                    // Dunkelmodus: Bild etwas zurücknehmen.
+                    const Positioned.fill(child: NightDim()),
                     // Stromausfall: Licht aus.
                     Positioned.fill(
                       child: IgnorePointer(

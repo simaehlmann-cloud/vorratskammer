@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +7,7 @@ import '../../domain/handson/compass.dart';
 import '../../domain/handson/hands_on.dart';
 import '../../state/providers.dart';
 import 'step_player.dart';
+import '../../core/feedback.dart';
 
 Future<void> showCompassTrainer(BuildContext context) =>
     Navigator.of(context)
@@ -63,7 +63,7 @@ class _CompassScreenState extends ConsumerState<CompassScreen> {
           _bearing = _target.toDouble();
           _phase = _Phase.align;
           _lastAngle = null;
-          HapticFeedback.mediumImpact();
+          buzz(context, Buzz.medium);
         }
       } else {
         _body = normalizeDeg(_body + delta);
@@ -71,7 +71,7 @@ class _CompassScreenState extends ConsumerState<CompassScreen> {
           _body = _bearing;
           _phase = _Phase.done;
           _lastAngle = null;
-          HapticFeedback.heavyImpact();
+          buzz(context, Buzz.heavy);
         }
       }
     });

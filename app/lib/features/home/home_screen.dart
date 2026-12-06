@@ -27,6 +27,7 @@ import '../room/room_view.dart';
 import '../sync/sync_sheet.dart';
 import '../../state/providers.dart';
 import '../settings/language_flag.dart';
+import '../settings/settings_screen.dart';
 
 enum _View { room, list }
 
@@ -40,6 +41,7 @@ enum _Menu {
   pro,
   shopping,
   inventoryPdf,
+  settings,
   about,
   demo,
   clear,
@@ -94,6 +96,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         await showShoppingList(context);
       case _Menu.inventoryPdf:
         await exportPdf(context, ref, PdfKind.inventory);
+      case _Menu.settings:
+        await showSettings(context);
       case _Menu.about:
         await Navigator.of(
           context,
@@ -192,6 +196,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: Text(s.menuInventoryPdf),
                   ),
                   const PopupMenuDivider(),
+                  PopupMenuItem(
+                    value: _Menu.settings,
+                    child: Text(s.menuSettings),
+                  ),
                   PopupMenuItem(value: _Menu.about, child: Text(s.menuAbout)),
                   const PopupMenuDivider(),
                   PopupMenuItem(value: _Menu.demo, child: Text(s.menuDemo)),

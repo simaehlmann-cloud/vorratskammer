@@ -205,8 +205,10 @@ LegalDocument _privacyDe() {
           'Eigene Artikel: Name, gegebenenfalls Barcode-Nummer, '
               'Kalorien- oder Literangaben.',
           'Einstellungen: ob die Einführung abgeschlossen ist, ob '
-              'Erinnerungen eingeschaltet sind, die gewählte Sprache und ob '
-              'Pro freigeschaltet ist.',
+              'Erinnerungen eingeschaltet sind, die gewählte Sprache, ob '
+              'die Vollversion freigeschaltet ist, das Farbschema (System, '
+              'hell, dunkel) und ob Vibration, Erfolgsmeldungen und der '
+              'Ton der Zeitschaltuhr eingeschaltet sind.',
           'Proben mit Abzeichen: welche Aufgaben Sie abgehakt haben '
               '(zum Beispiel „Wochenende ohne Strom“).',
         ],
@@ -215,7 +217,8 @@ LegalDocument _privacyDe() {
               'lokalen Speicher der Website). Sie werden nicht übertragen. '
               'Beim Deinstallieren der App bzw. beim Löschen der Websitedaten '
               'werden sie vollständig entfernt. Einzelne Einträge können Sie '
-              'in der App löschen, den gesamten Vorrat über „Vorrat leeren“.',
+              'in der App löschen, den gesamten Vorrat über „Vorrat leeren“ und '
+              'alle Angaben über Einstellungen → „App zurücksetzen“.',
         ],
       ),
       const LegalSection('4. Barcode-Suche (Open Food Facts)', [
@@ -356,7 +359,9 @@ LegalDocument _privacyEn() {
               'when merging files).',
           'Own items: name, barcode number if any, calories or litres.',
           'Settings: whether onboarding is finished, whether reminders are '
-              'on, the selected language and whether Pro is unlocked.',
+              'on, the selected language, whether the full version is '
+              'unlocked, the colour scheme (system, light, dark) and whether '
+              'vibration, success messages and the timer sound are on.',
           'Challenges with badges: which tasks you have ticked off (for '
               'example “A weekend without power”).',
         ],
@@ -365,7 +370,8 @@ LegalDocument _privacyEn() {
               'the website’s local storage). It is not transmitted. '
               'Uninstalling the app or clearing the website data removes it '
               'completely. You can delete single entries in the app, or the '
-              'whole supply via “Clear supplies”.',
+              'whole supply via “Clear supplies” and everything via Settings → '
+              '“Reset app”.',
         ],
       ),
       const LegalSection('4. Barcode lookup (Open Food Facts)', [

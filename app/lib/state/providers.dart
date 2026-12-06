@@ -19,6 +19,7 @@ import '../domain/inventory/catalog.dart';
 import '../domain/inventory/unit_options.dart';
 import '../domain/reminders/reminder_planner.dart';
 import '../domain/scenarios/scenario.dart';
+import '../domain/settings/app_settings.dart';
 import '../l10n/strings.dart';
 
 /// Stammdaten (Standard + Katalog). In Tests per Override ersetzbar.
@@ -87,6 +88,9 @@ class OnboardedNotifier extends Notifier<bool> {
   bool build() => ref.read(initialStateProvider).onboarded;
 
   void complete() => state = true;
+
+  /// Zurück zur Einrichtung (nach „App zurücksetzen“).
+  void reset() => state = false;
 }
 
 final onboardedProvider = NotifierProvider<OnboardedNotifier, bool>(
@@ -479,6 +483,7 @@ final persistenceProvider = Provider<void>((ref) {
       proPurchased: ref.read(proPurchasedProvider),
       language: ref.read(languageSettingProvider)?.name,
       challenges: ref.read(challengesProvider),
+      settings: ref.read(settingsProvider),
     );
     queue = queue.then((_) => store.save(snapshot)).catchError((Object _) {
       // Speichern ist best effort; der nächste Änderungsvorgang versucht
@@ -494,7 +499,36 @@ final persistenceProvider = Provider<void>((ref) {
   ref.listen(proPurchasedProvider, (_, _) => save());
   ref.listen(languageSettingProvider, (_, _) => save());
   ref.listen(challengesProvider, (_, _) => save());
+  ref.listen(settingsProvider, (_, _) => save());
 });
+
+/// Farbschema, Vibration, Erfolgsmeldungen und Töne.
+class SettingsNotifier extends Notifier<AppSettings> {
+  @override
+  AppSettings build() => ref.read(initialStateProvider).settings;
+
+  void update(AppSettings Function(AppSettings) change) =>
+      state = change(state);
+}
+
+final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(
+  SettingsNotifier.new,
+);
+
+/// Setzt die App auf den Auslieferungszustand zurück: Vorrat, eigene
+/// Artikel, Haushalt, Proben, Erinnerungen und Einstellungen. Der Kauf der
+/// Vollversion und die Sprache bleiben erhalten. Danach startet die
+/// Einrichtung neu.
+void resetApp(WidgetRef ref) {
+  ref.read(inventoryProvider.notifier).clear();
+  ref.read(customItemsProvider.notifier).replaceAll(const []);
+  ref.read(householdProvider.notifier).update((_) => const Household());
+  ref.read(challengesProvider.notifier).clear();
+  ref.read(remindersEnabledProvider.notifier).set(false);
+  ref.read(settingsProvider.notifier).update((_) => const AppSettings());
+  ref.read(scenarioProvider.notifier).select(Scenario.standard);
+  ref.read(onboardedProvider.notifier).reset();
+}
 
 /// Abgehakte Aufgaben der Proben mit Abzeichen.
 class ChallengesNotifier extends Notifier<Set<String>> {
@@ -504,6 +538,8 @@ class ChallengesNotifier extends Notifier<Set<String>> {
 
   void toggle(String key) =>
       state = state.contains(key) ? ({...state}..remove(key)) : {...state, key};
+
+  void clear() => state = const {};
 
   /// Setzt eine Probe zurück.
   void reset(Challenge c) => state = {

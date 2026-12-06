@@ -257,6 +257,7 @@ class S {
   String get menuInventoryPdf =>
       _t('Bestandsliste als PDF', 'Inventory as PDF');
   String get menuAbout => _t('Über Vorratskammer', 'About Vorratskammer');
+  String get menuSettings => _t('Einstellungen', 'Settings');
   String get menuDemo => _t('Beispielvorrat laden', 'Load sample supplies');
   String get menuClear => _t('Vorrat leeren', 'Clear supplies');
   String get confirmDemoTitle =>
@@ -626,6 +627,7 @@ class S {
           'First aid cabinet with explanations',
           'Power outage, no tap water and evacuation scenarios',
           'Your own items and barcode scanning',
+          'Hands-on guides, exercises and challenges with badges',
         ]
       : const [
           'Küche mit Rezepten zum Einkochen und Kochen ohne Strom',
@@ -634,6 +636,7 @@ class S {
           'Hausapotheke mit Erklärungen',
           'Szenarien Stromausfall, Trinkwasserausfall und Evakuierung',
           'Eigene Artikel und Barcode-Scan',
+          'Mitmach-Anleitungen, Übungen und Proben mit Abzeichen',
         ];
   String get proUnlocked => _t(
     'Die Vollversion ist freigeschaltet. Danke!',
@@ -1048,6 +1051,237 @@ class S {
   String get licensesTitle =>
       _t('Open-Source-Lizenzen', 'Open-source licences');
   String get contactTitle => _t('Kontakt', 'Contact');
+
+  // ---------------------------------------------------------------------
+  // Ausführliche Beschreibung auf „Über Vorratskammer“
+
+  String get aboutWhatTitle => _t('Was die App kann', 'What the app does');
+  List<String> get aboutWhatItems => isEn
+      ? const [
+          'Enter your household once. The app calculates how much water, '
+              'food and other supplies you need, based on the official '
+              'recommendations of your country (Germany, Austria, '
+              'Switzerland or the USA).',
+          'Add what you have, with quantity, best-before date and storage '
+              'place. The pantry fills up visibly, and a traffic light shows '
+              'how many days each area lasts.',
+          'Everything that is missing ends up on a shopping list, also as a '
+              'PDF to print.',
+          'Reminders tell you before something expires, so you eat it in '
+              'time and replace it.',
+          'Share your supplies with your family as a file, without an '
+              'account or cloud.',
+        ]
+      : const [
+          'Haushalt einmal eingeben: Die App rechnet aus, wie viel Wasser, '
+              'Lebensmittel und weiteren Vorrat ihr braucht, nach den '
+              'behördlichen Empfehlungen deines Landes (Deutschland, '
+              'Österreich, Schweiz oder USA).',
+          'Vorrat eintragen, mit Menge, Mindesthaltbarkeit und Lagerort. Der '
+              'Vorratsraum füllt sich sichtbar, eine Ampel zeigt, wie viele '
+              'Tage jeder Bereich reicht.',
+          'Was fehlt, landet auf der Einkaufsliste, auch als PDF zum '
+              'Ausdrucken.',
+          'Erinnerungen melden sich, bevor etwas abläuft, damit du es '
+              'rechtzeitig verbrauchst und ersetzt.',
+          'Mit der Familie teilen per Datei, ohne Konto und ohne Cloud.',
+        ];
+  String get aboutRoomsTitle => _t('Die Räume', 'The rooms');
+  List<(String, String)> get aboutRooms => isEn
+      ? const [
+          (
+            'Pantry',
+            'Shelves for water, food, hygiene and health, light and energy, '
+                'information, go bag and documents.',
+          ),
+          (
+            'Kitchen',
+            'Recipes from your supplies, preserving, and cooking without '
+                'power.',
+          ),
+          (
+            'Outside',
+            'Fire pit, Dutch oven with briquette calculator and timer, '
+                'grill, generator and firewood calculator.',
+          ),
+          (
+            'Car and forest',
+            'Fuel cans, jump-starting, car emergency kit and outdoor '
+                'survival with legal notes.',
+          ),
+          ('First aid cabinet', 'What belongs in it, with short explanations.'),
+        ]
+      : const [
+          (
+            'Vorratsraum',
+            'Regale für Wasser, Lebensmittel, Hygiene und Gesundheit, Licht '
+                'und Energie, Information, Notfallrucksack und Dokumente.',
+          ),
+          ('Küche', 'Rezepte aus dem Vorrat, Einkochen und Kochen ohne Strom.'),
+          (
+            'Draußen',
+            'Feuerstelle, Dutch Oven mit Briketts-Rechner und '
+                'Zeitschaltuhr, Grill, Aggregat und Brennholz-Rechner.',
+          ),
+          (
+            'Auto und Wald',
+            'Kanister, Starthilfe, Notfallset fürs Auto und '
+                'Outdoor-Überleben mit Rechtshinweisen.',
+          ),
+          ('Hausapotheke', 'Was hineingehört, mit kurzen Erklärungen.'),
+        ];
+  String get aboutScenariosTitle =>
+      _t('Szenarien: Was passiert bei …?', 'Scenarios: what happens if …?');
+  List<(String, String)> get aboutScenarios => isEn
+      ? const [
+          ('Standard', 'Your supply for the chosen number of days.'),
+          (
+            'Power outage',
+            'The room goes dark. What matters now: light, cooking without '
+                'power, radio.',
+          ),
+          ('No tap water', 'Focus on drinking water, food and hygiene.'),
+          (
+            'Evacuation',
+            'Go bag and documents: what you grab when you have to leave.',
+          ),
+        ]
+      : const [
+          ('Normalfall', 'Dein Vorrat für die gewählte Zahl an Tagen.'),
+          (
+            'Stromausfall',
+            'Der Raum wird dunkel. Wichtig sind jetzt Licht, Kochen ohne '
+                'Strom und Radio.',
+          ),
+          (
+            'Trinkwasserausfall',
+            'Blick auf Trinkwasser, Lebensmittel und Hygiene.',
+          ),
+          (
+            'Evakuierung',
+            'Notfallrucksack und Dokumente: was du greifst, wenn du los '
+                'musst.',
+          ),
+        ];
+  String get aboutGuidesTitle =>
+      _t('Anleitungen zum Mitmachen', 'Hands-on guides');
+  String get aboutGuidesText => _t(
+    'Rezepte für Feuer, Dutch Oven und Vorrat. Knoten als Animation, '
+        'Feuer aufbauen, Wasserfilter bauen, Kompass-Trainer und Erste '
+        'Hilfe mit Takt für die Herzdruckmassage. Proben mit Abzeichen '
+        'machen Üben zum Spiel, zum Beispiel „Wochenende ohne Strom“.',
+    'Recipes for fire, Dutch oven and pantry. Knots as animations, '
+        'building a fire, making a water filter, a compass trainer and first '
+        'aid with a beat for chest compressions. Challenges with badges turn '
+        'practice into a game, for example “A weekend without power”.',
+  );
+
+  // Gratis und Vollversion
+
+  String get editionsTitle =>
+      _t('Gratis und Vollversion', 'Free and full version');
+  String get editionFree => _t('Gratis', 'Free');
+  List<String> get freeFeatures => isEn
+      ? const [
+          'Pantry in the standard scenario',
+          'Shopping list and PDF export',
+          'Best-before reminders',
+          'Sharing with your family by file',
+        ]
+      : const [
+          'Vorratsraum im Normalfall',
+          'Einkaufsliste und PDF-Export',
+          'Erinnerungen an das Mindesthaltbarkeitsdatum',
+          'Mit der Familie teilen per Datei',
+        ];
+  String editionFull(String price) =>
+      _t('Vollversion, einmalig $price', 'Full version, one-time $price');
+
+  String get proTermsShort => _t(
+    'Einmalkauf, kein Abo, keine Werbung. Zusätzlich zu allem aus Gratis:',
+    'One-time purchase, no subscription, no ads. On top of everything free:',
+  );
+
+  /// Preis, solange der Store keinen liefert (Web, Test, Ladefehler).
+  String get fallbackPrice => _t('5,99 €', '€5.99');
+  String get statusLabel => _t('Dein Stand', 'Your status');
+  String get statusFree =>
+      _t('Du nutzt die Gratisversion.', 'You are using the free version.');
+  String get statusPurchased => _t(
+    'Vollversion gekauft. Danke für deine Unterstützung!',
+    'Full version purchased. Thanks for your support!',
+  );
+  String get statusTestUnlocked => _t(
+    'Vollversion in dieser Testversion freigeschaltet. Im Store ist sie '
+        'ein Einmalkauf.',
+    'Full version unlocked in this test version. In the store it is a '
+        'one-time purchase.',
+  );
+  String get showFullVersion => _t('Vollversion ansehen', 'See full version');
+
+  // ---------------------------------------------------------------------
+  // Einstellungen
+
+  String get settingsTitle => _t('Einstellungen', 'Settings');
+  String get settingsAppearance => _t('Darstellung', 'Appearance');
+  String get themeTitle => _t('Farbschema', 'Colour scheme');
+  String get themeSystem => _t('System', 'System');
+  String get themeLight => _t('Hell', 'Light');
+  String get themeDark => _t('Dunkel', 'Dark');
+  String get themeHint => _t(
+    'Im Dunkelmodus werden die Raumbilder leicht abgedunkelt.',
+    'In dark mode the room pictures are dimmed slightly.',
+  );
+  String get languageTitle => _t('Sprache', 'Language');
+  String get languageSystem => _t('Wie Gerät', 'Like device');
+  String get settingsHousehold =>
+      _t('Haushalt und Land', 'Household and country');
+  String householdSummary(String country, int people, int days) => _t(
+    '$country · $people ${people == 1 ? 'Person' : 'Personen'} · '
+        '$days Tage',
+    '$country · $people ${people == 1 ? 'person' : 'people'} · $days days',
+  );
+  String get settingsNotices => _t('Hinweise', 'Notifications');
+  String get remindersOn => _t('An', 'On');
+  String get remindersOff => _t('Aus', 'Off');
+  String get hapticsTitle => _t('Vibration', 'Vibration');
+  String get hapticsSubtitle => _t(
+    'Bei Takt, Kompass, Erfolgen und Zeitschaltuhr',
+    'For beat, compass, successes and timer',
+  );
+  String get celebrationsTitle => _t('Erfolgsmeldungen', 'Success messages');
+  String get celebrationsSubtitle => _t(
+    'Kurzer Hinweis, wenn ein Bereich voll ist',
+    'Short message when an area is complete',
+  );
+  String get timerSoundTitle => _t('Ton der Zeitschaltuhr', 'Timer sound');
+  String get timerSoundSubtitle => _t(
+    'Signal beim Dutch Oven, wenn gedreht oder fertig',
+    'Dutch oven signal when to turn or when done',
+  );
+  String get settingsPurchase => _t('Vollversion', 'Full version');
+  String get settingsData => _t('Daten', 'Data');
+  String get exportData =>
+      _t('Daten sichern oder teilen', 'Back up or share data');
+  String get exportDataSubtitle => _t(
+    'Als .vorrat-Datei, auch für die Familie',
+    'As a .vorrat file, also for your family',
+  );
+  String get resetApp => _t('App zurücksetzen', 'Reset app');
+  String get resetAppSubtitle => _t(
+    'Löscht Vorrat, Haushalt, eigene Artikel, Proben und Einstellungen',
+    'Deletes supplies, household, own items, challenges and settings',
+  );
+  String get confirmResetTitle => _t('App zurücksetzen?', 'Reset app?');
+  String get confirmResetText => _t(
+    'Alle Angaben auf diesem Gerät werden gelöscht und die Einrichtung '
+        'startet neu. Ein Kauf der Vollversion bleibt erhalten. Tipp: '
+        'Vorher unter „Daten sichern oder teilen“ eine Datei speichern.',
+    'Everything on this device is deleted and setup starts again. A '
+        'purchase of the full version is kept. Tip: save a file first via '
+        '“Back up or share data”.',
+  );
+  String get reset => _t('Zurücksetzen', 'Reset');
 
   // ---------------------------------------------------------------------
   // Türen, Küche, Draußen, Hausapotheke

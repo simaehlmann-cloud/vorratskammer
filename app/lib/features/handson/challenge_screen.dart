@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/handson/challenges.dart';
 import '../../state/providers.dart';
 import '../common/guide_icons.dart';
+import '../../core/feedback.dart';
 
 Future<void> showChallenges(BuildContext context) => Navigator.of(context)
     .push(MaterialPageRoute<void>(builder: (_) => const ChallengeListScreen()));
@@ -123,7 +123,7 @@ class ChallengeScreen extends ConsumerWidget {
       final wasComplete = c.isComplete(ref.read(challengesProvider));
       ref.read(challengesProvider.notifier).toggle(c.keyOf(t));
       if (!wasComplete && c.isComplete(ref.read(challengesProvider))) {
-        HapticFeedback.mediumImpact();
+        buzz(context, Buzz.medium);
       }
     }
 

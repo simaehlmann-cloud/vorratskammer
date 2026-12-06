@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../state/providers.dart';
 import '../about/about_screen.dart';
+import '../pro/pro_sheet.dart';
 import '../settings/language_flag.dart';
 import 'legal_page.dart';
 import 'legal_texts.dart';
@@ -17,7 +18,8 @@ final appVersionProvider = FutureProvider<String>((ref) async {
       : '${info.version} (${info.buildNumber})';
 });
 
-/// „Über Vorratskammer“: Version, Kurzbeschreibung und Einstieg zu
+/// „Über Vorratskammer“: Version, was die App kann (Räume, Szenarien,
+/// Anleitungen), Gratis gegenüber Vollversion mit Kaufstatus und Einstieg zu
 /// Impressum, Datenschutz, Quellen und Lizenzen.
 class AboutAppScreen extends ConsumerWidget {
   const AboutAppScreen({super.key});
@@ -60,6 +62,32 @@ class AboutAppScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(s.aboutAppIntro),
+                _Section(
+                  title: s.aboutWhatTitle,
+                  children: [for (final t in s.aboutWhatItems) _Bullet(t)],
+                ),
+                _Section(
+                  title: s.aboutRoomsTitle,
+                  children: [
+                    for (final (name, text) in s.aboutRooms)
+                      _Bullet(text, lead: name),
+                  ],
+                ),
+                _Section(
+                  title: s.aboutScenariosTitle,
+                  children: [
+                    for (final (name, text) in s.aboutScenarios)
+                      _Bullet(text, lead: name),
+                  ],
+                ),
+                _Section(
+                  title: s.aboutGuidesTitle,
+                  children: [Text(s.aboutGuidesText)],
+                ),
+                _Section(
+                  title: s.editionsTitle,
+                  children: const [_EditionsCard()],
+                ),
               ],
             ),
           ),
@@ -104,6 +132,171 @@ class AboutAppScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 24),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ),
+        const SizedBox(height: 8),
+        ...children,
+      ],
+    ),
+  );
+}
+
+/// Aufzählungspunkt, optional mit fettem Stichwort davor.
+class _Bullet extends StatelessWidget {
+  const _Bullet(this.text, {this.lead, this.icon});
+
+  final String text;
+  final String? lead;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: icon == null
+                ? Text('•  ', style: theme.textTheme.bodyMedium)
+                : Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Icon(
+                      icon,
+                      size: 18,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+          ),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  if (lead != null)
+                    TextSpan(
+                      text: '$lead: ',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  TextSpan(text: text),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Gratis gegenüber Vollversion, mit dem eigenen Kaufstatus. Bleibt auch
+/// mit freigeschalteter Vollversion sichtbar, damit klar ist, was dazugehört.
+class _EditionsCard extends ConsumerStatefulWidget {
+  const _EditionsCard();
+
+  @override
+  ConsumerState<_EditionsCard> createState() => _EditionsCardState();
+}
+
+class _EditionsCardState extends ConsumerState<_EditionsCard> {
+  late final Future<String?> _price = ref
+      .read(proStoreProvider)
+      .price()
+      .catchError((Object _) => null);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    final pro = ref.watch(proProvider);
+    final purchased = ref.watch(proPurchasedProvider);
+    final theme = Theme.of(context);
+    final status = pro
+        ? (purchased ? s.statusPurchased : s.statusTestUnlocked)
+        : s.statusFree;
+
+    return Card(
+      key: const Key('about-editions'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(s.editionFree, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 6),
+            for (final f in s.freeFeatures)
+              _Bullet(f, icon: Icons.check_circle_outline),
+            const SizedBox(height: 12),
+            FutureBuilder<String?>(
+              future: _price,
+              builder: (context, snap) => Text(
+                s.editionFull(snap.data ?? s.fallbackPrice),
+                key: const Key('about-full-title'),
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(s.proTermsShort, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 6),
+            for (final f in s.proFeatures) _Bullet(f, icon: Icons.star_outline),
+            const Divider(height: 24),
+            Row(
+              children: [
+                Icon(
+                  pro ? Icons.verified_outlined : Icons.lock_outline,
+                  color: pro ? theme.colorScheme.primary : null,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text.rich(
+                    key: const Key('about-status'),
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '${s.statusLabel}: ',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        TextSpan(text: status),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: pro
+                  ? OutlinedButton(
+                      onPressed: () => showProSheet(context),
+                      child: Text(s.showFullVersion),
+                    )
+                  : FilledButton(
+                      onPressed: () => showProSheet(context),
+                      child: Text(s.showFullVersion),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
