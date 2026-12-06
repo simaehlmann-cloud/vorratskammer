@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 import '../core/format.dart';
 import '../domain/inventory/catalog.dart';
 import '../domain/kitchen/recipe.dart';
+import '../domain/outdoor/firewood.dart';
 import '../domain/scenarios/scenario.dart';
 
 /// Unterstützte Sprachen der Oberfläche.
@@ -1070,4 +1071,82 @@ class S {
   String cabinetInStock(String name, bool have) => have
       ? _t('$name: im Vorrat eingetragen', '$name: in your supplies')
       : _t('$name: noch nicht im Vorrat', '$name: not in your supplies yet');
+
+  // Brennholz-Rechner
+  String get firewoodCalcTitle =>
+      _t('Brennholz-Rechner', 'Firewood calculator');
+  String get firewoodSpecies => _t('Holzart', 'Wood species');
+  String get firewoodAmount => _t('Menge', 'Amount');
+  String get firewoodLess => _t('Weniger Holz', 'Less wood');
+  String get firewoodMore => _t('Mehr Holz', 'More wood');
+  String woodUnit(WoodUnit u) => switch (u) {
+    WoodUnit.stacked => _t('Raummeter (Ster)', 'Stacked m³ (stere)'),
+    WoodUnit.loose => _t('Schüttraummeter', 'Loose m³'),
+    WoodUnit.solid => _t('Festmeter', 'Solid m³'),
+    WoodUnit.cord => _t('Cord (USA)', 'Cord'),
+  };
+  String woodUnitShort(WoodUnit u) => switch (u) {
+    WoodUnit.stacked => _t('rm', 'stacked m³'),
+    WoodUnit.loose => _t('srm', 'loose m³'),
+    WoodUnit.solid => _t('fm', 'solid m³'),
+    WoodUnit.cord => _t('Cord', 'cord'),
+  };
+  String firewoodMoisture(String value) => _t(
+    'Holzfeuchte laut Messgerät: $value',
+    'Moisture reading on the meter: $value',
+  );
+  String firewoodWaterContent(String value) => _t(
+    'Das entspricht $value Wassergehalt (Anteil Wasser am Gesamtgewicht).',
+    'That is $value water content (share of water in the total weight).',
+  );
+  String get firewoodDry => _t(
+    'Trocken genug: brennt sauber und heizt gut.',
+    'Dry enough: burns cleanly and heats well.',
+  );
+  String get firewoodAlmost => _t(
+    'Noch erlaubt, aber besser noch einige Wochen trocknen lassen.',
+    'Usable, but better let it dry a few more weeks.',
+  );
+  String get firewoodTooWet => _t(
+    'Zu nass: In Deutschland ist Scheitholz ab 25 % Holzfeuchte im Ofen '
+        'nicht erlaubt (1. BImSchV). Qualmt, verrußt den Schornstein und '
+        'verschenkt Wärme.',
+    'Too wet: it smokes, clogs the chimney with soot and wastes heat. '
+        'Burn only wood below 20 % moisture.',
+  );
+  String get firewoodEnergy => _t('Energieinhalt', 'Energy content');
+  String get firewoodOil => _t('Entspricht Heizöl', 'Heating oil equivalent');
+  String firewoodOilValue(double liters) => imperial
+      ? '${qty((liters / litersPerGallon).roundToDouble())} gal'
+      : _t(
+          '${int_((liters / 5).round() * 5.0)} Liter',
+          '${int_((liters / 5).round() * 5.0)} liters',
+        );
+  String get firewoodWeight => _t('Gewicht', 'Weight');
+  String weightKg(double kg) => imperial
+      ? '${int_((kg * 2.20462 / 10).round() * 10.0)} lb'
+      : '${int_(kg)} kg';
+  String get firewoodPerKg =>
+      _t('Heizwert je Kilogramm', 'Heat value per kilogram');
+  String get firewoodStove => _t('Kaminofen', 'Wood stove');
+  String firewoodDays(int hours) => _t(
+    'Reicht bei $hours Stunden am Tag für',
+    'Lasts at $hours hours a day for',
+  );
+  String firewoodDaysValue(double days) => days < 1
+      ? _t('weniger als 1 Tag', 'less than 1 day')
+      : _t(
+          'ca. ${int_(days.floorToDouble())} Tage',
+          'about ${int_(days.floorToDouble())} days',
+        );
+  String get firewoodNote => _t(
+    'Richtwerte nach LWF Bayern (Merkblätter 12 und 20): 1 rm ≈ 0,7 fm, '
+        '1 srm ≈ 0,47 fm, 1 Liter Heizöl ≈ 10 kWh, Ofen mit 75 % '
+        'Wirkungsgrad unter Volllast. Echte Werte schwanken je nach '
+        'Scheitlänge, Stapelung und Ofen.',
+    'Guide values from LWF Bavaria (leaflets 12 and 20): 1 stacked m³ ≈ '
+        '0.7 solid m³, 1 loose m³ ≈ 0.47 solid m³, 1 cord ≈ 3.6 stacked m³, '
+        '1 liter of heating oil ≈ 10 kWh, stove at 75 % efficiency and full '
+        'output. Real values vary with log length, stacking and stove.',
+  );
 }
