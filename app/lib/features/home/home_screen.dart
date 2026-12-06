@@ -11,6 +11,7 @@ import '../../domain/scenarios/scenario.dart';
 import '../../domain/scenarios/scenario_impact.dart';
 import '../custom_items/custom_item_screen.dart';
 import '../legal/about_app_screen.dart';
+import '../celebrate/celebration.dart';
 import '../gaps/gaps_card.dart';
 import '../export_pdf/pdf_export.dart';
 import '../shopping/shopping_list_screen.dart';
@@ -136,131 +137,133 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final data = ref.watch(appDataProvider);
     final s = ref.watch(stringsProvider);
 
-    return BackToExit(
-      message: s.pressBackAgainToExit,
-      // Aus der Liste führt „Zurück“ erst in den Raum.
-      onBack: () {
-        if (_view == _View.room) return false;
-        setState(() => _view = _View.room);
-        return true;
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(s.appName),
-          actions: [
-            const LanguageFlagButton(),
-            IconButton(
-              tooltip: _view == _View.room ? s.menuList : s.menuRoom,
-              icon: Icon(
-                _view == _View.room
-                    ? Icons.view_list_outlined
-                    : Icons.home_outlined,
+    return CelebrationListener(
+      child: BackToExit(
+        message: s.pressBackAgainToExit,
+        // Aus der Liste führt „Zurück“ erst in den Raum.
+        onBack: () {
+          if (_view == _View.room) return false;
+          setState(() => _view = _View.room);
+          return true;
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(s.appName),
+            actions: [
+              const LanguageFlagButton(),
+              IconButton(
+                tooltip: _view == _View.room ? s.menuList : s.menuRoom,
+                icon: Icon(
+                  _view == _View.room
+                      ? Icons.view_list_outlined
+                      : Icons.home_outlined,
+                ),
+                onPressed: () => setState(
+                  () => _view = _view == _View.room ? _View.list : _View.room,
+                ),
               ),
-              onPressed: () => setState(
-                () => _view = _view == _View.room ? _View.list : _View.room,
+              IconButton(
+                tooltip: s.menuHousehold,
+                icon: const Icon(Icons.groups_outlined),
+                onPressed: () => showHouseholdSheet(context),
               ),
-            ),
-            IconButton(
-              tooltip: s.menuHousehold,
-              icon: const Icon(Icons.groups_outlined),
-              onPressed: () => showHouseholdSheet(context),
-            ),
-            PopupMenuButton<_Menu>(
-              tooltip: s.more,
-              onSelected: _onMenu,
-              itemBuilder: (_) => [
-                _lockable(_Menu.kitchen, s.menuKitchen, locked),
-                _lockable(_Menu.outdoor, s.menuOutdoor, locked),
-                _lockable(_Menu.medicine, s.menuMedicine, locked),
-                const PopupMenuDivider(),
-                _lockable(_Menu.addItem, s.menuAddItem, locked),
-                PopupMenuItem(
-                  value: _Menu.reminders,
-                  child: Text(s.menuReminders),
-                ),
-                PopupMenuItem(value: _Menu.sync, child: Text(s.menuSync)),
-                PopupMenuItem(value: _Menu.pro, child: Text(s.menuPro)),
-                PopupMenuItem(
-                  value: _Menu.shopping,
-                  child: Text(s.shoppingList),
-                ),
-                PopupMenuItem(
-                  value: _Menu.inventoryPdf,
-                  child: Text(s.menuInventoryPdf),
-                ),
-                const PopupMenuDivider(),
-                PopupMenuItem(value: _Menu.about, child: Text(s.menuAbout)),
-                const PopupMenuDivider(),
-                PopupMenuItem(value: _Menu.demo, child: Text(s.menuDemo)),
-                PopupMenuItem(value: _Menu.clear, child: Text(s.menuClear)),
-              ],
-            ),
-          ],
-        ),
-        body: data.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(s.loadError(e)),
-            ),
+              PopupMenuButton<_Menu>(
+                tooltip: s.more,
+                onSelected: _onMenu,
+                itemBuilder: (_) => [
+                  _lockable(_Menu.kitchen, s.menuKitchen, locked),
+                  _lockable(_Menu.outdoor, s.menuOutdoor, locked),
+                  _lockable(_Menu.medicine, s.menuMedicine, locked),
+                  const PopupMenuDivider(),
+                  _lockable(_Menu.addItem, s.menuAddItem, locked),
+                  PopupMenuItem(
+                    value: _Menu.reminders,
+                    child: Text(s.menuReminders),
+                  ),
+                  PopupMenuItem(value: _Menu.sync, child: Text(s.menuSync)),
+                  PopupMenuItem(value: _Menu.pro, child: Text(s.menuPro)),
+                  PopupMenuItem(
+                    value: _Menu.shopping,
+                    child: Text(s.shoppingList),
+                  ),
+                  PopupMenuItem(
+                    value: _Menu.inventoryPdf,
+                    child: Text(s.menuInventoryPdf),
+                  ),
+                  const PopupMenuDivider(),
+                  PopupMenuItem(value: _Menu.about, child: Text(s.menuAbout)),
+                  const PopupMenuDivider(),
+                  PopupMenuItem(value: _Menu.demo, child: Text(s.menuDemo)),
+                  PopupMenuItem(value: _Menu.clear, child: Text(s.menuClear)),
+                ],
+              ),
+            ],
           ),
-          data: (_) => SafeArea(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                const header = [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
-                    child: _SummaryCard(),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: _ScenarioSwitch(),
+          body: data.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(s.loadError(e)),
+              ),
+            ),
+            data: (_) => SafeArea(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  const header = [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
+                      child: _SummaryCard(),
                     ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-                    child: _ScenarioInfo(),
-                  ),
-                  SizedBox(height: 8),
-                ];
-                // Niedrige Fenster (Handy quer): alles scrollt gemeinsam, der
-                // Raum füllt dann genau die Fensterhöhe und bleibt ganz sichtbar.
-                if (_view == _View.room && box.maxHeight < _compactHeight) {
-                  return ListView(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: _ScenarioSwitch(),
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
+                      child: _ScenarioInfo(),
+                    ),
+                    SizedBox(height: 8),
+                  ];
+                  // Niedrige Fenster (Handy quer): alles scrollt gemeinsam, der
+                  // Raum füllt dann genau die Fensterhöhe und bleibt ganz sichtbar.
+                  if (_view == _View.room && box.maxHeight < _compactHeight) {
+                    return ListView(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      children: [
+                        ...header,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: RoomView(
+                            maxHeight: box.maxHeight - 16,
+                            onFullscreen: () => showRoomFullscreen(context),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                          child: GapsCard(),
+                        ),
+                        const _Disclaimer(),
+                      ],
+                    );
+                  }
+                  return Column(
                     children: [
                       ...header,
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: RoomView(
-                          maxHeight: box.maxHeight - 16,
-                          onFullscreen: () => showRoomFullscreen(context),
-                        ),
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                        child: GapsCard(),
+                      Expanded(
+                        child: switch (_view) {
+                          _View.room => const _RoomPane(),
+                          _View.list => const InventoryListView(),
+                        },
                       ),
                       const _Disclaimer(),
                     ],
                   );
-                }
-                return Column(
-                  children: [
-                    ...header,
-                    Expanded(
-                      child: switch (_view) {
-                        _View.room => const _RoomPane(),
-                        _View.list => const InventoryListView(),
-                      },
-                    ),
-                    const _Disclaimer(),
-                  ],
-                );
-              },
+                },
+              ),
             ),
           ),
         ),
