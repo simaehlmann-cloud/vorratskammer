@@ -7,8 +7,12 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vorratskammer/data/open_food_facts/off_client.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
+import 'package:vorratskammer/domain/handson/challenges.dart';
+import 'package:vorratskammer/domain/handson/knots.dart';
 import 'package:vorratskammer/domain/inventory/unit_options.dart';
 import 'package:vorratskammer/features/handson/first_aid_screen.dart';
+import 'package:vorratskammer/features/handson/hands_on_screen.dart';
+import 'package:vorratskammer/features/handson/knot_screen.dart';
 import 'package:vorratskammer/features/outdoor/dutch_oven_calculator.dart';
 import 'package:vorratskammer/l10n/strings.dart';
 import 'package:vorratskammer/main.dart';
@@ -511,9 +515,17 @@ void main() {
     expect(find.textContaining('Kaninchenloch'), findsNothing);
     expect(find.textContaining('zurück ins Loch'), findsOneWidget);
     expect(find.byKey(const ValueKey('knot-next')), findsNothing);
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('knot-check')),
-      200,
+    // Vollbild: Prüfhinweis ohne Scrollen sichtbar.
+    expect(
+      find.byKey(const ValueKey('knot-check')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('knot-screen-bowline')),
+        matching: find.byType(Scrollable),
+      ),
+      findsNothing,
     );
     // Zurück und von vorn.
     await tester.ensureVisible(find.byKey(const ValueKey('knot-back')));
@@ -602,10 +614,6 @@ void main() {
     await stepThrough('fire');
     expect(find.textContaining('Unten am Zunder anzünden'), findsOneWidget);
     for (final lay in ['logCabin', 'upsideDown']) {
-      await tester.scrollUntilVisible(
-        find.byKey(ValueKey('fire-lay-$lay')),
-        -200,
-      );
       await tester.tap(find.byKey(ValueKey('fire-lay-$lay')));
       await tester.pumpAndSettle();
       // Neue Art beginnt von vorn.
@@ -655,18 +663,18 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('compass-next')));
     await tester.tap(find.byKey(const ValueKey('compass-next')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Übung 2 von 3'), -200);
+    expect(find.text('Übung 2 von 3'), findsOneWidget);
     expect(find.text('Marschzahl: 0° · Norden'), findsOneWidget);
     await back();
 
     // Erste Hilfe: Takt-Trainer misst 110 pro Minute.
     await open('first_aid');
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('cpr-press')),
-      300,
+    // Der Takt-Trainer füllt den ersten Reiter, ohne Scrollen.
+    expect(
+      find.byKey(const ValueKey('cpr-press')).hitTestable(),
+      findsOneWidget,
     );
-    await tester.ensureVisible(find.byKey(const ValueKey('cpr-press')));
-    await tester.pumpAndSettle();
+    expect(find.textContaining('auf den roten Knopf'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       await tester.tap(find.byKey(const ValueKey('cpr-press')));
       await tester.pump(const Duration(milliseconds: 200));
@@ -675,14 +683,156 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('6 Mal gedrückt'), findsOneWidget);
     expect(find.textContaining('Genau richtig'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tab-steps')));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('call-place')),
       300,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('first-aid-steps')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.tap(find.byKey(const ValueKey('call-place')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Rettungspunkt'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Proben mit Abzeichen und Fallenprinzip', (tester) async {
+    final c = await pumpApp(tester);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    showHandsOn(nav.context);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('hands-on-challenges')),
+      200,
+    );
+    await tester.tap(find.byKey(const ValueKey('hands-on-challenges')));
+    await tester.pumpAndSettle();
+    expect(find.text('0 von 5 Abzeichen'), findsOneWidget);
+    expect(find.text('Wochenende ohne Strom'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('challenge-water_day')),
+      200,
+    );
+    await tester.tap(find.byKey(const ValueKey('challenge-water_day')));
+    await tester.pumpAndSettle();
+    final water = challengeById('water_day');
+    for (final t in water.tasks) {
+      final box = find.byKey(ValueKey('challenge-task-${t.id}'));
+      await tester.scrollUntilVisible(box, 150);
+      await tester.ensureVisible(box);
+      await tester.pumpAndSettle();
+      await tester.tap(box);
+      await tester.pumpAndSettle();
+    }
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('challenge-progress')),
+      -300,
+    );
+    expect(find.text('Abzeichen verdient!'), findsOneWidget);
+    expect(c.read(challengesProvider), hasLength(water.tasks.length));
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    expect(find.text('1 von 5 Abzeichen'), findsOneWidget);
+
+    // Zurücksetzen nimmt das Abzeichen wieder weg.
+    await tester.tap(find.byKey(const ValueKey('challenge-water_day')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('challenge-reset')),
+      200,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('challenge-reset')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('challenge-reset')));
+    await tester.pumpAndSettle();
+    expect(c.read(challengesProvider), isEmpty);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+
+    // Fallen: Rechtshinweis oben, drei Skizzen, Info-Blatt.
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('hands-on-traps')),
+      200,
+    );
+    await tester.tap(find.byKey(const ValueKey('hands-on-traps')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('traps-legal')), findsOneWidget);
+    expect(find.byKey(const ValueKey('trap-deadfall')), findsOneWidget);
+    for (final p in ['snare', 'fishTrap']) {
+      await tester.tap(find.byKey(ValueKey('trap-tab-$p')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey('trap-$p')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('trap-replay')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.textContaining('Fischereischein'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('traps-legal')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('§ 292 StGB'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Übungen passen auch auf kleine Handys ohne Scrollen', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    await tester.pumpAndSettle();
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    for (final id in [
+      'fire',
+      'water_filter',
+      'compass',
+      'first_aid',
+      'traps',
+    ]) {
+      openHandsOn(nav.context, id);
+      await tester.pumpAndSettle();
+      // Durch alle Schritte tippen, falls es einen Schrittspieler gibt.
+      for (final p in ['fire', 'filter']) {
+        while (find
+            .byKey(ValueKey('$p-next'))
+            .hitTestable()
+            .evaluate()
+            .isNotEmpty) {
+          await tester.tap(find.byKey(ValueKey('$p-next')));
+          await tester.pumpAndSettle();
+        }
+      }
+      expect(tester.takeException(), isNull, reason: id);
+      // Info-Blatt mit Hintergrund und Quellen.
+      await tester.tap(find.byKey(const ValueKey('exercise-info')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('exercise-info-sheet')), findsOneWidget);
+      await tester.tapAt(const Offset(180, 40));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton).last);
+      await tester.pumpAndSettle();
+    }
+    for (final k in knots) {
+      nav.push(MaterialPageRoute<void>(builder: (_) => KnotScreen(knot: k)));
+      await tester.pumpAndSettle();
+      while (find.byKey(const ValueKey('knot-next')).evaluate().isNotEmpty) {
+        await tester.tap(find.byKey(const ValueKey('knot-next')));
+        await tester.pumpAndSettle();
+      }
+      expect(tester.takeException(), isNull, reason: k.id);
+      expect(
+        find.byKey(const ValueKey('knot-check')).hitTestable(),
+        findsOneWidget,
+      );
+      nav.pop();
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('Wald auf Englisch, auch über den Feldweg im Bild', (

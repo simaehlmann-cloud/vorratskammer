@@ -83,6 +83,17 @@ final Map<String, List<UnitOption>> unitOptions = {
       step: 0.5,
     ),
   ],
+  // Selbst abgefülltes Wasser: Plus zählt 5 Liter.
+  'water_own': const [_liter],
+  'lamp_oil': const [
+    UnitOption(
+      'l',
+      Bi('Liter', 'liter'),
+      Bi('Liter', 'liters'),
+      Bi('l', 'l'),
+      step: 0.5,
+    ),
+  ],
   'spirit_fuel': const [
     UnitOption(
       'l',

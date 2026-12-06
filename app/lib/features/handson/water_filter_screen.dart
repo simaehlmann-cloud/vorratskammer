@@ -18,24 +18,19 @@ class WaterFilterScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(handsOnById('water_filter').title.of(s))),
-      body: ListView(
-        key: const ValueKey('water-filter'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          Text(waterFilterIntro.of(s)),
-          const SizedBox(height: 12),
-          StepPlayer(
-            id: 'filter',
-            steps: waterFilterSteps,
-            aspectRatio: 1,
-            painter: (step, t, loop, dark) =>
-                WaterFilterPainter(step: step, t: t, loop: loop, dark: dark),
-          ),
-          const SizedBox(height: 12),
-          Text(waterFilterSource.of(s), style: theme.textTheme.bodySmall),
-        ],
+    return ExerciseScaffold(
+      title: handsOnById('water_filter').title.of(s),
+      bodyKey: const ValueKey('water-filter'),
+      info: [
+        ...infoSection(context, null, waterFilterIntro.of(s)),
+        Text(waterFilterSource.of(s), style: theme.textTheme.bodySmall),
+      ],
+      child: StepPlayer(
+        id: 'filter',
+        steps: waterFilterSteps,
+        aspectRatio: 1,
+        painter: (step, t, loop, dark) =>
+            WaterFilterPainter(step: step, t: t, loop: loop, dark: dark),
       ),
     );
   }

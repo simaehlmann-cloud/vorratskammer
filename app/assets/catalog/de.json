@@ -28,6 +28,22 @@
       }
     },
     {
+      "id": "water_own",
+      "category": "water",
+      "name": "Wasser in eigenen Behältern",
+      "unit": "Liter",
+      "unitPlural": "Liter",
+      "liters": 1,
+      "origin": "C",
+      "note": "Leitungswasser in saubere, lebensmittelechte Flaschen oder Kanister randvoll abfüllen, fest verschließen, kühl und dunkel lagern. Eine feste Haltbarkeit gibt es dafür nicht: im Zweifel etwa alle 6 Monate erneuern und ein MHD eintragen, dann erinnert die App.",
+      "en": {
+        "name": "Water in your own containers",
+        "unit": "liter",
+        "unitPlural": "liters",
+        "note": "Fill clean, food-safe bottles or cans with tap water to the brim, close them tightly and store them cool and dark. There is no fixed shelf life: as a rule of thumb, refresh about every 6 months and enter a best-before date so the app reminds you."
+      }
+    },
+    {
       "id": "pasta_500",
       "category": "food",
       "name": "Nudeln 500 g",
@@ -277,6 +293,22 @@
       }
     },
     {
+      "id": "lamp_oil",
+      "category": "energy",
+      "name": "Lampenöl oder Petroleum für vorhandene Öllampe",
+      "unit": "Liter",
+      "unitPlural": "Liter",
+      "optional": true,
+      "origin": "C",
+      "note": "Nur in dafür gebauten Lampen verwenden und den Raum lüften. Lampenöl ist für Kinder lebensgefährlich: Schon ein Schluck kann in die Lunge gelangen (BfR). Im Originalgefäß mit Kindersicherung, unerreichbar für Kinder lagern; Öllampen nie unbeaufsichtigt brennen lassen.",
+      "en": {
+        "name": "Lamp oil or kerosene for an existing oil lamp",
+        "unit": "liter",
+        "unitPlural": "liters",
+        "note": "Use only in lamps made for it and air the room. Lamp oil is life-threatening for children: even one sip can get into the lungs (German Federal Institute for Risk Assessment). Keep it in the original child-resistant container out of children's reach, and never leave an oil lamp burning unattended."
+      }
+    },
+    {
       "id": "matches",
       "category": "energy",
       "name": "Streichhölzer oder Feuerzeug",
@@ -300,6 +332,36 @@
         "name": "AA batteries",
         "unit": "piece",
         "unitPlural": "pieces"
+      }
+    },
+    {
+      "id": "batteries_aaa",
+      "category": "energy",
+      "name": "Batterien AAA",
+      "unit": "Stück",
+      "origin": "C",
+      "note": "Für Stirnlampen, kleine Taschenlampen und Fernbedienungen. Nur nötig, wenn eigene Geräte AAA brauchen; das Ablaufdatum im Blick behalten.",
+      "en": {
+        "name": "AAA batteries",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "For headlamps, small flashlights and remotes. Only needed if your own devices take AAA; keep an eye on the expiry date."
+      },
+      "optional": true
+    },
+    {
+      "id": "batteries_d",
+      "category": "energy",
+      "name": "Batterien D (Mono)",
+      "unit": "Stück",
+      "optional": true,
+      "origin": "C",
+      "note": "Nur nötig, wenn Laterne oder Radio Mono-Zellen brauchen. Vor dem Einlagern prüfen, welche Größe die Geräte nehmen.",
+      "en": {
+        "name": "D batteries",
+        "unit": "piece",
+        "unitPlural": "pieces",
+        "note": "Only needed if your lantern or radio takes D cells. Check which size your devices use before you stock up."
       }
     },
     {

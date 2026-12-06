@@ -12,6 +12,7 @@ import '../data/reminders/reminder_scheduler.dart';
 import '../data/sync/sync_io.dart';
 import '../data/sync/vorrat_file.dart';
 import '../domain/calculation/supply_calculator.dart';
+import '../domain/handson/challenges.dart';
 import '../domain/household/household.dart';
 import '../domain/inventory/batch.dart';
 import '../domain/inventory/catalog.dart';
@@ -477,6 +478,7 @@ final persistenceProvider = Provider<void>((ref) {
       remindersEnabled: ref.read(remindersEnabledProvider),
       proPurchased: ref.read(proPurchasedProvider),
       language: ref.read(languageSettingProvider)?.name,
+      challenges: ref.read(challengesProvider),
     );
     queue = queue.then((_) => store.save(snapshot)).catchError((Object _) {
       // Speichern ist best effort; der nächste Änderungsvorgang versucht
@@ -491,7 +493,28 @@ final persistenceProvider = Provider<void>((ref) {
   ref.listen(remindersEnabledProvider, (_, _) => save());
   ref.listen(proPurchasedProvider, (_, _) => save());
   ref.listen(languageSettingProvider, (_, _) => save());
+  ref.listen(challengesProvider, (_, _) => save());
 });
+
+/// Abgehakte Aufgaben der Proben mit Abzeichen.
+class ChallengesNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() =>
+      knownChallengeKeys(ref.read(initialStateProvider).challenges);
+
+  void toggle(String key) =>
+      state = state.contains(key) ? ({...state}..remove(key)) : {...state, key};
+
+  /// Setzt eine Probe zurück.
+  void reset(Challenge c) => state = {
+    for (final k in state)
+      if (!k.startsWith('${c.id}/')) k,
+  };
+}
+
+final challengesProvider = NotifierProvider<ChallengesNotifier, Set<String>>(
+  ChallengesNotifier.new,
+);
 
 /// Plattform für lokale Benachrichtigungen; `main()` setzt die echte
 /// Umsetzung auf Android/iOS, sonst bleibt es beim Platzhalter.

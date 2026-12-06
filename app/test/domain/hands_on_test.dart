@@ -25,6 +25,8 @@ void main() {
       'water_filter',
       'compass',
       'first_aid',
+      'challenges',
+      'traps',
     ]);
     for (final g in handsOnGuides) {
       expect(guideIcons.keys, contains(g.icon), reason: g.id);

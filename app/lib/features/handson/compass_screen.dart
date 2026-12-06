@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/handson/compass.dart';
 import '../../domain/handson/hands_on.dart';
 import '../../state/providers.dart';
+import 'step_player.dart';
 
 Future<void> showCompassTrainer(BuildContext context) =>
     Navigator.of(context)
@@ -100,79 +101,89 @@ class _CompassScreenState extends ConsumerState<CompassScreen> {
             _Phase.done => CompassTexts.walk(_target),
           };
 
-    return Scaffold(
-      appBar: AppBar(title: Text(handsOnById('compass').title.of(s))),
-      body: ListView(
-        key: const ValueKey('compass'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          Text(compassIntro.of(s)),
-          const SizedBox(height: 12),
-          if (!_allDone)
-            Text(
-              CompassTexts.task(_task + 1, compassTasks.length).of(s),
-              style: theme.textTheme.labelLarge,
+    return ExerciseScaffold(
+      title: handsOnById('compass').title.of(s),
+      bodyKey: const ValueKey('compass'),
+      info: [
+        ...infoSection(context, null, compassIntro.of(s)),
+        Text(CompassTexts.moreTitle.of(s), style: theme.textTheme.titleMedium),
+        const SizedBox(height: 6),
+        for (final p in CompassTexts.more)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('•  '),
+                Expanded(child: Text(p.of(s))),
+              ],
             ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: ColoredBox(
-              color: dark ? const Color(0xFF2E3A2C) : const Color(0xFFE9EFDC),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final size = box.biggest;
-                    // Listener liest die Drehung direkt; der leere
-                    // GestureDetector gewinnt das Ziehen gegen die
-                    // scrollende Liste, damit die Seite stillhält.
-                    return Listener(
-                      key: const ValueKey('compass-dial'),
-                      onPointerDown: (e) => _onPanStart(e.localPosition, size),
-                      onPointerMove: (e) => _onPanUpdate(e.localPosition, size),
-                      onPointerUp: (_) => _lastAngle = null,
-                      onPointerCancel: (_) => _lastAngle = null,
-                      child: GestureDetector(
-                        onVerticalDragUpdate: (_) {},
-                        onHorizontalDragUpdate: (_) {},
-                        child: Semantics(
-                          label:
-                              '${CompassTexts.bearing.of(s)}: '
-                              '${_bearing.round()}°',
-                          child: CustomPaint(
-                            size: size,
-                            painter: CompassPainter(
-                              bearing: _bearing,
-                              body: _body,
-                              highlightRing: _phase == _Phase.setBearing,
-                              aligned: _phase == _Phase.done,
-                              dark: dark,
-                            ),
-                          ),
+          ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            _allDone
+                ? ''
+                : CompassTexts.task(_task + 1, compassTasks.length).of(s),
+            style: theme.textTheme.labelLarge,
+          ),
+          const SizedBox(height: 6),
+          ExercisePicture(
+            aspectRatio: 1,
+            background: dark
+                ? const Color(0xFF2E3A2C)
+                : const Color(0xFFE9EFDC),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final size = box.biggest;
+                // Listener liest die Drehung direkt; der leere
+                // GestureDetector hält Wischgesten der Seite (z. B.
+                // Zurück-Wischen) vom Kompass fern.
+                return Listener(
+                  key: const ValueKey('compass-dial'),
+                  onPointerDown: (e) => _onPanStart(e.localPosition, size),
+                  onPointerMove: (e) => _onPanUpdate(e.localPosition, size),
+                  onPointerUp: (_) => _lastAngle = null,
+                  onPointerCancel: (_) => _lastAngle = null,
+                  child: GestureDetector(
+                    onVerticalDragUpdate: (_) {},
+                    onHorizontalDragUpdate: (_) {},
+                    child: Semantics(
+                      label:
+                          '${CompassTexts.bearing.of(s)}: '
+                          '${_bearing.round()}°',
+                      child: CustomPaint(
+                        size: size,
+                        painter: CompassPainter(
+                          bearing: _bearing,
+                          body: _body,
+                          highlightRing: _phase == _Phase.setBearing,
+                          aligned: _phase == _Phase.done,
+                          dark: dark,
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: 8),
-          Center(
-            child: Text(
-              '${CompassTexts.bearing.of(s)}: ${_bearing.round()}° · '
-              '${cardinal(_bearing).of(s)}',
-              key: const ValueKey('compass-bearing'),
-              style: theme.textTheme.titleMedium,
-            ),
+          Text(
+            '${CompassTexts.bearing.of(s)}: ${_bearing.round()}° · '
+            '${cardinal(_bearing).of(s)}',
+            key: const ValueKey('compass-bearing'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
           ),
-          Center(
-            child: Text(
-              CompassTexts.dragHint.of(s),
-              style: theme.textTheme.bodySmall,
-            ),
+          Text(
+            CompassTexts.dragHint.of(s),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Container(
             key: ValueKey('compass-phase-${_allDone ? 'badge' : _phase.name}'),
             padding: const EdgeInsets.all(14),
@@ -203,54 +214,39 @@ class _CompassScreenState extends ConsumerState<CompassScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          if (_phase == _Phase.done && !_allDone)
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.icon(
-                key: const ValueKey('compass-next'),
-                onPressed: _next,
-                icon: const Icon(Icons.chevron_right),
-                iconAlignment: IconAlignment.end,
-                label: Text(
-                  _task == compassTasks.length - 1
-                      ? HandsOnTexts.done.of(s)
-                      : CompassTexts.nextTask.of(s),
-                ),
-              ),
+          // Feste Höhe, damit der Kompass beim Erscheinen des Knopfs
+          // nicht springt.
+          SizedBox(
+            height: 56,
+            child: Align(
+              alignment: Alignment.bottomRight,
+              child: _allDone
+                  ? FilledButton.tonalIcon(
+                      key: const ValueKey('compass-restart'),
+                      onPressed: () => setState(() {
+                        _task = 0;
+                        _phase = _Phase.setBearing;
+                        _body = 0;
+                        _bearing = 0;
+                      }),
+                      icon: const Icon(Icons.replay),
+                      label: Text(CompassTexts.restart.of(s)),
+                    )
+                  : _phase == _Phase.done
+                  ? FilledButton.icon(
+                      key: const ValueKey('compass-next'),
+                      onPressed: _next,
+                      icon: const Icon(Icons.chevron_right),
+                      iconAlignment: IconAlignment.end,
+                      label: Text(
+                        _task == compassTasks.length - 1
+                            ? HandsOnTexts.done.of(s)
+                            : CompassTexts.nextTask.of(s),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
             ),
-          if (_allDone)
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.tonalIcon(
-                key: const ValueKey('compass-restart'),
-                onPressed: () => setState(() {
-                  _task = 0;
-                  _phase = _Phase.setBearing;
-                  _body = 0;
-                  _bearing = 0;
-                }),
-                icon: const Icon(Icons.replay),
-                label: Text(CompassTexts.restart.of(s)),
-              ),
-            ),
-          const SizedBox(height: 20),
-          Text(
-            CompassTexts.moreTitle.of(s),
-            style: theme.textTheme.titleMedium,
           ),
-          const SizedBox(height: 6),
-          for (final p in CompassTexts.more)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('•  '),
-                  Expanded(child: Text(p.of(s))),
-                ],
-              ),
-            ),
         ],
       ),
     );
