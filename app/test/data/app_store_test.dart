@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
 import 'package:vorratskammer/domain/household/household.dart';
 import 'package:vorratskammer/domain/inventory/batch.dart';
+import 'package:vorratskammer/domain/outdoor/firewood.dart';
 import 'package:vorratskammer/domain/standards/country_standard.dart';
 
 void main() {
@@ -39,6 +40,27 @@ void main() {
       expect(back.batches.first.location, 'Keller');
       expect(back.batches.last.quantity, 2.5);
       expect(back.batches.last.bestBefore, isNull);
+    });
+
+    test('Brennholz-Einheit und Holzart werden gespeichert', () {
+      const h = Household(
+        firewoodUnitChoice: WoodUnit.kilogram,
+        firewoodSpecies: WoodSpecies.oak,
+      );
+      final back = Household.fromJson(
+        jsonDecode(jsonEncode(h.toJson())) as Map<String, dynamic>,
+      );
+      expect(back.firewoodUnit, WoodUnit.kilogram);
+      expect(back.firewoodSpecies, WoodSpecies.oak);
+      // Ohne Wahl: Raummeter, in den USA Cord; Unbekanntes wird verworfen.
+      expect(const Household().firewoodUnit, WoodUnit.stacked);
+      expect(const Household(country: 'us').firewoodUnit, WoodUnit.cord);
+      final broken = Household.fromJson({
+        'firewoodUnit': 'barrel',
+        'firewoodSpecies': 42,
+      });
+      expect(broken.firewoodUnit, WoodUnit.stacked);
+      expect(broken.firewoodSpecies, WoodSpecies.beech);
     });
 
     test('MHD wird ohne Uhrzeit gespeichert', () {

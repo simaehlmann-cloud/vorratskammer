@@ -17,6 +17,7 @@ class OutdoorSpot {
     this.recipeKind,
     this.firewoodCalculator = false,
     this.handsOn = const [],
+    this.dutchOvenCalculator = false,
   });
 
   final String id;
@@ -38,6 +39,8 @@ class OutdoorSpot {
 
   /// Mitmach-Anleitungen zu diesem Platz (IDs aus hands_on.dart).
   final List<String> handsOn;
+  /// Zeigt den Briketts-Rechner mit Zeitschaltuhr (Feuerstelle).
+  final bool dutchOvenCalculator;
 }
 
 const outdoorIntro = Bi(
@@ -71,6 +74,7 @@ const outdoorSpots = <OutdoorSpot>[
     sections: [fireSafety, fireBuilding, fireKettle, fireDutchOven],
     recipeKind: RecipeKind.campfire,
     handsOn: ['fire'],
+    dutchOvenCalculator: true,
   ),
   OutdoorSpot(
     id: 'woodpile',

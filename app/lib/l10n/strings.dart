@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 import '../core/format.dart';
 import '../domain/inventory/catalog.dart';
 import '../domain/kitchen/recipe.dart';
+import '../domain/outdoor/dutch_oven.dart';
 import '../domain/outdoor/firewood.dart';
 import '../domain/scenarios/scenario.dart';
 
@@ -362,9 +363,31 @@ class S {
   String gapsTitle(int days) =>
       _t('Was für $days Tage noch fehlt', 'Still missing for $days days');
   String gapsMore(int n) => _t(
-    '+ $n weitere – vollständig in der Einkaufsliste (PDF)',
-    '+ $n more, full list in the shopping list (PDF)',
+    '+ $n weitere – vollständig in der Einkaufsliste',
+    '+ $n more, full list in the shopping list',
   );
+  String get shoppingOpen => _t('Einkaufsliste öffnen', 'Open shopping list');
+  String get shoppingHint => _t(
+    'Im Laden abhaken, was im Wagen liegt. Zu Hause über das Haus-Symbol '
+        'eintragen, dann verschwindet der Punkt von der Liste.',
+    'Tick off what is in your cart. At home, add it with the house icon '
+        'and it disappears from the list.',
+  );
+  String shoppingInCart(int n, int total) =>
+      _t('$n von $total im Wagen', '$n of $total in the cart');
+  String get shoppingReset => _t('Haken entfernen', 'Clear ticks');
+  String get shoppingShareText => _t('Als Text teilen', 'Share as text');
+  String get shoppingAddHome => _t('Im Vorrat eintragen', 'Add to supplies');
+  String get shoppingEmpty => _t(
+    'Nichts mehr zu kaufen. Dein Vorrat ist komplett.',
+    'Nothing left to buy. Your supplies are complete.',
+  );
+  String shoppingTextHeader(int days) => _t(
+    'Einkaufsliste Notvorrat ($days Tage)',
+    'Emergency supplies shopping list ($days days)',
+  );
+  String get shoppingTextFooter =>
+      _t('Erstellt mit Vorratskammer', 'Made with Vorratskammer');
   String gapWaterTitle(double liters) =>
       _t('${water(liters)} Wasser', '${water(liters)} of water');
   String gapWaterHint(double liters) => imperial
@@ -1124,13 +1147,45 @@ class S {
     WoodUnit.loose => _t('Schüttraummeter', 'Loose m³'),
     WoodUnit.solid => _t('Festmeter', 'Solid m³'),
     WoodUnit.cord => _t('Cord (USA)', 'Cord'),
+    WoodUnit.kilogram => _t('Kilogramm', 'Kilograms'),
   };
   String woodUnitShort(WoodUnit u) => switch (u) {
     WoodUnit.stacked => _t('rm', 'stacked m³'),
     WoodUnit.loose => _t('srm', 'loose m³'),
     WoodUnit.solid => _t('fm', 'solid m³'),
     WoodUnit.cord => _t('Cord', 'cord'),
+    WoodUnit.kilogram => 'kg',
   };
+
+  /// Einheit als Wort für Vorratsliste, Chargen und PDF.
+  String woodUnitName(WoodUnit u, double n) => switch (u) {
+    WoodUnit.stacked => _t('Raummeter', 'stacked m³'),
+    WoodUnit.loose => _t('Schüttraummeter', 'loose m³'),
+    WoodUnit.solid => _t('Festmeter', 'solid m³'),
+    WoodUnit.cord => n == 1 ? 'cord' : 'cords',
+    WoodUnit.kilogram => 'kg',
+  };
+  String get firewoodUnitPick =>
+      _t('Einheit für Brennholz wählen', 'Choose the firewood unit');
+  String firewoodConverted(String amount) =>
+      _t('Vorrat umgerechnet: $amount', 'Stock converted: $amount');
+  String firewoodReach(String species, double days) => days < 1
+      ? _t(
+          '$species · reicht weniger als 1 Tag im Kaminofen',
+          '$species · lasts less than 1 day in a wood stove',
+        )
+      : _t(
+          '$species · reicht ca. ${int_(days.floorToDouble())} Tage im '
+              'Kaminofen',
+          '$species · lasts about ${int_(days.floorToDouble())} days in a '
+              'wood stove',
+        );
+  String get firewoodFromStock =>
+      _t('Startwerte aus deinem Vorrat.', 'Starting values from your stock.');
+  String get firewoodSaveStock =>
+      _t('Als meinen Vorrat übernehmen', 'Use as my stock');
+  String firewoodSaved(String amount) =>
+      _t('Brennholz-Vorrat: $amount', 'Firewood stock: $amount');
   String firewoodMoisture(String value) => _t(
     'Holzfeuchte laut Messgerät: $value',
     'Moisture reading on the meter: $value',
@@ -1189,4 +1244,79 @@ class S {
         '1 liter of heating oil ≈ 10 kWh, stove at 75 % efficiency and full '
         'output. Real values vary with log length, stacking and stove.',
   );
+
+  // Dutch Oven: Briketts-Rechner und Zeitschaltuhr
+  String get dutchOvenTitle =>
+      _t('Briketts-Rechner und Uhr', 'Briquette calculator and timer');
+  String get dutchOvenSize => _t('Topfgröße', 'Pot size');
+  String dutchOvenSizeLabel(int inch, int cm) =>
+      _t('$inch Zoll · $cm cm', '$inch in · $cm cm');
+  String get dutchOvenTemp => _t('Temperatur im Topf', 'Temperature inside');
+  String celsiusLabel(int c) =>
+      imperial ? '${(c * 9 / 5 + 32).round()} °F' : '$c °C';
+  String get dutchOvenMode => _t('Garart', 'Cooking method');
+  String heatMode(HeatMode m) => switch (m) {
+    HeatMode.bake => _t('Backen', 'Baking'),
+    HeatMode.roast => _t('Schmoren', 'Roasting'),
+    HeatMode.stew => _t('Köcheln', 'Simmering'),
+    HeatMode.fry => _t('Braten', 'Frying'),
+  };
+  String get dutchOvenCold =>
+      _t('Kalt (unter 10 °C) oder windig', 'Cold (below 50 °F) or windy');
+  String get dutchOvenLid => _t('Deckel', 'Lid');
+  String get dutchOvenBottom => _t('Unten', 'Below');
+  String briquetteCount(int n) => _t(
+    '$n ${n == 1 ? 'Brikett' : 'Briketts'}',
+    '$n ${n == 1 ? 'briquette' : 'briquettes'}',
+  );
+  String dutchOvenTotal(int n) =>
+      _t('Zusammen $n Briketts', '$n briquettes in total');
+  String get dutchOvenNote => _t(
+    'Faustregel der Hersteller: doppelter Durchmesser in Zoll ergibt etwa '
+        '180 °C, jedes Brikett mehr oder weniger rund 7 °C. Unten die '
+        'Briketts im Ring unter dem Topfrand verteilen, nie in der Mitte '
+        'häufen. Mit Holzglut: etwa eine faustgroße Glutschaufel je '
+        'Brikett, aber alle 20 bis 30 Minuten nachlegen.',
+    'Manufacturers’ rule of thumb: twice the diameter in inches gives about '
+        '350 °F, and each briquette more or less changes it by about '
+        '13 °F. Spread the bottom briquettes in a ring under the rim, never '
+        'heaped in the middle. With wood coals: about one fist-sized shovel '
+        'of coals per briquette, topped up every 20 to 30 minutes.',
+  );
+  String get timerTitle => _t('Zeitschaltuhr', 'Timer');
+  String get timerMinutes => _t('Garzeit', 'Cooking time');
+  String minutesLabel(int m) => _t('$m Min.', '$m min');
+  String get timerStart => _t('Start', 'Start');
+  String get timerPause => _t('Pause', 'Pause');
+  String get timerResume => _t('Weiter', 'Resume');
+  String get timerReset => _t('Zurücksetzen', 'Reset');
+  String get timerKeepOpen => _t(
+    'Die Uhr läuft, solange die App offen ist. Sie meldet sich mit Ton und '
+        'Vibration.',
+    'The timer runs while the app is open. It alerts you with a sound and '
+        'vibration.',
+  );
+  String timerCue(TimerCue c) => switch (c) {
+    TimerCue.turn => _t(
+      'Drehen: Topf eine Vierteldrehung nach rechts, Deckel nach links',
+      'Turn: pot a quarter turn clockwise, lid counterclockwise',
+    ),
+    TimerCue.refill => _t(
+      'Frische Glut nachlegen, dann drehen',
+      'Add fresh coals, then turn',
+    ),
+    TimerCue.done => _t(
+      'Fertig? Mit dem Deckelheber nachschauen',
+      'Done? Check with the lid lifter',
+    ),
+  };
+  String timerNext(String what, String inTime) =>
+      _t('Als Nächstes in $inTime: $what', 'Next in $inTime: $what');
+  String get timerOk => _t('Erledigt', 'Done');
+  String get outdoorVesselAll => _t('Alle', 'All');
+  String vessel(Vessel v) => switch (v) {
+    Vessel.dutchOven => _t('Dutch Oven', 'Dutch oven'),
+    Vessel.kettle => _t('Kessel', 'Kettle'),
+    Vessel.pan => _t('Pfanne und Stock', 'Pan and stick'),
+  };
 }
