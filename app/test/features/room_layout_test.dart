@@ -66,10 +66,10 @@ void main() {
   test('Küche und draußen: jeder Platz hat eine Klickfläche im Bild', () {
     expect(kitchenSpotRects.keys, containsAll(KitchenArea.values));
     // Das Auto draußen führt in die Auto-Szene, ist also kein Ratgeber-Platz.
-    expect(
-      outdoorSpotRects.keys.toSet(),
-      {...outdoorSpots.map((s) => s.id), 'car'},
-    );
+    expect(outdoorSpotRects.keys.toSet(), {
+      ...outdoorSpots.map((s) => s.id),
+      'car',
+    });
     for (final rect in [
       ...kitchenSpotRects.values,
       ...outdoorSpotRects.values,

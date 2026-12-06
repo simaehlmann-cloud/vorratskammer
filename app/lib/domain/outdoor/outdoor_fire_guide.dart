@@ -267,3 +267,94 @@ const fireDutchOven = GuideSection(
     ),
   ],
 );
+
+const woodUnits = GuideSection(
+  id: 'wood_units',
+  title: Bi(
+    'Raummeter, Ster, Schüttraummeter, Festmeter',
+    'Cords, stacked and loose cubic meters',
+  ),
+  paragraphs: [
+    Bi(
+      'Festmeter (fm): 1 m³ massives Holz ohne Lücken, so wird im Wald '
+          'gemessen. Raummeter (rm), auch Ster: 1 m³ ordentlich geschichtete '
+          'Scheite, mit Luft dazwischen; das sind etwa 0,7 Festmeter. '
+          'Schüttraummeter (srm): 1 m³ lose geschüttete Scheite, etwa 0,45 '
+          'bis 0,5 Festmeter.',
+      'Solid cubic meter (fm): 1 m³ of wood without gaps, as measured in the '
+          'forest. Stacked cubic meter (rm or stere): 1 m³ of neatly stacked '
+          'logs with air between them, about 0.7 solid m³. Loose cubic meter '
+          '(srm): 1 m³ of logs tipped into a pile, about 0.45 to 0.5 solid '
+          'm³. In the US, wood is sold by the cord: a stack of 4 × 4 × 8 ft '
+          '(128 ft³, about 3.6 stacked m³).',
+    ),
+    Bi(
+      'Beim Kauf zählt deshalb nicht nur der Preis, sondern das Maß: Ein '
+          'Schüttraummeter enthält rund ein Drittel weniger Holz als ein '
+          'Raummeter. Faustregel: 1 rm ≈ 1,4 srm (Scheite 33 cm).',
+      'So when buying, the unit matters as much as the price: a loose cubic '
+          'meter holds about a third less wood than a stacked one. Beware of '
+          'a “face cord” or “rick”: it is only one row deep and often just a '
+          'third of a full cord.',
+    ),
+  ],
+  source: Bi(
+    'Quelle: LWF Bayern, Merkblatt 12 „Der Energieinhalt von Holz“ und '
+        'Merkblatt 20 „Scheitholz“. Anhaltswerte.',
+    'Source: Bavarian State Institute of Forestry (LWF), leaflets 12 and 20. '
+        'Guide values.',
+  ),
+);
+
+const woodSpeciesGuide = GuideSection(
+  id: 'wood_species',
+  title: Bi('Brennwert nach Holzart', 'Heat value by wood species'),
+  paragraphs: [
+    Bi(
+      'Je Kilogramm liefern alle Hölzer fast gleich viel Wärme, rund 4 kWh '
+          'bei 20 % Wassergehalt. Den Unterschied macht die Dichte: Ein '
+          'Raummeter Buche oder Eiche wiegt deutlich mehr als einer aus '
+          'Fichte und liefert deshalb rund 40 % mehr Wärme.',
+      'Per kilogram, all wood gives off almost the same heat, around 4 kWh '
+          'at 20 % water content. What makes the difference is density: a '
+          'stacked cubic meter of beech or oak weighs far more than one of '
+          'spruce and therefore gives around 40 % more heat.',
+    ),
+    Bi(
+      'Richtwerte je Raummeter, lufttrocken (15 % Wassergehalt): Eiche ca. '
+          '1.950 kWh, Buche ca. 1.900 kWh, Birke ca. 1.800 kWh, Kiefer ca. '
+          '1.530 kWh, Fichte ca. 1.350 kWh, Pappel ca. 1.200 kWh. 1 Liter '
+          'Heizöl entspricht etwa 10 kWh, ein Raummeter Buche also rund '
+          '190 Litern.',
+      'Guide values per stacked cubic meter, air-dry (15 % water content): '
+          'oak about 1,950 kWh, beech about 1,900 kWh, birch about 1,800 kWh, '
+          'pine about 1,530 kWh, spruce about 1,350 kWh, poplar about '
+          '1,200 kWh. One liter of heating oil is about 10 kWh, so a stacked '
+          'cubic meter of beech equals roughly 190 liters.',
+    ),
+    Bi(
+      'Laubholz wie Buche und Eiche brennt lange und bildet viel Glut, ideal '
+          'zum Heizen und für den Dutch Oven. Nadelholz wie Fichte und Kiefer '
+          'zündet leicht und brennt schnell und heiß, gut zum Anfeuern; es '
+          'harzt und funkt aber mehr, darum nur im geschlossenen Ofen.',
+      'Hardwoods like beech and oak burn long and form lots of embers, ideal '
+          'for heating and the Dutch oven. Softwoods like spruce and pine '
+          'light easily and burn fast and hot, good for kindling; they spit '
+          'more resin and sparks, so use them in a closed stove.',
+    ),
+    Bi(
+      'Nasses Holz verschenkt Wärme: Bei 50 % Wassergehalt (frisch '
+          'geschlagen) bleibt je Kilogramm nur gut die Hälfte, weil das '
+          'Wasser erst verdampfen muss. Dazu kommen Rauch und Ruß.',
+      'Wet wood wastes heat: at 50 % water content (freshly cut) only about '
+          'half the energy per kilogram remains, because the water has to '
+          'boil off first. On top of that come smoke and soot.',
+    ),
+  ],
+  source: Bi(
+    'Quelle: LWF Bayern, Merkblatt 12 „Der Energieinhalt von Holz“ (2024), '
+        'Werte gerundet.',
+    'Source: LWF Bavaria, leaflet 12 “Energy content of wood” (2024), '
+        'rounded.',
+  ),
+);
