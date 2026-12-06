@@ -155,7 +155,10 @@ void main() {
     // Holzunterstand: Holzfeuchte und Brennholz eintragen.
     await tester.tap(find.byKey(const ValueKey('scene-woodpile')));
     await tester.pumpAndSettle();
-    expect(find.text('Holzfeuchte richtig messen'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Holzfeuchte richtig messen'),
+      300,
+    );
     await tester.tap(find.byType(BackButton).last);
     await tester.pumpAndSettle();
 
@@ -439,5 +442,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Küche'), findsOneWidget);
     expect(find.text('Vorratskammer Vollversion'), findsNothing);
+  });
+
+  testWidgets('Holzunterstand: Brennholz-Rechner mit Raummeter und Feuchte', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-woodpile')));
+    await tester.pumpAndSettle();
+    expect(find.text('Brennholz-Rechner'), findsOneWidget);
+    String kwh() => tester
+        .widget<Text>(
+          find.descendant(
+            of: find.byKey(const ValueKey('wood-kwh')),
+            matching: find.textContaining('kWh'),
+          ),
+        )
+        .data!;
+    // Start: 2 rm Buche, 18 % Holzfeuchte.
+    expect(find.text('2 rm'), findsOneWidget);
+    expect(kwh(), '3.810 kWh');
+    expect(
+      find.text('Trocken genug: brennt sauber und heizt gut.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('wood-spruce')));
+    await tester.pumpAndSettle();
+    expect(kwh(), '2.690 kWh');
+    await tester.tap(find.byKey(const ValueKey('unit-loose')));
+    await tester.pumpAndSettle();
+    expect(find.text('2 srm'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('wood-more')));
+    await tester.pumpAndSettle();
+    expect(find.text('2,5 srm'), findsOneWidget);
+
+    // Nasses Holz: Hinweis auf die 1. BImSchV.
+    await tester.drag(
+      find.byKey(const ValueKey('wood-moisture')),
+      const Offset(400, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1. BImSchV'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Raummeter, Ster, Schüttraummeter, Festmeter'),
+      300,
+    );
+    await tester.scrollUntilVisible(find.text('Brennwert nach Holzart'), 300);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Brennholz-Rechner auf Englisch kennt Cord', (tester) async {
+    await pumpApp(tester, language: AppLanguage.en);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-woodpile')));
+    await tester.pumpAndSettle();
+    expect(find.text('Firewood calculator'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('unit-cord')));
+    await tester.pumpAndSettle();
+    expect(find.text('2 cord'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

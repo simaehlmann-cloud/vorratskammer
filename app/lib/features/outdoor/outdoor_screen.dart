@@ -10,6 +10,7 @@ import '../kitchen/kitchen_screen.dart';
 import '../scene/scene_layouts.dart';
 import '../scene/scene_room.dart';
 import 'car_screen.dart';
+import 'firewood_calculator.dart';
 
 Future<void> showOutdoor(BuildContext context) =>
     Navigator.of(context)
@@ -105,6 +106,10 @@ class OutdoorSpotScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(p.of(s)),
             ),
+          if (spot.firewoodCalculator) ...[
+            const SizedBox(height: 8),
+            const FirewoodCalculator(),
+          ],
           if (kind != null) ...[
             heading(s.outdoorRecipes),
             for (final r in recipes.where((r) => r.kind == kind))

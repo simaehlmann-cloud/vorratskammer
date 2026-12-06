@@ -15,6 +15,7 @@ class OutdoorSpot {
     this.catalogIds = const [],
     this.sections = const [],
     this.recipeKind,
+    this.firewoodCalculator = false,
   });
 
   final String id;
@@ -30,6 +31,9 @@ class OutdoorSpot {
 
   /// Rezepte, die hier zubereitet werden (Feuerstelle).
   final RecipeKind? recipeKind;
+
+  /// Zeigt den Brennholz-Rechner (Holzunterstand).
+  final bool firewoodCalculator;
 }
 
 const outdoorIntro = Bi(
@@ -79,7 +83,14 @@ const outdoorSpots = <OutdoorSpot>[
       ),
     ],
     catalogIds: ['firewood', 'co_detector'],
-    sections: [woodMoisture, woodStorage, woodDrying],
+    sections: [
+      woodUnits,
+      woodSpeciesGuide,
+      woodMoisture,
+      woodStorage,
+      woodDrying,
+    ],
+    firewoodCalculator: true,
   ),
   OutdoorSpot(
     id: 'grill',
