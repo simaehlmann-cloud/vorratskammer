@@ -31,10 +31,9 @@ class KitchenScreen extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     return SceneScaffold(
       title: s.kitchenTitle,
-      room: (maxHeight) => SceneRoom(
+      room: SceneRoom(
         asset: kitchenAsset,
         aspectRatio: sceneAspectRatio,
-        maxHeight: maxHeight,
         semanticLabel: s.kitchenTitle,
         spots: [
           for (final MapEntry(key: area, value: rect)
@@ -48,8 +47,8 @@ class KitchenScreen extends ConsumerWidget {
             ),
         ],
       ),
-      children: [
-        _Paragraph(s.sceneHint),
+      intro: s.sceneHint,
+      tiles: [
         for (final area in KitchenArea.values)
           SceneAreaTile(
             id: area.name,
