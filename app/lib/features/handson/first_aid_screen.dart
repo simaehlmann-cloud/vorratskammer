@@ -24,42 +24,91 @@ class FirstAidScreen extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     final theme = Theme.of(context);
     Widget heading(Bi text) => Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 8),
+      padding: const EdgeInsets.only(top: 16, bottom: 8),
       child: Text(text.of(s), style: theme.textTheme.titleLarge),
     );
-    return Scaffold(
-      appBar: AppBar(title: Text(handsOnById('first_aid').title.of(s))),
-      body: ListView(
-        key: const ValueKey('first-aid'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          Text(FirstAidTexts.intro.of(s)),
-          heading(FirstAidTexts.cprTitle),
-          for (final (i, step) in FirstAidTexts.cprSteps.indexed)
-            _NumberedRow(n: i + 1, text: step.of(s)),
-          const SizedBox(height: 8),
-          const CprTrainer(),
-          heading(FirstAidTexts.callTitle),
-          Text(FirstAidTexts.callIntro.of(s)),
-          const SizedBox(height: 8),
-          for (final (id, q, a) in FirstAidTexts.callQuestions)
-            Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ExpansionTile(
-                key: ValueKey('call-$id'),
-                leading: const Icon(Icons.phone_in_talk_outlined),
-                title: Text(q.of(s)),
-                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                expandedAlignment: Alignment.centerLeft,
-                children: [Text(a.of(s))],
+    final title = handsOnById('first_aid').title.of(s);
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(title),
+          actions: [
+            IconButton(
+              key: const ValueKey('exercise-info'),
+              tooltip: HandsOnTexts.info.of(s),
+              icon: const Icon(Icons.info_outline),
+              onPressed: () => showExerciseInfo(context, title, [
+                ...infoSection(context, null, FirstAidTexts.intro.of(s)),
+                Text(
+                  FirstAidTexts.source.of(s),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ]),
+            ),
+          ],
+          bottom: TabBar(
+            tabs: [
+              Tab(
+                key: const ValueKey('tab-cpr'),
+                text: FirstAidTexts.tabTrainer.of(s),
+              ),
+              Tab(
+                key: const ValueKey('tab-steps'),
+                text: FirstAidTexts.tabSteps.of(s),
+              ),
+              Tab(
+                key: const ValueKey('tab-recovery'),
+                text: FirstAidTexts.tabRecovery.of(s),
+              ),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          key: const ValueKey('first-aid'),
+          children: [
+            const SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: CprTrainer(),
               ),
             ),
-          heading(FirstAidTexts.recoveryTitle),
-          for (final (i, step) in FirstAidTexts.recoverySteps.indexed)
-            _NumberedRow(n: i + 1, text: step.of(s)),
-          const SizedBox(height: 16),
-          Text(FirstAidTexts.source.of(s), style: theme.textTheme.bodySmall),
-        ],
+            ListView(
+              key: const ValueKey('first-aid-steps'),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              children: [
+                heading(FirstAidTexts.cprTitle),
+                for (final (i, step) in FirstAidTexts.cprSteps.indexed)
+                  _NumberedRow(n: i + 1, text: step.of(s)),
+                heading(FirstAidTexts.callTitle),
+                Text(FirstAidTexts.callIntro.of(s)),
+                const SizedBox(height: 8),
+                for (final (id, q, a) in FirstAidTexts.callQuestions)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ExpansionTile(
+                      key: ValueKey('call-$id'),
+                      leading: const Icon(Icons.phone_in_talk_outlined),
+                      title: Text(q.of(s)),
+                      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      expandedAlignment: Alignment.centerLeft,
+                      children: [Text(a.of(s))],
+                    ),
+                  ),
+              ],
+            ),
+            ListView(
+              key: const ValueKey('first-aid-recovery'),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              children: [
+                heading(FirstAidTexts.recoveryTitle),
+                for (final (i, step) in FirstAidTexts.recoverySteps.indexed)
+                  _NumberedRow(n: i + 1, text: step.of(s)),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -158,75 +207,79 @@ class _CprTrainerState extends ConsumerState<CprTrainer>
       _ => const Color(0xFFE65100),
     };
 
-    return Card(
+    return Column(
       key: const ValueKey('cpr-trainer'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.favorite_outline, color: scheme.error),
-                const SizedBox(width: 8),
-                Text(
-                  FirstAidTexts.trainerTitle.of(s),
-                  style: theme.textTheme.titleMedium,
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              FirstAidTexts.trainerHint.of(s),
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            AspectRatio(
-              aspectRatio: 1.6,
-              child: AnimatedBuilder(
-                animation: _beat,
-                builder: (_, _) => CustomPaint(
-                  painter: CprPainter(
-                    beat: _beat.isAnimating ? _beat.value : 0.25,
-                    userPress: _press,
-                    dark: dark,
-                    depthLabel: FirstAidTexts.depth.of(s),
-                  ),
-                ),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          FirstAidTexts.trainerHint.of(s),
+          key: const ValueKey('cpr-hint'),
+          style: theme.textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 12),
+        ExercisePicture(
+          aspectRatio: 1.6,
+          child: AnimatedBuilder(
+            animation: _beat,
+            builder: (_, _) => CustomPaint(
+              painter: CprPainter(
+                beat: _beat.isAnimating ? _beat.value : 0.25,
+                userPress: _press,
+                dark: dark,
+                depthLabel: FirstAidTexts.depth.of(s),
               ),
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 64,
-              child: FilledButton(
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 72,
+          // Der Knopf leuchtet auf, wenn die Hände im Bild drücken: Dann
+          // tippen.
+          child: AnimatedBuilder(
+            animation: _beat,
+            builder: (context, child) {
+              final b = _beat.value;
+              final down = _beat.isAnimating && b < 0.45
+                  ? math.sin(b / 0.45 * math.pi)
+                  : 0.0;
+              return FilledButton.icon(
                 key: const ValueKey('cpr-press'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: scheme.error,
+                  backgroundColor: Color.lerp(
+                    scheme.error,
+                    const Color(0xFFFF8A65),
+                    down,
+                  ),
                   foregroundColor: scheme.onError,
                   textStyle: theme.textTheme.titleLarge,
                 ),
                 onPressed: _tap,
-                child: Text(FirstAidTexts.press.of(s)),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              FirstAidTexts.count(_count).of(s),
-              key: const ValueKey('cpr-count'),
-              textAlign: TextAlign.center,
-            ),
-            if (rate != null)
-              Text(
-                '${FirstAidTexts.rate(rate.round()).of(s)} · '
-                '${FirstAidTexts.feedback(fb!).of(s)}',
-                key: const ValueKey('cpr-rate'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(color: fbColor),
-              ),
-          ],
+                icon: const Icon(Icons.touch_app, size: 28),
+                label: Text(FirstAidTexts.press.of(s)),
+              );
+            },
+          ),
         ),
-      ),
+        const SizedBox(height: 8),
+        Text(
+          FirstAidTexts.count(_count).of(s),
+          key: const ValueKey('cpr-count'),
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(
+          height: 28,
+          child: rate == null
+              ? null
+              : Text(
+                  '${FirstAidTexts.rate(rate.round()).of(s)} · '
+                  '${FirstAidTexts.feedback(fb!).of(s)}',
+                  key: const ValueKey('cpr-rate'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(color: fbColor),
+                ),
+        ),
+      ],
     );
   }
 }

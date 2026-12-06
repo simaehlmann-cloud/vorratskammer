@@ -28,14 +28,22 @@ class _FireLayScreenState extends ConsumerState<FireLayScreen> {
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(handsOnById('fire').title.of(s))),
-      body: ListView(
-        key: const ValueKey('fire-lays'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+    return ExerciseScaffold(
+      title: handsOnById('fire').title.of(s),
+      bodyKey: const ValueKey('fire-lays'),
+      info: [
+        ...infoSection(context, null, fireLaysIntro.of(s)),
+        for (final lay in FireLay.values)
+          ...infoSection(context, lay.title.of(s), lay.use.of(s)),
+        ...infoSection(
+          context,
+          HandsOnTexts.safety.of(s),
+          fireLaysSafety.of(s),
+        ),
+      ],
+      top: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(fireLaysIntro.of(s)),
-          const SizedBox(height: 12),
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -49,37 +57,23 @@ class _FireLayScreenState extends ConsumerState<FireLayScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(_lay.use.of(s), style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 12),
-          StepPlayer(
-            // Neuer Zustand je Feuerart: beginnt wieder bei Schritt 0.
-            key: ValueKey('fire-player-${_lay.name}'),
-            id: 'fire',
-            steps: _lay.steps,
-            aspectRatio: 100 / 66,
-            painter: (step, t, loop, dark) => FireLayPainter(
-              lay: _lay,
-              step: step,
-              t: t,
-              loop: loop,
-              dark: dark,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error),
-              const SizedBox(width: 8),
-              Text(
-                HandsOnTexts.safety.of(s),
-                style: theme.textTheme.titleMedium,
-              ),
-            ],
-          ),
           const SizedBox(height: 6),
-          Text(fireLaysSafety.of(s)),
+          Text(
+            _lay.use.of(s),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall,
+          ),
         ],
+      ),
+      child: StepPlayer(
+        // Neuer Zustand je Feuerart: beginnt wieder bei Schritt 0.
+        key: ValueKey('fire-player-${_lay.name}'),
+        id: 'fire',
+        steps: _lay.steps,
+        aspectRatio: 100 / 66,
+        painter: (step, t, loop, dark) =>
+            FireLayPainter(lay: _lay, step: step, t: t, loop: loop, dark: dark),
       ),
     );
   }

@@ -109,6 +109,8 @@ abstract final class HandsOnTexts {
   );
 
   static const safety = Bi('Sicherheit', 'Safety');
+  static const info = Bi('Hintergrund und Tipps', 'Background and tips');
+  static const sources = Bi('Quellen', 'Sources');
   static const pressNext = Bi(
     'Tippe auf „Weiter“, dann baut sich das Bild Schritt für Schritt auf.',
     'Tap “Next” and the picture builds up step by step.',
