@@ -19,6 +19,7 @@ class PersistedState {
     this.remindersEnabled = false,
     this.proPurchased = false,
     this.language,
+    this.challenges = const {},
   });
 
   static const schemaVersion = 1;
@@ -41,6 +42,9 @@ class PersistedState {
   /// Gewählte Sprache (`de`, `en`); `null` = wie das Gerät.
   final String? language;
 
+  /// Abgehakte Aufgaben der Proben („probe/aufgabe“).
+  final Set<String> challenges;
+
   Map<String, dynamic> toJson() => {
     'schema': schemaVersion,
     'onboarded': onboarded,
@@ -50,6 +54,7 @@ class PersistedState {
     'remindersEnabled': remindersEnabled,
     'proPurchased': proPurchased,
     if (language != null) 'language': language,
+    if (challenges.isNotEmpty) 'challenges': challenges.toList()..sort(),
   };
 
   /// Liest tolerant: beschädigte Chargen werden übersprungen, ein
@@ -58,6 +63,7 @@ class PersistedState {
     final h = json['household'];
     final raw = json['batches'];
     final custom = json['customItems'];
+    final ticks = json['challenges'];
     return PersistedState(
       onboarded: json['onboarded'] == true,
       remindersEnabled: json['remindersEnabled'] == true,
@@ -74,6 +80,11 @@ class PersistedState {
         if (custom is List)
           for (final i in custom) ?CatalogItem.tryFromJson(i),
       ],
+      challenges: {
+        if (ticks is List)
+          for (final t in ticks)
+            if (t is String) t,
+      },
     );
   }
 
@@ -84,6 +95,8 @@ class PersistedState {
     List<CatalogItem>? customItems,
     bool? remindersEnabled,
     bool? proPurchased,
+    String? language,
+    Set<String>? challenges,
   }) => PersistedState(
     household: household ?? this.household,
     batches: batches ?? this.batches,
@@ -91,6 +104,8 @@ class PersistedState {
     customItems: customItems ?? this.customItems,
     remindersEnabled: remindersEnabled ?? this.remindersEnabled,
     proPurchased: proPurchased ?? this.proPurchased,
+    language: language ?? this.language,
+    challenges: challenges ?? this.challenges,
   );
 }
 

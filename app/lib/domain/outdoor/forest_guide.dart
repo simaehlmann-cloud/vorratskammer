@@ -245,6 +245,7 @@ const forestSpots = <OutdoorSpot>[
       ),
     ],
     sections: [forestTrapsKnowledge],
+    handsOn: ['traps'],
   ),
 ];
 

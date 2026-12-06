@@ -74,6 +74,28 @@ const handsOnGuides = <HandsOnGuide>[
           'recovery position.',
     ),
   ),
+  HandsOnGuide(
+    id: 'challenges',
+    icon: 'military_tech',
+    title: Bi('Proben mit Abzeichen', 'Challenges with badges'),
+    subtitle: Bi(
+      'Wochenende ohne Strom, ein Tag nur Vorratswasser und mehr: abhaken und '
+          'Abzeichen sammeln.',
+      'A weekend without power, a day on stored water and more: tick off and '
+          'collect badges.',
+    ),
+  ),
+  HandsOnGuide(
+    id: 'traps',
+    icon: 'gpp_maybe',
+    title: Bi('Fallen: nur das Prinzip', 'Traps: the principle only'),
+    subtitle: Bi(
+      'Wie Stellholz, Schlinge und Reuse funktionieren, als Skizze. Und warum '
+          'du sie in Deutschland nicht stellen darfst.',
+      'How deadfalls, snares and fish traps work, as sketches. And why you '
+          'must not set them.',
+    ),
+  ),
 ];
 
 HandsOnGuide handsOnById(String id) =>
