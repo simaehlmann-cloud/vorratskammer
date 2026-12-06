@@ -93,7 +93,7 @@ Erste Version von Vorratskammer. Viel Freude beim Planen, und schreib uns gern, 
 
 ## English
 
-**Name** (30): `Vorratskammer: Emergency Kit`
+**Name** (30): `Pantry Prep: Emergency Kit`
 
 **Subtitle** (30): `Emergency supplies made simple`
 
@@ -106,7 +106,7 @@ Plan your emergency supplies with ease: enter your household, see what's missing
 **Description** (4000):
 
 ```
-How long could your household manage without shopping if the power or the tap water went out? Vorratskammer shows you at a glance, calmly and without fearmongering.
+How long could your household manage without shopping if the power or the tap water went out? Pantry Prep shows you at a glance, calmly and without fearmongering.
 
 YOUR PANTRY ROOM
 A lovingly designed room with shelves for water, food, power and light, radio, first aid, documents and a go bag. Tap a shelf and see right away what you have and what's missing. At the top you see how many days your supplies last and what the bottleneck is.
@@ -145,7 +145,7 @@ FREE AND FULL VERSION
 Free: the pantry room in the standard scenario with shopping list, reminders, PDF export and family sync.
 Full version as a one-time purchase, no subscription: kitchen, outside, car and forest, first aid cabinet, all scenarios, hands-on guides, your own items and barcode scanning.
 
-Note: all amounts are guide values without guarantee. Vorratskammer is not a government service and does not replace medical advice.
+Note: all amounts are guide values without guarantee. Pantry Prep is not a government service and does not replace medical advice.
 ```
 
 **Keywords** (100):
@@ -157,7 +157,7 @@ prepping,preparedness,pantry,power outage,blackout,FEMA,water,first aid,food sto
 **What's new** (first version):
 
 ```
-First version of Vorratskammer. Enjoy planning, and let us know what you're missing.
+First version of Pantry Prep. Enjoy planning, and let us know what you're missing.
 ```
 
 ---
