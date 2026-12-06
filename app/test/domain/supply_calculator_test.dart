@@ -111,6 +111,12 @@ void main() {
       expect(r.bottleneck, Bottleneck.food);
     });
 
+    test('selbst abgefülltes Wasser zählt literweise', () {
+      // 20 l eigene Behälter + 6 l Flaschen = 26 l / 2 l am Tag = 13 Tage.
+      final r = run([b('water_own', 20), b('water_bottle_1_5', 4)]);
+      expect(r.waterDays, closeTo(13, 1e-9));
+    });
+
     test('rundet konservativ ab', () {
       // 19,5 l / 2 l = 9,75 Tage → 9.
       final r = run([b('water_bottle_1_5', 13), b('oil_1000', 3)]);
