@@ -6,11 +6,17 @@ import 'package:material_ui/material_ui.dart';
 import 'core/theme.dart';
 import 'data/persistence/app_store.dart';
 import 'data/purchase/in_app_purchase_store.dart';
+import 'data/purchase/pro_store.dart';
 import 'data/reminders/local_notifications_scheduler.dart';
 import 'features/home/home_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'l10n/strings.dart';
 import 'state/providers.dart';
+
+/// Nur für Store-Screenshots (Web-Build), siehe docs/STORE-EINTRAG.md:
+/// `--dart-define-from-file=tool/store_preview_de.json` zeigt das Kaufblatt
+/// mit festem Preis wie im App Store, ohne echten Kauf.
+const _storePreviewPrice = String.fromEnvironment('STORE_PREVIEW_PRICE');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,7 +27,11 @@ Future<void> main() async {
       overrides: [
         appStoreProvider.overrideWithValue(store),
         initialStateProvider.overrideWithValue(initial),
-        proStoreProvider.overrideWithValue(InAppPurchaseStore()),
+        proStoreProvider.overrideWithValue(
+          _storePreviewPrice.isEmpty
+              ? InAppPurchaseStore()
+              : const PreviewProStore(_storePreviewPrice),
+        ),
         reminderSchedulerProvider.overrideWithValue(
           // Kanalname in der Sprache des Geräts bzw. der gewählten Sprache.
           LocalNotificationsScheduler(
