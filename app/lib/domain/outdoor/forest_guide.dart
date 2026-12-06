@@ -67,6 +67,7 @@ const forestSpots = <OutdoorSpot>[
     ],
     catalogIds: ['matches'],
     sections: [forestFireSteel, forestFireOut, forestLawNote],
+    handsOn: ['fire'],
   ),
   OutdoorSpot(
     id: 'tools',
@@ -199,6 +200,7 @@ const forestSpots = <OutdoorSpot>[
       ),
     ],
     catalogIds: ['water_filter'],
+    handsOn: ['water_filter'],
   ),
   OutdoorSpot(
     id: 'navigation',
@@ -223,6 +225,7 @@ const forestSpots = <OutdoorSpot>[
             'number on the phone and rescuers find you quickly.',
       ),
     ],
+    handsOn: ['compass', 'first_aid'],
   ),
   OutdoorSpot(
     id: 'traps',
