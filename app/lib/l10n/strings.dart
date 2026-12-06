@@ -248,7 +248,9 @@ class S {
       _t('Eigenen Artikel / Barcode', 'Own item / barcode');
   String get menuReminders => _t('Erinnerungen', 'Reminders');
   String get menuSync => _t('Mit Familie teilen', 'Share with family');
-  String get menuPro => 'Vorratskammer Pro';
+  String get menuPro => _t('Vollversion', 'Full version');
+  String get proTitle =>
+      _t('Vorratskammer Vollversion', 'Vorratskammer full version');
   String get menuShoppingPdf =>
       _t('Einkaufsliste als PDF', 'Shopping list as PDF');
   String get menuInventoryPdf =>
@@ -302,7 +304,8 @@ class S {
     '$n Personen${pets ? ' + Haustiere' : ''}',
     '$n ${n == 1 ? 'person' : 'people'}${pets ? ' + pets' : ''}',
   );
-  String scenarioLocked(String label) => '$label (Pro)';
+  String scenarioLocked(String label) =>
+      _t('$label (Vollversion)', '$label (full version)');
   String scenarioProReason(String label) =>
       _t('Das Szenario $label', 'The $label scenario');
   String disclaimer(String source, String asOf, {required bool unverified}) =>
@@ -544,49 +547,66 @@ class S {
 
   List<String> get proFeatures => isEn
       ? const [
-          'No tap water and evacuation scenarios',
+          'Kitchen with recipes for preserving and cooking without power',
+          'Outside: fire pit, firewood calculator, grill, generator',
+          'Car and forest: fuel, jump-starting, outdoor survival',
+          'First aid cabinet with explanations',
+          'Power outage, no tap water and evacuation scenarios',
           'Your own items and barcode scanning',
-          'More room designs (in progress)',
         ]
       : const [
-          'Szenarien Trinkwasserausfall und Evakuierung',
+          'Küche mit Rezepten zum Einkochen und Kochen ohne Strom',
+          'Draußen: Feuerstelle, Brennholz-Rechner, Grill, Aggregat',
+          'Auto und Wald: Kanister, Starthilfe, Outdoor-Überleben',
+          'Hausapotheke mit Erklärungen',
+          'Szenarien Stromausfall, Trinkwasserausfall und Evakuierung',
           'Eigene Artikel und Barcode-Scan',
-          'Weitere Raum-Designs (in Arbeit)',
         ];
-  String get proUnlocked =>
-      _t('Pro ist freigeschaltet. Danke!', 'Pro is unlocked. Thank you!');
-  String get proUnlockedTest => _t(
-    'Pro ist in dieser Testversion freigeschaltet.',
-    'Pro is unlocked in this test version.',
+  String get proUnlocked => _t(
+    'Die Vollversion ist freigeschaltet. Danke!',
+    'The full version is unlocked. Thank you!',
   );
-  String proReason(String reason) =>
-      _t('$reason ist Teil von Pro.', '$reason is part of Pro.');
+  String get proUnlockedTest => _t(
+    'Die Vollversion ist in dieser Testversion freigeschaltet.',
+    'The full version is unlocked in this test version.',
+  );
+  String proReason(String reason) => _t(
+    '$reason gehört zur Vollversion.',
+    '$reason is part of the full version.',
+  );
+  String get proReasonKitchen => _t('Die Küche', 'The kitchen');
+  String get proReasonOutdoor => _t('Der Bereich draußen', 'The outdoor area');
+  String get proReasonCabinet =>
+      _t('Die Hausapotheke', 'The first aid cabinet');
   String get proTerms => _t(
-    'Einmalkauf, kein Abo, keine Werbung. Stromausfall, Erinnerungen '
-        'und PDF-Export bleiben kostenlos.',
-    'One-time purchase, no subscription, no ads. Power outage, reminders '
-        'and PDF export stay free.',
+    'Einmalkauf, kein Abo, keine Werbung. Gratis bleiben der Vorratsraum '
+        'im Normalfall, Erinnerungen, PDF-Export und Datei-Sync.',
+    'One-time purchase, no subscription, no ads. The pantry in the standard '
+        'scenario, reminders, PDF export and file sync stay free.',
   );
   String get priceLoading => _t('Preis wird geladen …', 'Loading price …');
   String get notInStore =>
       _t('Im Store noch nicht verfügbar', 'Not yet available in the store');
   String unlockFor(String price) =>
-      _t('Pro für $price freischalten', 'Unlock Pro for $price');
+      _t('Vollversion für $price freischalten', 'Unlock for $price');
   String get restorePurchase => _t('Kauf wiederherstellen', 'Restore purchase');
   String get buyInApp => _t(
     'Der Kauf ist in der App auf Android und iPhone möglich.',
-    'You can buy Pro in the app on Android and iPhone.',
+    'You can buy the full version in the app on Android and iPhone.',
   );
-  String get proRestored =>
-      _t('Pro wurde wiederhergestellt. Danke!', 'Pro was restored. Thank you!');
+  String get proRestored => _t(
+    'Die Vollversion wurde wiederhergestellt. Danke!',
+    'The full version was restored. Thank you!',
+  );
   String get proThanks => _t(
-    'Pro ist freigeschaltet. Danke für deine Unterstützung!',
-    'Pro is unlocked. Thanks for your support!',
+    'Die Vollversion ist freigeschaltet. Danke für deine Unterstützung!',
+    'The full version is unlocked. Thanks for your support!',
   );
   String get proPending => _t(
-    'Zahlung ausstehend. Pro wird freigeschaltet, sobald '
+    'Zahlung ausstehend. Die Vollversion wird freigeschaltet, sobald '
         'der Store sie bestätigt.',
-    'Payment pending. Pro unlocks as soon as the store confirms it.',
+    'Payment pending. The full version unlocks as soon as the store '
+        'confirms it.',
   );
   String proFailed(String message) =>
       _t('Das hat nicht geklappt: $message', 'That did not work: $message');
@@ -962,6 +982,10 @@ class S {
   String get doorKitchen => _t('Küche', 'Kitchen');
   String get doorOutdoor => _t('Draußen', 'Outside');
   String doorLabel(String room) => _t('Tür: $room öffnen', 'Door: open $room');
+  String doorLabelLocked(String room) => _t(
+    'Tür: $room, Teil der Vollversion',
+    'Door: $room, part of the full version',
+  );
   String get menuKitchen => _t(
     'Küche: Kochen auf Vorrat',
     'Kitchen: '

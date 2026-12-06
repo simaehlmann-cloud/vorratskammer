@@ -82,6 +82,6 @@ Export als komprimierter QR-Code oder kleine Datei (AirDrop / Messenger / E-Mail
 
 **Kostenlos:** vollständiger Vorratsraum mit Standardartikeln, Haushalt bis 4 Personen, PDF-Export der Einkaufs- und Checkliste, werbefrei.
 
-**Pro (Einmalkauf, z. B. 6,99 €):** unbegrenzte Mitglieder & Haustiere, eigene Artikel & Kategorien, Barcode-Scanner, alle Szenario-Filter, zusätzliche Raum-Designs.
+**Vollversion (Einmalkauf 5,99 €, Produkt-ID `pro`):** Küche, Draußen, Auto und Wald, Hausapotheke, alle Szenarien außer dem Normalfall, eigene Artikel und Barcode-Scanner. Gratis: Vorratsraum im Normalfall, Vorrat eintragen, Liste, „Was noch fehlt“, Erinnerungen, PDF-Export, Datei-Sync.
 
 **Review:** Personenlimit durch Limit auf eigene Artikel/Lagerorte ersetzen; Blackout gratis; Preis 7,99–9,99 € mit Launch-Rabatt testen; Testphase und Familienfreigabe.

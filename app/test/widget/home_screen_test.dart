@@ -243,16 +243,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Evakuierung'));
     await tester.pumpAndSettle();
-    expect(find.text('Vorratskammer Pro'), findsOneWidget);
+    expect(find.text('Vorratskammer Vollversion'), findsOneWidget);
+    expect(
+      find.text('Das Szenario Evakuierung gehört zur Vollversion.'),
+      findsOneWidget,
+    );
     expect(c.read(scenarioProvider), Scenario.standard);
     await tester.tap(find.text('Später'));
     await tester.pumpAndSettle();
-    // Stromausfall bleibt frei.
+    // Auch Stromausfall gehört zur Vollversion.
     await tester.ensureVisible(find.text('Stromausfall'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Stromausfall'));
     await tester.pumpAndSettle();
-    expect(c.read(scenarioProvider), Scenario.blackout);
+    expect(find.text('Vorratskammer Vollversion'), findsOneWidget);
+    expect(c.read(scenarioProvider), Scenario.standard);
   });
 
   testWidgets('Evakuierung: Rucksack-Fortschritt, Liste nur Rucksack/Mappe', (
@@ -298,7 +303,7 @@ void main() {
     );
     await tester.tap(add);
     await tester.pumpAndSettle();
-    expect(find.text('Vorratskammer Pro'), findsOneWidget);
+    expect(find.text('Vorratskammer Vollversion'), findsOneWidget);
     expect(c.read(customItemsProvider), isEmpty);
   });
 
@@ -455,9 +460,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Evakuierung'));
     await tester.pumpAndSettle();
-    expect(find.text('Pro für 6,99 € freischalten'), findsOneWidget);
+    expect(find.text('Vollversion für 5,99 € freischalten'), findsOneWidget);
 
-    await tester.tap(find.text('Pro für 6,99 € freischalten'));
+    await tester.tap(find.text('Vollversion für 5,99 € freischalten'));
     await tester.pumpAndSettle();
     expect(store.buys, 1);
     expect(c.read(proProvider), isTrue);
@@ -470,7 +475,7 @@ void main() {
     await pumpApp(tester, pro: false, proStore: store);
     await tester.tap(find.byTooltip('Mehr'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Vorratskammer Pro'));
+    await tester.tap(find.text('Vollversion'));
     await tester.pumpAndSettle();
     final buy = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Im Store noch nicht verfügbar'),
