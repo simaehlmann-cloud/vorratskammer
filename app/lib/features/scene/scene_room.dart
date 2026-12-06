@@ -47,7 +47,7 @@ class SceneRoom extends StatelessWidget {
   final List<SceneSpot> spots;
   final double? maxHeight;
 
-  /// Zeigt unten rechts einen Vollbild-Knopf, wenn gesetzt.
+  /// Zeigt unten links einen Vollbild-Knopf, wenn gesetzt.
   final VoidCallback? onFullscreen;
   final String? fullscreenTooltip;
 
@@ -118,8 +118,10 @@ class SceneRoom extends StatelessWidget {
                         child: _SpotHotspot(spot: spot),
                       ),
                     if (onFullscreen case final open?)
+                      // Links unten: Rechts unten liegen in den Szenen oft
+                      // Plätze (Warndreieck, Bach, Aggregat).
                       Positioned(
-                        right: 8,
+                        left: 8,
                         bottom: 8,
                         child: IconButton.filledTonal(
                           key: const ValueKey('scene-fullscreen'),
@@ -213,7 +215,7 @@ class _SpotHotspot extends StatelessWidget {
 
 /// Raum oben, darunter eine kurze Einleitung und die Plätze als
 /// eingeklappte Liste (für kleine Bildschirme und Screenreader). Im
-/// Querformat stehen Raum und Liste nebeneinander. Der Knopf unten rechts
+/// Querformat stehen Raum und Liste nebeneinander. Der Knopf unten links
 /// im Bild öffnet die Szene im Vollbild.
 class SceneScaffold extends ConsumerWidget {
   const SceneScaffold({

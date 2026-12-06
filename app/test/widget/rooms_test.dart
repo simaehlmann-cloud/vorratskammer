@@ -322,6 +322,76 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Draußen → Auto → Wald und zurück', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-car')));
+    await tester.pumpAndSettle();
+    expect(find.text('Auto'), findsOneWidget);
+
+    // Kanister: Infos und Regeln.
+    await tester.tap(find.byKey(const ValueKey('scene-fuel')));
+    await tester.pumpAndSettle();
+    expect(find.text('Benzin- und Dieselkanister'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('240 Liter'), 300);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+
+    // Starthilfe über die Liste.
+    await tester.tap(find.byKey(const ValueKey('collapsible-scene-list')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('area-jumper')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('area-jumper')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('blankes Metallteil'),
+      300,
+    );
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+
+    // Losfahren in den Wald.
+    await tester.ensureVisible(find.byKey(const ValueKey('car-drive')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('car-drive')));
+    await tester.pumpAndSettle();
+    expect(find.text('Wald'), findsOneWidget);
+    for (final id in ['tent', 'sleep', 'tarp', 'fire', 'tools', 'water']) {
+      expect(find.byKey(ValueKey('scene-$id')), findsOneWidget, reason: id);
+    }
+    await tester.tap(find.byKey(const ValueKey('scene-traps')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Wilderei'), findsOneWidget);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+
+    // Mit dem Auto im Bild zurück.
+    await tester.tap(find.byKey(const ValueKey('scene-car')));
+    await tester.pumpAndSettle();
+    expect(find.text('Auto'), findsOneWidget);
+    expect(find.text('Wald'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Wald auf Englisch, auch über den Feldweg im Bild', (
+    tester,
+  ) async {
+    await pumpApp(tester, language: AppLanguage.en);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-car')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-drive')));
+    await tester.pumpAndSettle();
+    expect(find.text('Forest'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('scene-fire')));
+    await tester.pumpAndSettle();
+    expect(find.text('Making fire'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Holzunterstand: Brennholz-Rechner mit Raummeter und Feuchte', (
     tester,
   ) async {

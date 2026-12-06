@@ -1072,6 +1072,22 @@ class S {
       ? _t('$name: im Vorrat eingetragen', '$name: in your supplies')
       : _t('$name: noch nicht im Vorrat', '$name: not in your supplies yet');
 
+  // Auto und Wald
+  String get carTitle => _t('Auto', 'Car');
+  String get carSpot => _t('Auto', 'Car');
+  String get carSpotSubtitle => _t(
+    'Kanister, Starthilfe, Radio und Handy laden, Notfallbox. Von hier geht '
+        'es in den Wald.',
+    'Fuel cans, jump-starting, radio and phone charging, emergency box. From '
+        'here you can drive into the forest.',
+  );
+  String get carDrive => _t('In den Wald fahren', 'Drive into the forest');
+  String get carDriveSubtitle => _t(
+    'Outdoor-Überleben: Zelt, Tarp, Feuer, Wasser',
+    'Outdoor survival: tent, tarp, fire, water',
+  );
+  String get forestTitle => _t('Wald', 'Forest');
+  String get forestBack => _t('Zurück zum Auto', 'Back to the car');
   // Brennholz-Rechner
   String get firewoodCalcTitle =>
       _t('Brennholz-Rechner', 'Firewood calculator');

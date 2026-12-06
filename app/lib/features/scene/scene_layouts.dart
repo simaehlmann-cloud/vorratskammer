@@ -25,10 +25,43 @@ final kitchenSpotRects = <KitchenArea, Rect>{
 
 /// Plätze draußen, nach `OutdoorSpot.id`.
 final outdoorSpotRects = <String, Rect>{
-  'woodpile': _r(0, 105, 330, 537),
-  'rain_barrel': _r(373, 205, 503, 345),
-  'grill': _r(667, 303, 934, 537),
-  'extinguisher': _r(735, 225, 805, 350),
-  'fire': _r(285, 330, 627, 630),
-  'generator': _r(684, 468, 896, 619),
+  'woodpile': _r(40, 122, 292, 433),
+  'rain_barrel': _r(304, 195, 398, 290),
+  'grill': _r(515, 265, 707, 432),
+  'extinguisher': _r(552, 205, 622, 293),
+  'fire': _r(242, 284, 486, 499),
+  'generator': _r(528, 383, 679, 491),
+  'car': _r(712, 330, 1000, 661),
+};
+
+const carAsset = 'assets/rooms/auto.webp';
+const forestAsset = 'assets/rooms/wald.webp';
+
+/// Plätze am Auto, nach `OutdoorSpot.id` aus car_guide.dart; „drive“ ist
+/// der Feldweg in den Wald (art/blender/build_auto.py).
+final carSpotRects = <String, Rect>{
+  'drive': _r(0, 0, 330, 230),
+  'radio': _r(233, 280, 390, 400),
+  'phone': _r(390, 300, 520, 410),
+  'tank': _r(455, 400, 535, 475),
+  'carkit': _r(560, 320, 700, 480),
+  'jumper': _r(723, 430, 869, 497),
+  'charger': _r(773, 497, 875, 565),
+  'tow': _r(875, 490, 960, 560),
+  'fuel': _r(643, 531, 782, 644),
+  'safety': _r(790, 554, 930, 680),
+};
+
+/// Plätze im Wald, nach `OutdoorSpot.id` aus forest_guide.dart; „car“
+/// fährt zurück (art/blender/build_wald.py).
+final forestSpotRects = <String, Rect>{
+  'car': _r(150, 0, 560, 250),
+  'tarp': _r(360, 215, 640, 355),
+  'sleep': _r(405, 355, 625, 480),
+  'tent': _r(604, 351, 893, 561),
+  'water': _r(560, 520, 1000, 700),
+  'navigation': _r(190, 405, 290, 475),
+  'traps': _r(90, 460, 190, 530),
+  'tools': _r(240, 465, 365, 555),
+  'fire': _r(365, 469, 529, 560),
 };
