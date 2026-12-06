@@ -27,7 +27,9 @@ bool loopAnimationsAllowed(BuildContext context) {
 }
 
 /// Bildanleitung zum Durchtippen: großes Bild, Punkte, Schritttext, Weiter
-/// und Zurück. Jeder Schritt baut das Bild animiert weiter auf.
+/// und Zurück. Jeder Schritt baut das Bild animiert weiter auf. Braucht
+/// eine feste Höhe (z. B. in [ExerciseScaffold]): Das Bild füllt, was
+/// Text und Knöpfe übrig lassen, damit nichts gescrollt werden muss.
 class StepPlayer extends ConsumerStatefulWidget {
   const StepPlayer({
     super.key,
@@ -104,29 +106,22 @@ class _StepPlayerState extends ConsumerState<StepPlayer>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: ColoredBox(
-            color:
-                widget.background ??
-                (dark ? const Color(0xFF2A2C28) : const Color(0xFFF4F1EA)),
-            child: AspectRatio(
-              aspectRatio: widget.aspectRatio,
-              child: Semantics(
-                label: _step < 0
-                    ? widget.startHint?.of(s)
-                    : widget.steps[_step].of(s),
-                child: AnimatedBuilder(
-                  animation: Listenable.merge([_enter, _loop]),
-                  builder: (_, _) => CustomPaint(
-                    key: ValueKey('$id-canvas'),
-                    painter: widget.painter(
-                      _step,
-                      Curves.easeOutCubic.transform(_enter.value),
-                      _loop.value,
-                      dark,
-                    ),
-                  ),
+        ExercisePicture(
+          aspectRatio: widget.aspectRatio,
+          background: widget.background,
+          child: Semantics(
+            label: _step < 0
+                ? widget.startHint?.of(s)
+                : widget.steps[_step].of(s),
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_enter, _loop]),
+              builder: (_, _) => CustomPaint(
+                key: ValueKey('$id-canvas'),
+                painter: widget.painter(
+                  _step,
+                  Curves.easeOutCubic.transform(_enter.value),
+                  _loop.value,
+                  dark,
                 ),
               ),
             ),
@@ -213,4 +208,137 @@ class _StepPlayerState extends ConsumerState<StepPlayer>
       ],
     );
   }
+}
+
+/// Bild einer Übung: so groß, wie der Platz erlaubt, im festen
+/// Seitenverhältnis, mittig.
+class ExercisePicture extends StatelessWidget {
+  const ExercisePicture({
+    super.key,
+    required this.aspectRatio,
+    required this.child,
+    this.background,
+  });
+
+  final double aspectRatio;
+  final Widget child;
+  final Color? background;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Expanded(
+      child: Center(
+        child: AspectRatio(
+          aspectRatio: aspectRatio,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: ColoredBox(
+              color:
+                  background ??
+                  (dark ? const Color(0xFF2A2C28) : const Color(0xFFF4F1EA)),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Rahmen für eine Übung im Vollbild: oben optional eine Auswahl, darunter
+/// die Übung, die den ganzen Rest füllt. Einleitung, Sicherheit und
+/// Quellen liegen hinter dem Info-Knopf, damit die Übung ohne Scrollen
+/// auf den Bildschirm passt.
+class ExerciseScaffold extends ConsumerWidget {
+  const ExerciseScaffold({
+    super.key,
+    required this.title,
+    required this.bodyKey,
+    required this.child,
+    this.top,
+    this.info = const [],
+    this.infoIcon = Icons.info_outline,
+  });
+
+  final String title;
+  final Key bodyKey;
+  final Widget child;
+  final Widget? top;
+
+  /// Inhalt des Info-Blatts.
+  final List<Widget> info;
+  final IconData infoIcon;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          if (info.isNotEmpty)
+            IconButton(
+              key: const ValueKey('exercise-info'),
+              tooltip: HandsOnTexts.info.of(s),
+              icon: Icon(infoIcon),
+              onPressed: () => showExerciseInfo(context, title, info),
+            ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: Padding(
+          key: bodyKey,
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (top != null) ...[top!, const SizedBox(height: 8)],
+              Expanded(child: child),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Hintergrundtexte einer Übung als Blatt von unten.
+Future<void> showExerciseInfo(
+  BuildContext context,
+  String title,
+  List<Widget> info,
+) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (context) => DraggableScrollableSheet(
+    expand: false,
+    initialChildSize: 0.6,
+    maxChildSize: 0.92,
+    builder: (context, controller) => ListView(
+      key: const ValueKey('exercise-info-sheet'),
+      controller: controller,
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 12),
+        ...info,
+      ],
+    ),
+  ),
+);
+
+/// Überschrift und Absatz für das Info-Blatt.
+List<Widget> infoSection(BuildContext context, String? heading, String text) {
+  final theme = Theme.of(context);
+  return [
+    if (heading != null) ...[
+      Text(heading, style: theme.textTheme.titleMedium),
+      const SizedBox(height: 4),
+    ],
+    Text(text),
+    const SizedBox(height: 16),
+  ];
 }

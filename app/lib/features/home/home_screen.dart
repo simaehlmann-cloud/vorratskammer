@@ -14,6 +14,7 @@ import '../legal/about_app_screen.dart';
 import '../celebrate/celebration.dart';
 import '../gaps/gaps_card.dart';
 import '../export_pdf/pdf_export.dart';
+import '../expiry/expiry_screen.dart';
 import '../shopping/shopping_list_screen.dart';
 import '../household/household_sheet.dart';
 import '../kitchen/kitchen_screen.dart';
@@ -227,6 +228,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: _ScenarioInfo(),
                     ),
                     SizedBox(height: 8),
+                    ExpiryBanner(),
                   ];
                   // Niedrige Fenster (Handy quer): alles scrollt gemeinsam, der
                   // Raum füllt dann genau die Fensterhöhe und bleibt ganz sichtbar.
