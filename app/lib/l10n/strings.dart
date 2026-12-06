@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 import '../core/format.dart';
 import '../domain/inventory/catalog.dart';
 import '../domain/kitchen/recipe.dart';
+import '../domain/outdoor/dutch_oven.dart';
 import '../domain/outdoor/firewood.dart';
 import '../domain/scenarios/scenario.dart';
 
@@ -1189,4 +1190,79 @@ class S {
         '1 liter of heating oil ≈ 10 kWh, stove at 75 % efficiency and full '
         'output. Real values vary with log length, stacking and stove.',
   );
+
+  // Dutch Oven: Briketts-Rechner und Zeitschaltuhr
+  String get dutchOvenTitle =>
+      _t('Briketts-Rechner und Uhr', 'Briquette calculator and timer');
+  String get dutchOvenSize => _t('Topfgröße', 'Pot size');
+  String dutchOvenSizeLabel(int inch, int cm) =>
+      _t('$inch Zoll · $cm cm', '$inch in · $cm cm');
+  String get dutchOvenTemp => _t('Temperatur im Topf', 'Temperature inside');
+  String celsiusLabel(int c) =>
+      imperial ? '${(c * 9 / 5 + 32).round()} °F' : '$c °C';
+  String get dutchOvenMode => _t('Garart', 'Cooking method');
+  String heatMode(HeatMode m) => switch (m) {
+    HeatMode.bake => _t('Backen', 'Baking'),
+    HeatMode.roast => _t('Schmoren', 'Roasting'),
+    HeatMode.stew => _t('Köcheln', 'Simmering'),
+    HeatMode.fry => _t('Braten', 'Frying'),
+  };
+  String get dutchOvenCold =>
+      _t('Kalt (unter 10 °C) oder windig', 'Cold (below 50 °F) or windy');
+  String get dutchOvenLid => _t('Deckel', 'Lid');
+  String get dutchOvenBottom => _t('Unten', 'Below');
+  String briquetteCount(int n) => _t(
+    '$n ${n == 1 ? 'Brikett' : 'Briketts'}',
+    '$n ${n == 1 ? 'briquette' : 'briquettes'}',
+  );
+  String dutchOvenTotal(int n) =>
+      _t('Zusammen $n Briketts', '$n briquettes in total');
+  String get dutchOvenNote => _t(
+    'Faustregel der Hersteller: doppelter Durchmesser in Zoll ergibt etwa '
+        '180 °C, jedes Brikett mehr oder weniger rund 7 °C. Unten die '
+        'Briketts im Ring unter dem Topfrand verteilen, nie in der Mitte '
+        'häufen. Mit Holzglut: etwa eine faustgroße Glutschaufel je '
+        'Brikett, aber alle 20 bis 30 Minuten nachlegen.',
+    'Manufacturers’ rule of thumb: twice the diameter in inches gives about '
+        '350 °F, and each briquette more or less changes it by about '
+        '13 °F. Spread the bottom briquettes in a ring under the rim, never '
+        'heaped in the middle. With wood coals: about one fist-sized shovel '
+        'of coals per briquette, topped up every 20 to 30 minutes.',
+  );
+  String get timerTitle => _t('Zeitschaltuhr', 'Timer');
+  String get timerMinutes => _t('Garzeit', 'Cooking time');
+  String minutesLabel(int m) => _t('$m Min.', '$m min');
+  String get timerStart => _t('Start', 'Start');
+  String get timerPause => _t('Pause', 'Pause');
+  String get timerResume => _t('Weiter', 'Resume');
+  String get timerReset => _t('Zurücksetzen', 'Reset');
+  String get timerKeepOpen => _t(
+    'Die Uhr läuft, solange die App offen ist. Sie meldet sich mit Ton und '
+        'Vibration.',
+    'The timer runs while the app is open. It alerts you with a sound and '
+        'vibration.',
+  );
+  String timerCue(TimerCue c) => switch (c) {
+    TimerCue.turn => _t(
+      'Drehen: Topf eine Vierteldrehung nach rechts, Deckel nach links',
+      'Turn: pot a quarter turn clockwise, lid counterclockwise',
+    ),
+    TimerCue.refill => _t(
+      'Frische Glut nachlegen, dann drehen',
+      'Add fresh coals, then turn',
+    ),
+    TimerCue.done => _t(
+      'Fertig? Mit dem Deckelheber nachschauen',
+      'Done? Check with the lid lifter',
+    ),
+  };
+  String timerNext(String what, String inTime) =>
+      _t('Als Nächstes in $inTime: $what', 'Next in $inTime: $what');
+  String get timerOk => _t('Erledigt', 'Done');
+  String get outdoorVesselAll => _t('Alle', 'All');
+  String vessel(Vessel v) => switch (v) {
+    Vessel.dutchOven => _t('Dutch Oven', 'Dutch oven'),
+    Vessel.kettle => _t('Kessel', 'Kettle'),
+    Vessel.pan => _t('Pfanne und Stock', 'Pan and stick'),
+  };
 }

@@ -1,8 +1,10 @@
 import '../../l10n/bi.dart';
 import 'recipe.dart';
 import 'recipes_campfire.dart';
+import 'recipes_campfire_more.dart';
 import 'recipes_pantry.dart';
 import 'recipes_preserve_more.dart';
+import 'recipes_storage.dart';
 
 // Alle Rezepte sind für die App selbst geschrieben. Es sind klassische
 // Haushaltsverfahren (Einkochen, Mus, Essiggurken, Haferriegel,
@@ -634,7 +636,9 @@ const recipes = <Recipe>[
   ..._classicRecipes,
   ...preserveMoreRecipes,
   ...pantryRecipes,
+  ...storageRecipes,
   ...campfireRecipes,
+  ...moreCampfireRecipes,
 ];
 
 Recipe recipeById(String id) => recipes.firstWhere((r) => r.id == id);
