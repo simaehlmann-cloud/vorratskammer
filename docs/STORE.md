@@ -16,7 +16,7 @@ Der Code für den Kauf ist fertig. Damit echte Käufe funktionieren, braucht es 
 
 1. App anlegen (Bundle-ID wie in Xcode, `de.vorratskammer.app`).
 2. Funktionen → In-App-Käufe → „+“ → Nicht-Verbrauchsartikel, Produkt-ID `pro`.
-3. Preis, Lokalisierung (Deutsch) und einen Screenshot für die Prüfung hinterlegen.
+3. Preis, Lokalisierung (Deutsch) und einen Screenshot für die Prüfung hinterlegen (fertige Texte und Kaufblatt-Screenshot: [STORE-EINTRAG.md](STORE-EINTRAG.md)).
 4. In Xcode beim Target „Runner“ unter *Signing & Capabilities* die Fähigkeit **In-App Purchase** hinzufügen.
 5. Für Tests einen Sandbox-Tester unter *Benutzer und Zugriff → Sandbox* anlegen.
 

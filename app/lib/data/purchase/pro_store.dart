@@ -73,3 +73,29 @@ class NoopProStore implements ProStore {
   @override
   Future<void> dispose() async {}
 }
+
+/// Zeigt einen festen Preis an und kauft nichts. Nur für Store-Screenshots
+/// (`STORE_PREVIEW_PRICE`), nie in Store-Builds.
+class PreviewProStore implements ProStore {
+  const PreviewProStore(this.previewPrice);
+
+  final String previewPrice;
+
+  @override
+  bool get supported => true;
+
+  @override
+  Stream<ProStoreEvent> get events => const Stream.empty();
+
+  @override
+  Future<String?> price() async => previewPrice;
+
+  @override
+  Future<bool> buy() async => false;
+
+  @override
+  Future<void> restore() async {}
+
+  @override
+  Future<void> dispose() async {}
+}

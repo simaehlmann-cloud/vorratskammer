@@ -1,0 +1,22 @@
+{
+ "de": {
+  "01-vorratsraum": ["Dein Notvorrat auf einen Blick", "Tippe auf ein Regal und sieh sofort, was fehlt"],
+  "02-stromausfall": ["Was hält bei Stromausfall?", "Szenarien zeigen, was ohne Strom oder Wasser noch zählt"],
+  "03-einkaufsliste": ["Einkaufsliste mit genau dem, was fehlt", "Berechnet für deinen Haushalt nach BBK-Richtwerten"],
+  "04-kueche": ["Kochen auf Vorrat und ohne Strom", "Einkochen, Herd, Campingkocher: alles in der Küche"],
+  "05-draussen": ["Feuerstelle, Holz und Grill", "Draußen planen, was drinnen keinen Platz hat"],
+  "06-wald": ["Mit dem Auto raus in den Wald", "Zelt, Tarp, Wasser und Feuer, mit Rechtshinweisen"],
+  "07-anleitungen": ["Knoten, Feuer, Kompass zum Mitmachen", "Schritt für Schritt animiert statt Textwüste"],
+  "08-hausapotheke": ["Die Hausapotheke im Griff", "Was in den Schrank gehört, Fach für Fach"]
+ },
+ "en": {
+  "01-vorratsraum": ["Your emergency supplies at a glance", "Tap a shelf and see right away what's missing"],
+  "02-stromausfall": ["Ready for a power outage?", "Scenarios show what still counts without power or water"],
+  "03-einkaufsliste": ["A shopping list of exactly what's missing", "Calculated for your household from official guidance"],
+  "04-kueche": ["Cook from your pantry, even without power", "Canning, stove, camping stove: all in the kitchen"],
+  "05-draussen": ["Fire pit, firewood and grill", "Plan outside what doesn't belong indoors"],
+  "06-wald": ["Drive out into the forest", "Tent, tarp, water and fire, with local rules in mind"],
+  "07-anleitungen": ["Knots, fire, compass: try it yourself", "Step-by-step animations instead of walls of text"],
+  "08-hausapotheke": ["Your first aid cabinet, sorted", "What belongs in it, shelf by shelf"]
+ }
+}
