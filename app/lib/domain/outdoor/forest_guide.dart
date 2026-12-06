@@ -105,6 +105,7 @@ const forestSpots = <OutdoorSpot>[
             'towns.',
       ),
     ],
+    handsOn: ['knots'],
   ),
   OutdoorSpot(
     id: 'tarp',
@@ -123,6 +124,7 @@ const forestSpots = <OutdoorSpot>[
       ),
     ],
     sections: [forestCampSite],
+    handsOn: ['knots'],
   ),
   OutdoorSpot(
     id: 'tent',

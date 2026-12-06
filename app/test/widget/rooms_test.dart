@@ -469,6 +469,87 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Wald: Knoten zum Mitknoten, Schritt für Schritt', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-car')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('car-drive')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('car-drive')));
+    await tester.pumpAndSettle();
+
+    // Werkzeug-Platz verlinkt die Knoten.
+    await tester.tap(find.byKey(const ValueKey('scene-tools')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('hands-on-knots')),
+      300,
+    );
+    await tester.tap(find.byKey(const ValueKey('hands-on-knots')));
+    await tester.pumpAndSettle();
+    expect(find.text('Palstek'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('knot-bowline')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('knot-canvas')), findsOneWidget);
+    expect(find.byKey(const ValueKey('knot-back')), findsOneWidget);
+
+    // Vier Schritte bis zum Prüfen.
+    for (var i = 1; i <= 4; i++) {
+      await tester.ensureVisible(find.byKey(const ValueKey('knot-next')));
+      await tester.tap(find.byKey(const ValueKey('knot-next')));
+      await tester.pumpAndSettle();
+      expect(find.text('Schritt $i von 4'), findsOneWidget);
+    }
+    expect(find.textContaining('Kaninchenloch'), findsNothing);
+    expect(find.textContaining('zurück ins Loch'), findsOneWidget);
+    expect(find.byKey(const ValueKey('knot-next')), findsNothing);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('knot-check')),
+      200,
+    );
+    // Zurück und von vorn.
+    await tester.ensureVisible(find.byKey(const ValueKey('knot-back')));
+    await tester.tap(find.byKey(const ValueKey('knot-back')));
+    await tester.pumpAndSettle();
+    expect(find.text('Schritt 3 von 4'), findsOneWidget);
+    for (var i = 0; i < 1; i++) {
+      await tester.tap(find.byKey(const ValueKey('knot-next')));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.byKey(const ValueKey('knot-replay')));
+    await tester.tap(find.byKey(const ValueKey('knot-replay')));
+    await tester.pumpAndSettle();
+    expect(find.text('Schritt 1 von 4'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Alle Knoten lassen sich öffnen und bis zum Ende durchtippen.
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    for (final id in [
+      'figure_eight',
+      'clove_hitch',
+      'reef_knot',
+      'taut_line',
+    ]) {
+      await tester.scrollUntilVisible(find.byKey(ValueKey('knot-$id')), 200);
+      await tester.tap(find.byKey(ValueKey('knot-$id')));
+      await tester.pumpAndSettle();
+      while (find.byKey(const ValueKey('knot-next')).evaluate().isNotEmpty) {
+        await tester.ensureVisible(find.byKey(const ValueKey('knot-next')));
+        await tester.tap(find.byKey(const ValueKey('knot-next')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byKey(const ValueKey('knot-replay')), findsOneWidget);
+      await tester.tap(find.byType(BackButton).last);
+      await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Wald auf Englisch, auch über den Feldweg im Bild', (
     tester,
   ) async {
