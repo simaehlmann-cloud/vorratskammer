@@ -207,6 +207,8 @@ LegalDocument _privacyDe() {
           'Einstellungen: ob die Einführung abgeschlossen ist, ob '
               'Erinnerungen eingeschaltet sind, die gewählte Sprache und ob '
               'Pro freigeschaltet ist.',
+          'Proben mit Abzeichen: welche Aufgaben Sie abgehakt haben '
+              '(zum Beispiel „Wochenende ohne Strom“).',
         ],
         trailing: [
           'Die Daten liegen im geschützten Speicher der App (im Browser: im '
@@ -355,6 +357,8 @@ LegalDocument _privacyEn() {
           'Own items: name, barcode number if any, calories or litres.',
           'Settings: whether onboarding is finished, whether reminders are '
               'on, the selected language and whether Pro is unlocked.',
+          'Challenges with badges: which tasks you have ticked off (for '
+              'example “A weekend without power”).',
         ],
         trailing: [
           'The data is kept in the app’s protected storage (in a browser: '

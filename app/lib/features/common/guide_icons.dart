@@ -48,6 +48,8 @@ const guideIcons = <String, IconData>{
   'water_drop': Icons.water_drop_outlined,
   'vaccines': Icons.vaccines_outlined,
   'description': Icons.description_outlined,
+  'military_tech': Icons.military_tech_outlined,
+  'power_off': Icons.power_off_outlined,
 };
 
 IconData guideIcon(String name) => guideIcons[name] ?? Icons.info_outline;

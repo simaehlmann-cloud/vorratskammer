@@ -111,9 +111,13 @@ void main() {
       'remindersEnabled',
       'proPurchased',
       'language',
+      'challenges',
     };
     expect(
-      const PersistedState(language: 'en').toJson().keys.toSet(),
+      const PersistedState(
+        language: 'en',
+        challenges: {'x/y'},
+      ).toJson().keys.toSet(),
       documented,
       reason:
           'Neues Feld gespeichert? Datenschutzerklärung Abschnitt 3 '

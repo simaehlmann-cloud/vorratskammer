@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vorratskammer/data/open_food_facts/off_client.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
+import 'package:vorratskammer/domain/handson/challenges.dart';
 import 'package:vorratskammer/domain/handson/knots.dart';
 import 'package:vorratskammer/features/handson/first_aid_screen.dart';
 import 'package:vorratskammer/features/handson/hands_on_screen.dart';
@@ -699,6 +700,86 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Proben mit Abzeichen und Fallenprinzip', (tester) async {
+    final c = await pumpApp(tester);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    showHandsOn(nav.context);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('hands-on-challenges')),
+      200,
+    );
+    await tester.tap(find.byKey(const ValueKey('hands-on-challenges')));
+    await tester.pumpAndSettle();
+    expect(find.text('0 von 5 Abzeichen'), findsOneWidget);
+    expect(find.text('Wochenende ohne Strom'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('challenge-water_day')),
+      200,
+    );
+    await tester.tap(find.byKey(const ValueKey('challenge-water_day')));
+    await tester.pumpAndSettle();
+    final water = challengeById('water_day');
+    for (final t in water.tasks) {
+      final box = find.byKey(ValueKey('challenge-task-${t.id}'));
+      await tester.scrollUntilVisible(box, 150);
+      await tester.ensureVisible(box);
+      await tester.pumpAndSettle();
+      await tester.tap(box);
+      await tester.pumpAndSettle();
+    }
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('challenge-progress')),
+      -300,
+    );
+    expect(find.text('Abzeichen verdient!'), findsOneWidget);
+    expect(c.read(challengesProvider), hasLength(water.tasks.length));
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    expect(find.text('1 von 5 Abzeichen'), findsOneWidget);
+
+    // Zurücksetzen nimmt das Abzeichen wieder weg.
+    await tester.tap(find.byKey(const ValueKey('challenge-water_day')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('challenge-reset')),
+      200,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('challenge-reset')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('challenge-reset')));
+    await tester.pumpAndSettle();
+    expect(c.read(challengesProvider), isEmpty);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+
+    // Fallen: Rechtshinweis oben, drei Skizzen, Info-Blatt.
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('hands-on-traps')),
+      200,
+    );
+    await tester.tap(find.byKey(const ValueKey('hands-on-traps')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('traps-legal')), findsOneWidget);
+    expect(find.byKey(const ValueKey('trap-deadfall')), findsOneWidget);
+    for (final p in ['snare', 'fishTrap']) {
+      await tester.tap(find.byKey(ValueKey('trap-tab-$p')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey('trap-$p')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('trap-replay')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.textContaining('Fischereischein'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('traps-legal')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('§ 292 StGB'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Übungen passen auch auf kleine Handys ohne Scrollen', (
     tester,
   ) async {
@@ -706,7 +787,13 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(360, 640));
     await tester.pumpAndSettle();
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
-    for (final id in ['fire', 'water_filter', 'compass', 'first_aid']) {
+    for (final id in [
+      'fire',
+      'water_filter',
+      'compass',
+      'first_aid',
+      'traps',
+    ]) {
       openHandsOn(nav.context, id);
       await tester.pumpAndSettle();
       // Durch alle Schritte tippen, falls es einen Schrittspieler gibt.

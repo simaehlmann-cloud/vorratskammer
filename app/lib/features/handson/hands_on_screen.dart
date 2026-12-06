@@ -5,10 +5,12 @@ import '../../domain/handson/hands_on.dart';
 import '../../l10n/strings.dart';
 import '../../state/providers.dart';
 import '../common/guide_icons.dart';
+import 'challenge_screen.dart';
 import 'compass_screen.dart';
 import 'fire_lay_screen.dart';
 import 'first_aid_screen.dart';
 import 'knot_screen.dart';
+import 'trap_screen.dart';
 import 'water_filter_screen.dart';
 
 Future<void> showHandsOn(BuildContext context) =>
@@ -22,6 +24,8 @@ Future<void> openHandsOn(BuildContext context, String id) => switch (id) {
   'water_filter' => showWaterFilter(context),
   'compass' => showCompassTrainer(context),
   'first_aid' => showFirstAid(context),
+  'challenges' => showChallenges(context),
+  'traps' => showTrapPrinciples(context),
   _ => throw ArgumentError.value(id, 'id', 'unbekannte Anleitung'),
 };
 
