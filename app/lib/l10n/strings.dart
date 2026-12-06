@@ -366,6 +366,44 @@ class S {
     '+ $n weitere – vollständig in der Einkaufsliste',
     '+ $n more, full list in the shopping list',
   );
+  String expiryBanner(int soon, int expired) {
+    final parts = [
+      if (expired > 0)
+        _t(
+          expired == 1 ? '1 Vorrat abgelaufen' : '$expired Vorräte abgelaufen',
+          expired == 1 ? '1 item expired' : '$expired items expired',
+        ),
+      if (soon > 0)
+        _t(
+          soon == 1 ? '1 läuft bald ab' : '$soon laufen bald ab',
+          soon == 1 ? '1 expiring soon' : '$soon expiring soon',
+        ),
+    ];
+    return '${parts.join(', ')}. ${_t('Jetzt aufbrauchen und nachkaufen', 'Use up and restock')}';
+  }
+
+  String get expiryTitle => _t('Bald aufbrauchen', 'Use up soon');
+  String get expiryHint => _t(
+    'Was bald abläuft, jetzt im Alltag verbrauchen und frisch nachkaufen. '
+        'So bleibt der Vorrat immer frisch, und nichts wird weggeworfen. '
+        'Abgelaufenes zählt nicht mehr zum Vorrat. Viele Lebensmittel sind '
+        'nach dem MHD noch gut: ansehen, riechen, probieren. Antippen, um '
+        'Menge oder MHD anzupassen.',
+    'Use up what expires soon in everyday meals and buy fresh. That keeps '
+        'your supplies fresh and nothing goes to waste. Expired items no '
+        'longer count. Many foods are still fine after the best-before date: '
+        'look, smell, taste. Tap to change the amount or date.',
+  );
+  String get expiryNone => _t(
+    'Nichts läuft in den nächsten 30 Tagen ab.',
+    'Nothing expires in the next 30 days.',
+  );
+  String expiryDays(int days) => days < 0
+      ? _t('seit ${-days} T.', '${-days} d ago')
+      : days == 0
+      ? _t('heute', 'today')
+      : _t('noch $days T.', '$days d left');
+
   String celebrateGoal(int days) => _t(
     'Geschafft! Euer Vorrat reicht jetzt $days Tage.',
     'Done! Your supplies now last $days days.',
