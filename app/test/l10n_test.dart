@@ -45,6 +45,8 @@ void main() {
     for (final item in de.items) {
       final e = en[item.id]!;
       expect(e.name, isNotEmpty, reason: item.id);
+      // Maßeinheiten wie Wh heißen in beiden Sprachen gleich.
+      if (const {'Wh', 'kg', 'l'}.contains(item.unit)) continue;
       expect(e.unit, isNot(item.unit), reason: item.id);
     }
     expect(en['stew_800']!.unitFor(2), 'cans');

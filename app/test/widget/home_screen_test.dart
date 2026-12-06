@@ -137,7 +137,17 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byTooltip('Liste'));
     await tester.pumpAndSettle();
-    expect(find.text('Nudeln 500 g'), findsOneWidget);
+    expect(find.text('Wasser in eigenen Behältern'), findsOneWidget);
+    // Lebensmittel folgen unter dem Wasser.
+    await tester.scrollUntilVisible(
+      find.text('Nudeln 500 g'),
+      200,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
     expect(find.text('Lebensmittel'), findsOneWidget);
   });
 

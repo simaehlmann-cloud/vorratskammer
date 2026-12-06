@@ -16,6 +16,7 @@ import '../domain/handson/challenges.dart';
 import '../domain/household/household.dart';
 import '../domain/inventory/batch.dart';
 import '../domain/inventory/catalog.dart';
+import '../domain/inventory/unit_options.dart';
 import '../domain/reminders/reminder_planner.dart';
 import '../domain/scenarios/scenario.dart';
 import '../l10n/strings.dart';
@@ -262,15 +263,37 @@ final customItemsProvider =
 final catalogProvider = Provider<Catalog?>((ref) {
   final data = ref.watch(appDataProvider).value;
   if (data == null) return null;
-  final catalog = data.catalog.withCustom(ref.watch(customItemsProvider));
+  var catalog = data.catalog.withCustom(ref.watch(customItemsProvider));
+  final s = ref.watch(stringsProvider);
   // Brennholz zählt in der Einheit, die der Haushalt gewählt hat.
   final wood = catalog[firewoodId];
-  if (wood == null) return catalog;
-  final unit = ref.watch(householdProvider.select((h) => h.firewoodUnit));
-  final s = ref.watch(stringsProvider);
-  return catalog.replacing(
-    wood.withUnit(s.woodUnitName(unit, 1), s.woodUnitName(unit, 2)),
-  );
+  if (wood != null) {
+    final unit = ref.watch(householdProvider.select((h) => h.firewoodUnit));
+    catalog = catalog.replacing(
+      wood.withUnit(
+        s.woodUnitName(unit, 1),
+        s.woodUnitName(unit, 2),
+        short: s.woodUnitShort(unit),
+        step: unit.step,
+      ),
+    );
+  }
+  // Kraftstoff, Gasflaschen, Powerstation …: gewählte oder Standardeinheit.
+  final choices = ref.watch(householdProvider.select((h) => h.unitChoices));
+  for (final id in unitOptions.keys) {
+    final item = catalog[id];
+    final o = unitOptionFor(id, choices[id]);
+    if (item == null || o == null) continue;
+    catalog = catalog.replacing(
+      item.withUnit(
+        o.name.of(s),
+        o.plural.of(s),
+        short: o.short.of(s),
+        step: o.step,
+      ),
+    );
+  }
+  return catalog;
 });
 
 /// Katalog-ID des Brennholz-Vorrats.

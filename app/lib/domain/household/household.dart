@@ -13,6 +13,7 @@ class Household {
     this.country = 'de',
     this.firewoodUnitChoice,
     this.firewoodSpecies = WoodSpecies.beech,
+    this.unitChoices = const {},
   }) : assert(adults >= 0 && children >= 0 && babies >= 0),
        assert(targetDays > 0);
 
@@ -37,6 +38,10 @@ class Household {
   /// Holzart des Brennholz-Vorrats (für Reichweite und Umrechnung).
   final WoodSpecies firewoodSpecies;
 
+  /// Gewählte Einheit je Artikel (Artikel-ID → Einheit-ID aus
+  /// `unitOptions`), z. B. `fuel_canister` → `can20`.
+  final Map<String, String> unitChoices;
+
   int get people => adults + children + babies;
 
   int countOf(MemberType type) => switch (type) {
@@ -54,6 +59,7 @@ class Household {
     String? country,
     WoodUnit? firewoodUnit,
     WoodSpecies? firewoodSpecies,
+    Map<String, String>? unitChoices,
   }) => Household(
     adults: adults ?? this.adults,
     children: children ?? this.children,
@@ -63,6 +69,7 @@ class Household {
     country: country ?? this.country,
     firewoodUnitChoice: firewoodUnit ?? firewoodUnitChoice,
     firewoodSpecies: firewoodSpecies ?? this.firewoodSpecies,
+    unitChoices: unitChoices ?? this.unitChoices,
   );
 
   Map<String, dynamic> toJson() => {
@@ -75,6 +82,7 @@ class Household {
     if (firewoodUnitChoice != null) 'firewoodUnit': firewoodUnitChoice!.name,
     if (firewoodSpecies != WoodSpecies.beech)
       'firewoodSpecies': firewoodSpecies.name,
+    if (unitChoices.isNotEmpty) 'units': unitChoices,
   };
 
   /// Liest gespeicherte Daten tolerant: unbekannte Haustiere und
@@ -108,6 +116,11 @@ class Household {
       firewoodSpecies:
           _byName(WoodSpecies.values, json['firewoodSpecies']) ??
           WoodSpecies.beech,
+      unitChoices: {
+        if (json['units'] case final Map<String, dynamic> units)
+          for (final e in units.entries)
+            if (e.value is String) e.key: e.value as String,
+      },
     );
   }
 }

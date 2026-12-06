@@ -9,6 +9,7 @@ import 'package:vorratskammer/data/open_food_facts/off_client.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
 import 'package:vorratskammer/domain/handson/challenges.dart';
 import 'package:vorratskammer/domain/handson/knots.dart';
+import 'package:vorratskammer/domain/inventory/unit_options.dart';
 import 'package:vorratskammer/features/handson/first_aid_screen.dart';
 import 'package:vorratskammer/features/handson/hands_on_screen.dart';
 import 'package:vorratskammer/features/handson/knot_screen.dart';
@@ -1040,5 +1041,69 @@ void main() {
     );
     expect(find.text('Schüttraummeter'), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Kraftstoff, Powerstation, Gasflasche: Einheiten wählbar', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-generator')));
+    await tester.pumpAndSettle();
+
+    // Kraftstoff in Litern, Plus zählt 5 Liter.
+    final fuelPlus = find.byTooltip('Kraftstoff im Reservekanister erhöhen');
+    await tester.scrollUntilVisible(fuelPlus, 300);
+    await tester.tap(fuelPlus);
+    await tester.tap(fuelPlus);
+    await tester.pumpAndSettle();
+    expect(quantityOf(c.read(inventoryProvider), 'fuel_canister'), 10);
+    expect(find.text('10 l', findRichText: true), findsOneWidget);
+    expect(find.textContaining('reicht ca. 10 h im Aggregat'), findsOneWidget);
+
+    // Auf Kanister zu 5 l umstellen: 10 l = 2 Kanister.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('unit-fuel_canister')),
+    );
+    await tester.tap(find.byKey(const ValueKey('unit-fuel_canister')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('unit-fuel_canister-can5')).last,
+    );
+    await tester.pumpAndSettle();
+    expect(c.read(householdProvider).unitChoices['fuel_canister'], 'can5');
+    expect(quantityOf(c.read(inventoryProvider), 'fuel_canister'), 2);
+    expect(find.text('2 × 5 l', findRichText: true), findsOneWidget);
+    expect(find.textContaining('reicht ca. 10 h im Aggregat'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Powerstation in Wh, Plus zählt 100 Wh.
+    final psPlus = find.byTooltip(
+      'Powerstation (Akku), ggf. mit Solarpanel erhöhen',
+    );
+    await tester.scrollUntilVisible(psPlus, 300);
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(psPlus);
+    }
+    await tester.pumpAndSettle();
+    expect(quantityOf(c.read(inventoryProvider), 'power_station'), 500);
+    expect(find.text('500 Wh', findRichText: true), findsOneWidget);
+    // 500 Wh × 85 % / 15 Wh ≈ 28 Ladungen.
+    expect(find.textContaining('ca. 28 Handy-Ladungen'), findsOneWidget);
+    expect(c.read(catalogProvider)!['power_station']!.unitFor(500), 'Wh');
+    expect(tester.takeException(), isNull);
+  });
+
+  test('Gasflaschen: Standard 11 kg, Umrechnung über kg', () {
+    final o = unitOptions['propane_bottle']!;
+    expect(o.first.id, 'bottle11');
+    final kg = o.firstWhere((u) => u.id == 'kg');
+    final five = o.firstWhere((u) => u.id == 'bottle5');
+    expect(convertUnit(2, o.first, kg), 22);
+    expect(convertUnit(2, o.first, five), closeTo(4.4, 1e-9));
+    expect(unitOptionFor('propane_bottle', 'unbekannt'), o.first);
+    expect(unitOptionFor('candles', null), isNull);
   });
 }

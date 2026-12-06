@@ -6,6 +6,7 @@ import '../batches/batch_editor.dart';
 import '../custom_items/custom_item_screen.dart';
 import '../../domain/inventory/batch.dart';
 import '../../domain/inventory/catalog.dart';
+import '../../domain/inventory/unit_options.dart';
 import '../../domain/outdoor/firewood.dart';
 import '../../domain/scenarios/scenario.dart';
 import '../../state/providers.dart';
@@ -37,7 +38,25 @@ class ItemRow extends ConsumerWidget {
     final info = item.note == null ? null : _InfoButton(item: item);
     final isWood = item.id == firewoodId && !item.isCustom;
     final household = ref.watch(householdProvider);
-    final step = isWood ? household.firewoodUnit.step : 1.0;
+    final step = item.step;
+    final options = item.isCustom ? null : unitOptions[item.id];
+    final option = options == null
+        ? null
+        : unitOptionFor(item.id, household.unitChoices[item.id]);
+    // Menge in der Grundeinheit (Liter, Wh) für die Reichweite.
+    final base = qty * (option?.factor ?? 1);
+    if (qty > 0 && item.id == 'power_station') {
+      notes.add(
+        s.phoneCharges(base * powerStationEfficiency / whPerPhoneCharge),
+      );
+    }
+    if (qty > 0 && item.id == 'fuel_canister') {
+      notes.add(s.generatorHours(base / generatorLitersPerHour));
+    }
+    // Einheit an der Zahl; „Stück“ versteht sich von selbst.
+    final unitLabel =
+        item.unitShort ??
+        (item.unit == s.defaultUnit ? null : item.unitFor(qty));
     if (isWood && qty > 0) {
       notes.add(
         s.firewoodReach(
@@ -96,6 +115,8 @@ class ItemRow extends ConsumerWidget {
             style: theme.textTheme.bodySmall,
           ),
           if (isWood) _WoodUnitPicker(unit: household.firewoodUnit),
+          if (options != null && options.length > 1 && option != null)
+            _UnitPicker(item: item, options: options, current: option),
         ],
       ),
       trailing: Row(
@@ -108,17 +129,16 @@ class ItemRow extends ConsumerWidget {
             icon: const Icon(Icons.remove_circle_outline),
           ),
           SizedBox(
-            width: isWood ? 60 : 32,
+            width: unitLabel == null ? 32 : 72,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text.rich(
                 TextSpan(
                   text: s.qty(qty),
                   children: [
-                    // Brennholz: Einheit direkt an der Zahl (rm, srm, fm, kg).
-                    if (isWood)
+                    if (unitLabel != null)
                       TextSpan(
-                        text: ' ${s.woodUnitShort(household.firewoodUnit)}',
+                        text: ' $unitLabel',
                         style: theme.textTheme.labelSmall,
                       ),
                   ],
@@ -190,6 +210,83 @@ class _WoodUnitPicker extends ConsumerWidget {
                 Icons.arrow_drop_down,
                 color: Theme.of(context).colorScheme.primary,
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Einheit für Kraftstoff, Gasflaschen, Powerstation … Beim Wechsel wird
+/// der Vorrat umgerechnet (2 Kanister à 20 l → 40 Liter).
+class _UnitPicker extends ConsumerWidget {
+  const _UnitPicker({
+    required this.item,
+    required this.options,
+    required this.current,
+  });
+
+  final CatalogItem item;
+  final List<UnitOption> options;
+  final UnitOption current;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final color = Theme.of(context).colorScheme.primary;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: PopupMenuButton<UnitOption>(
+        key: ValueKey('unit-${item.id}'),
+        tooltip: s.unitPick(item.name),
+        initialValue: current,
+        onSelected: (to) {
+          if (to.id == current.id) return;
+          ref
+              .read(inventoryProvider.notifier)
+              .convert(item.id, (q) => convertUnit(q, current, to));
+          ref
+              .read(householdProvider.notifier)
+              .update(
+                (h) =>
+                    h.copyWith(unitChoices: {...h.unitChoices, item.id: to.id}),
+              );
+          final total = quantityOf(ref.read(inventoryProvider), item.id);
+          if (total > 0) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              SnackBar(
+                content: Text(
+                  s.unitConverted(
+                    '${s.qty(total)} ${(total == 1 ? to.name : to.plural).of(s)}',
+                  ),
+                ),
+              ),
+            );
+          }
+        },
+        itemBuilder: (_) => [
+          for (final o in options)
+            PopupMenuItem(
+              key: ValueKey('unit-${item.id}-${o.id}'),
+              value: o,
+              child: Text(o.plural.of(s)),
+            ),
+        ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  current.plural.of(s),
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(color: color),
+                ),
+              ),
+              Icon(Icons.arrow_drop_down, color: color),
             ],
           ),
         ),

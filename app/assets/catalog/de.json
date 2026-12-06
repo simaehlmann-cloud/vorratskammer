@@ -194,12 +194,13 @@
       "id": "gas_cartridge",
       "category": "energy",
       "name": "Gaskartusche",
-      "unit": "Stück",
+      "unit": "Kartusche",
+      "unitPlural": "Kartuschen",
       "role": "fuel",
       "en": {
         "name": "Gas canister",
-        "unit": "piece",
-        "unitPlural": "pieces"
+        "unit": "cartridge",
+        "unitPlural": "cartridges"
       },
       "cookingSet": "camping"
     },
@@ -222,15 +223,15 @@
       "id": "spirit_fuel",
       "category": "energy",
       "name": "Brennspiritus oder Brennpaste",
-      "unit": "Flasche",
-      "unitPlural": "Flaschen",
+      "unit": "Liter",
+      "unitPlural": "Liter",
       "role": "fuel",
       "cookingSet": "spirit",
       "note": "Kühl, aufrecht und außer Reichweite von Kindern lagern.",
       "en": {
         "name": "Stove fuel or fuel gel",
-        "unit": "bottle",
-        "unitPlural": "bottles",
+        "unit": "liter",
+        "unitPlural": "liters",
         "note": "Store cool, upright and out of reach of children."
       }
     },
@@ -254,17 +255,18 @@
       "id": "propane_bottle",
       "category": "energy",
       "name": "Gasflasche (gefüllt)",
-      "unit": "Stück",
+      "unit": "Gasflasche (11 kg)",
       "role": "fuel",
       "cookingSet": "grill",
       "origin": "C",
-      "note": "Aufrecht, kühl und gut belüftet lagern, nicht im Keller oder unter Erdgleiche: Gas ist schwerer als Luft.",
+      "note": "Aufrecht, kühl und gut belüftet lagern, nicht im Keller oder unter Erdgleiche: Gas ist schwerer als Luft. Größe wählbar (5, 11 oder 33 kg); eine 11-kg-Flasche reicht am Gasgrill für rund 30 Stunden.",
       "en": {
         "name": "Propane tank (full)",
-        "unit": "piece",
-        "unitPlural": "pieces",
-        "note": "Store upright, cool and well ventilated, not in a basement or below ground level: the gas is heavier than air."
-      }
+        "unit": "gas bottle (11 kg)",
+        "unitPlural": "gas bottles (11 kg)",
+        "note": "Store upright, cool and well ventilated, not in a basement or below ground level: the gas is heavier than air. Choose the size (5, 11 or 33 kg); an 11 kg bottle runs a gas grill for about 30 hours."
+      },
+      "unitPlural": "Gasflaschen (11 kg)"
     },
     {
       "id": "flashlight",
@@ -422,16 +424,17 @@
       "id": "power_station",
       "category": "energy",
       "name": "Powerstation (Akku), ggf. mit Solarpanel",
-      "unit": "Stück",
+      "unit": "Wh",
       "optional": true,
       "origin": "C",
-      "note": "Lädt Handy, Radio und Lampen leise und ohne Abgase. Für Wohnungen meist die bessere Wahl als ein Aggregat. Nicht in praller Sonne lagern, halb geladen aufbewahren.",
+      "note": "Lädt Handy, Radio und Lampen leise und ohne Abgase. Für Wohnungen meist die bessere Wahl als ein Aggregat. Nicht in praller Sonne lagern, halb geladen aufbewahren. Eingetragen wird die Kapazität in Wh oder kWh (steht auf dem Typenschild); mehrere Geräte zusammenzählen.",
       "en": {
         "name": "Portable power station, ideally with solar panel",
-        "unit": "piece",
-        "unitPlural": "pieces",
-        "note": "Charges phones, radio and lamps quietly and without fumes. Usually a better choice than a generator for apartments. Do not store in direct sun; keep it half charged."
-      }
+        "unit": "Wh",
+        "unitPlural": "Wh",
+        "note": "Charges phones, radio and lamps quietly and without fumes. Usually a better choice than a generator for apartments. Do not store in direct sun; keep it half charged. Enter the capacity in Wh or kWh (printed on the label); add up several units."
+      },
+      "unitPlural": "Wh"
     },
     {
       "id": "generator",
@@ -452,14 +455,14 @@
       "id": "fuel_canister",
       "category": "energy",
       "name": "Kraftstoff im Reservekanister",
-      "unit": "Kanister",
-      "unitPlural": "Kanister",
+      "unit": "Liter",
+      "unitPlural": "Liter",
       "optional": true,
       "note": "Nur zugelassene Kanister. Die erlaubte Menge in Garage und Keller ist begrenzt (in Deutschland meist bis 20 l in der Garage, in Wohnräumen deutlich weniger). Benzin altert: regelmäßig verbrauchen und ersetzen. Tank im Auto nie fast leer fahren.",
       "en": {
         "name": "Fuel in a spare can",
-        "unit": "can",
-        "unitPlural": "cans",
+        "unit": "liter",
+        "unitPlural": "liters",
         "note": "Use approved cans only. The amount you may store in a garage or basement is limited by local rules. Gasoline ages: use and replace it regularly. Never let the car tank run nearly empty."
       }
     },
