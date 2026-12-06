@@ -109,4 +109,16 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('celebration')), findsNothing);
   });
+
+  testWidgets('abgeschaltete Erfolgsmeldungen bleiben stumm', (tester) async {
+    final c = await pumpApp(tester);
+    c
+        .read(settingsProvider.notifier)
+        .update((x) => x.copyWith(celebrations: false));
+    c.read(inventoryProvider.notifier)
+      ..setTotal('water_canister_10', 4)
+      ..setTotal('oil_1000', 2);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('celebration')), findsNothing);
+  });
 }

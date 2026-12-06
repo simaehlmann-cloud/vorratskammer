@@ -3,7 +3,6 @@ import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +10,7 @@ import '../../domain/kitchen/recipe.dart';
 import '../../domain/outdoor/dutch_oven.dart';
 import '../../l10n/strings.dart';
 import '../../state/providers.dart';
+import '../../core/feedback.dart';
 
 /// Briketts-Rechner mit Bild (Deckel und Boden von oben, glühende
 /// Briketts) und Zeitschaltuhr, die ans Drehen und Nachlegen erinnert.
@@ -494,8 +494,8 @@ class _CookingTimerState extends State<_CookingTimer> {
       }
     }
     if (due != null) {
-      HapticFeedback.heavyImpact();
-      SystemSound.play(SystemSoundType.alert);
+      buzz(context, Buzz.heavy);
+      timerAlert(context);
       _alert = due;
       if (due.cue == TimerCue.done) {
         _ticker?.cancel();

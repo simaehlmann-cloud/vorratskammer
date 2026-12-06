@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +9,7 @@ import '../../domain/calculation/milestones.dart';
 import '../../l10n/strings.dart';
 import '../../state/providers.dart';
 import '../detail_card/category_info.dart';
+import '../../core/feedback.dart';
 
 /// Aktueller Stand für die Erfolgsmomente; `null`, solange nichts geladen ist.
 final supplySnapshotProvider = Provider<SupplySnapshot?>((ref) {
@@ -59,7 +59,7 @@ class _CelebrationListenerState extends ConsumerState<CelebrationListener> {
     if (overlay == null) return;
     final (text, icon) = milestoneMessage(m, ref.read(stringsProvider));
     _hide();
-    HapticFeedback.mediumImpact();
+    buzz(context, Buzz.medium);
     _entry = OverlayEntry(
       builder: (_) => _Toast(text: text, icon: icon),
     );
@@ -85,7 +85,8 @@ class _CelebrationListenerState extends ConsumerState<CelebrationListener> {
     ref.listen(supplySnapshotProvider, (prev, next) {
       if (next == null) return;
       final m = milestoneBetween(prev, next);
-      if (m != null) _show(m);
+      // Erfolgsmeldungen lassen sich in den Einstellungen abschalten.
+      if (m != null && ref.read(settingsProvider).celebrations) _show(m);
     });
     return widget.child;
   }

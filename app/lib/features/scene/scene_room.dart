@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
 import '../../state/providers.dart';
 import '../common/collapsible_card.dart';
+import '../common/night_dim.dart';
 
 /// Ein antippbarer Platz in einem gerenderten Nebenraum (Küche, draußen).
 class SceneSpot {
@@ -109,6 +110,7 @@ class SceneRoom extends StatelessWidget {
                         ),
                       ),
                     ),
+                    const Positioned.fill(child: NightDim()),
                     for (final spot in spots)
                       Positioned(
                         left: spot.rect.left * size.width,

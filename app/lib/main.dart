@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme.dart';
+import 'domain/settings/app_settings.dart';
 import 'data/persistence/app_store.dart';
 import 'data/purchase/in_app_purchase_store.dart';
 import 'data/reminders/local_notifications_scheduler.dart';
@@ -48,11 +49,17 @@ class VorratskammerApp extends ConsumerWidget {
     ref.watch(proPurchaseProvider);
     final onboarded = ref.watch(onboardedProvider);
     final language = ref.watch(languageProvider);
+    final theme = ref.watch(settingsProvider.select((s) => s.theme));
     return MaterialApp(
       title: ref.watch(stringsProvider).appTitle,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
+      themeMode: switch (theme) {
+        ThemeChoice.system => ThemeMode.system,
+        ThemeChoice.light => ThemeMode.light,
+        ThemeChoice.dark => ThemeMode.dark,
+      },
       locale: Locale(language.name, language == AppLanguage.en ? 'US' : null),
       supportedLocales: const [Locale('de'), Locale('en', 'US')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

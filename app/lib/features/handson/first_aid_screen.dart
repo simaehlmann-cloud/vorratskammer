@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +8,7 @@ import '../../domain/handson/hands_on.dart';
 import '../../l10n/bi.dart';
 import '../../state/providers.dart';
 import 'step_player.dart';
+import '../../core/feedback.dart';
 
 Future<void> showFirstAid(BuildContext context) =>
     Navigator.of(context)
@@ -177,7 +177,7 @@ class _CprTrainerState extends ConsumerState<CprTrainer>
   }
 
   void _tap() {
-    HapticFeedback.lightImpact();
+    buzz(context, Buzz.light);
     final now = CprTrainer.now();
     setState(() {
       if (_taps.isNotEmpty &&

@@ -22,6 +22,7 @@ import 'package:vorratskammer/features/list/inventory_list_view.dart';
 import 'package:vorratskammer/features/room/room_view.dart';
 import 'package:vorratskammer/features/room/room_fullscreen.dart';
 import 'package:vorratskammer/l10n/strings.dart';
+import 'package:vorratskammer/features/legal/about_app_screen.dart';
 import 'package:vorratskammer/main.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
 import 'package:vorratskammer/state/providers.dart';
@@ -238,6 +239,18 @@ void main() {
     await tester.tap(find.byTooltip('Mehr'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Über Vorratskammer'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Quellen & Hinweise'),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(AboutAppScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(find.text('Quellen & Hinweise'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Quellen & Hinweise'));
     await tester.pumpAndSettle();

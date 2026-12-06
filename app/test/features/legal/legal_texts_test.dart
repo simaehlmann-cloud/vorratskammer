@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
+import 'package:vorratskammer/domain/settings/app_settings.dart';
 import 'package:vorratskammer/features/legal/legal_texts.dart';
 
 void main() {
@@ -43,6 +44,21 @@ void main() {
           '.vorrat',
           'Niedersachsen',
         ]) {
+          expect(t, contains(term), reason: term);
+        }
+      });
+
+      test('Datenschutz nennt die neuen Einstellungen', () {
+        final t = priv.plainText;
+        for (final term
+            in en
+                ? ['colour scheme', 'vibration', 'timer sound', 'Reset app']
+                : [
+                    'Farbschema',
+                    'Vibration',
+                    'Zeitschaltuhr',
+                    'App zurücksetzen',
+                  ]) {
           expect(t, contains(term), reason: term);
         }
       });
@@ -112,11 +128,13 @@ void main() {
       'proPurchased',
       'language',
       'challenges',
+      'settings', // Farbschema, Vibration, Erfolgsmeldungen, Ton
     };
     expect(
       const PersistedState(
         language: 'en',
         challenges: {'x/y'},
+        settings: AppSettings(theme: ThemeChoice.dark),
       ).toJson().keys.toSet(),
       documented,
       reason:

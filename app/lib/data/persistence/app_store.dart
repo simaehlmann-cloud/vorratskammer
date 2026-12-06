@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/household/household.dart';
 import '../../domain/inventory/batch.dart';
 import '../../domain/inventory/catalog.dart';
+import '../../domain/settings/app_settings.dart';
 
 /// Alles, was lokal gespeichert wird. Ein JSON-Dokument mit Schemaversion:
 /// für einen Haushalt (typisch unter 500 Chargen) robuster und einfacher
@@ -20,6 +21,7 @@ class PersistedState {
     this.proPurchased = false,
     this.language,
     this.challenges = const {},
+    this.settings = const AppSettings(),
   });
 
   static const schemaVersion = 1;
@@ -45,6 +47,9 @@ class PersistedState {
   /// Abgehakte Aufgaben der Proben („probe/aufgabe“).
   final Set<String> challenges;
 
+  /// Farbschema, Vibration, Erfolgsmeldungen, Töne.
+  final AppSettings settings;
+
   Map<String, dynamic> toJson() => {
     'schema': schemaVersion,
     'onboarded': onboarded,
@@ -55,6 +60,7 @@ class PersistedState {
     'proPurchased': proPurchased,
     if (language != null) 'language': language,
     if (challenges.isNotEmpty) 'challenges': challenges.toList()..sort(),
+    if (!settings.isDefault) 'settings': settings.toJson(),
   };
 
   /// Liest tolerant: beschädigte Chargen werden übersprungen, ein
@@ -85,6 +91,7 @@ class PersistedState {
           for (final t in ticks)
             if (t is String) t,
       },
+      settings: AppSettings.fromJson(json['settings']),
     );
   }
 
@@ -97,6 +104,7 @@ class PersistedState {
     bool? proPurchased,
     String? language,
     Set<String>? challenges,
+    AppSettings? settings,
   }) => PersistedState(
     household: household ?? this.household,
     batches: batches ?? this.batches,
@@ -106,6 +114,7 @@ class PersistedState {
     proPurchased: proPurchased ?? this.proPurchased,
     language: language ?? this.language,
     challenges: challenges ?? this.challenges,
+    settings: settings ?? this.settings,
   );
 }
 
