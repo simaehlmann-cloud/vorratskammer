@@ -1,4 +1,4 @@
-# Pro-Einmalkauf einrichten
+# Vollversion (Einmalkauf) einrichten
 
 Der Code für den Kauf ist fertig. Damit echte Käufe funktionieren, braucht es ein Produkt in beiden Stores.
 
@@ -8,9 +8,9 @@ Der Code für den Kauf ist fertig. Damit echte Käufe funktionieren, braucht es 
 | --- | --- |
 | Produkt-ID | `pro` (in `ProStore.productId`, beide Stores gleich) |
 | Typ | App Store: **Nicht-Verbrauchsartikel** · Google Play: **Einmalprodukt** (In-App-Produkt) |
-| Preis | 6,99 € (Preisstufe je Land vom Store) |
-| Name | Vorratskammer Pro |
-| Beschreibung | Szenarien Trinkwasserausfall und Evakuierung, eigene Artikel und Barcode-Scan, weitere Raum-Designs. Einmalkauf, kein Abo. |
+| Preis | 5,99 € (Preisstufe je Land vom Store) |
+| Name | Vorratskammer Vollversion |
+| Beschreibung | Alle Räume (Küche, Draußen, Auto, Wald, Hausapotheke), alle Szenarien, eigene Artikel und Barcode-Scan. Einmalkauf, kein Abo. |
 
 ## App Store Connect
 
@@ -24,7 +24,7 @@ Der Code für den Kauf ist fertig. Damit echte Käufe funktionieren, braucht es 
 
 1. App anlegen (Paketname `de.vorratskammer.app`).
 2. Einen ersten Build in einen internen Test-Track hochladen (Play zeigt Produkte erst danach an).
-3. Monetarisieren → Produkte → In-App-Produkte → Produkt-ID `pro`, Preis 6,99 €, aktivieren.
+3. Monetarisieren → Produkte → In-App-Produkte → Produkt-ID `pro`, Preis 5,99 €, aktivieren.
 4. Unter *Lizenztests* das eigene Google-Konto eintragen, damit Testkäufe nichts kosten.
 
 ## Build

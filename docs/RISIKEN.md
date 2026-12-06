@@ -19,4 +19,4 @@ Quellen OFF: [Lizenz](https://openfoodfacts.github.io/openfoodfacts-server/api/t
 
 ## Einmalkauf ohne Server-Prüfung
 
-Käufe werden nur vom Store-Client bestätigt und lokal gemerkt, ohne eigenen Server. Auf gerooteten/gejailbreakten Geräten lässt sich Pro so mit Aufwand freischalten. Für 6,99 € ohne Konto und ohne Backend ist das vertretbar; ein Server würde Datenschutzversprechen („keine Cloud“) und Kosten verschlechtern. Neu bewerten, falls Missbrauch messbar wird.
+Käufe werden nur vom Store-Client bestätigt und lokal gemerkt, ohne eigenen Server. Auf gerooteten/gejailbreakten Geräten lässt sich Pro so mit Aufwand freischalten. Für 5,99 € ohne Konto und ohne Backend ist das vertretbar; ein Server würde Datenschutzversprechen („keine Cloud“) und Kosten verschlechtern. Neu bewerten, falls Missbrauch messbar wird.

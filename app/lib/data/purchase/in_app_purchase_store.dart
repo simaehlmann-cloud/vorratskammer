@@ -8,7 +8,7 @@ import 'pro_store.dart';
 /// Einmalkauf über App Store / Google Play (Paket `in_app_purchase`).
 ///
 /// Prüfung der Belege erfolgt lokal durch den Store-Client; eine
-/// Server-Prüfung ist für einen 6,99-€-Einmalkauf ohne Konto bewusst
+/// Server-Prüfung ist für einen 5,99-€-Einmalkauf ohne Konto bewusst
 /// nicht vorgesehen (siehe docs/RISIKEN.md).
 class InAppPurchaseStore implements ProStore {
   InAppPurchaseStore([InAppPurchase? iap])

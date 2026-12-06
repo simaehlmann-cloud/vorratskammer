@@ -388,4 +388,56 @@ void main() {
     expect(find.text('Making fire'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Gratisversion: Türen und Menü zeigen Schloss und Kaufblatt', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final c = await pumpApp(tester);
+    c.read(proProvider.notifier).set(false);
+    await tester.pumpAndSettle();
+    expect(
+      find.bySemanticsLabel('Tür: Küche, Teil der Vollversion'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.lock_outline), findsWidgets);
+
+    // Tür nach draußen: Kaufblatt statt Raum.
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    expect(find.text('Vorratskammer Vollversion'), findsOneWidget);
+    expect(
+      find.text('Der Bereich draußen gehört zur Vollversion.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Auto und Wald'), findsOneWidget);
+    await tester.tap(find.text('Später'));
+    await tester.pumpAndSettle();
+    expect(find.text('Draußen'), findsNothing);
+
+    // Menü: Küche gesperrt.
+    await tester.tap(find.byTooltip('Mehr'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Küche: Kochen auf Vorrat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Die Küche gehört zur Vollversion.'), findsOneWidget);
+    await tester.tap(find.text('Später'));
+    await tester.pumpAndSettle();
+
+    // Hausapotheke-Fach öffnet ohne Vollversion die normale Detailkarte.
+    await tester.tap(find.byKey(const ValueKey('hotspot-health')));
+    await tester.pumpAndSettle();
+    expect(find.text('Hausapotheke'), findsNothing);
+    expect(find.text('Erste-Hilfe-Set'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('Mit Vollversion öffnen sich die Türen direkt', (tester) async {
+    final c = await pumpApp(tester);
+    expect(c.read(proProvider), isTrue);
+    await tester.tap(find.byKey(const ValueKey('door-kitchen')));
+    await tester.pumpAndSettle();
+    expect(find.text('Küche'), findsOneWidget);
+    expect(find.text('Vorratskammer Vollversion'), findsNothing);
+  });
 }

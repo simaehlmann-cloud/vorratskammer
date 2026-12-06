@@ -34,13 +34,15 @@ void main() {
   );
 
   group('Pro', () {
-    test('ohne Pro sind Pro-Szenarien gesperrt, Stromausfall nicht', () {
+    test('ohne Vollversion ist nur der Normalfall frei', () {
       final c = make(pro: false);
       final n = c.read(scenarioProvider.notifier);
-      expect(n.select(Scenario.waterOutage), isFalse);
-      expect(c.read(scenarioProvider), Scenario.standard);
-      expect(n.select(Scenario.blackout), isTrue);
-      expect(c.read(scenarioProvider), Scenario.blackout);
+      for (final s in Scenario.values.where((s) => s != Scenario.standard)) {
+        expect(s.pro, isTrue, reason: s.name);
+        expect(n.select(s), isFalse, reason: s.name);
+        expect(c.read(scenarioProvider), Scenario.standard);
+      }
+      expect(n.select(Scenario.standard), isTrue);
     });
 
     test('fällt Pro weg, springt ein Pro-Szenario auf Standard', () {
@@ -51,11 +53,11 @@ void main() {
       expect(c.read(scenarioProvider), Scenario.standard);
     });
 
-    test('ein freies Szenario bleibt erhalten, wenn Pro wechselt', () {
+    test('der Normalfall bleibt erhalten, wenn Pro wechselt', () {
       final c = make();
-      c.read(scenarioProvider.notifier).select(Scenario.blackout);
+      c.read(scenarioProvider.notifier).select(Scenario.standard);
       c.read(proProvider.notifier).set(false);
-      expect(c.read(scenarioProvider), Scenario.blackout);
+      expect(c.read(scenarioProvider), Scenario.standard);
     });
   });
 

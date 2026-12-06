@@ -3,13 +3,13 @@ import '../inventory/catalog.dart';
 /// Szenario-Filter („Was passiert bei …?“). Texte stehen in `S`.
 enum Scenario {
   standard(pro: false),
-  blackout(pro: false),
+  blackout(pro: true),
   waterOutage(pro: true),
   evacuation(pro: true);
 
   const Scenario({required this.pro});
 
-  /// Nur mit Pro nutzbar. Stromausfall bleibt bewusst kostenlos.
+  /// Nur mit der Vollversion nutzbar. Gratis bleibt nur der Normalfall.
   final bool pro;
 
   /// Bereiche, auf die das Szenario den Blick lenkt.

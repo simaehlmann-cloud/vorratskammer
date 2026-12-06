@@ -10,7 +10,17 @@ bool requirePro(BuildContext context, WidgetRef ref, {required String reason}) {
   return false;
 }
 
-/// Pro-Blatt mit Einmalkauf und Wiederherstellen.
+/// Öffnet [open] nur mit Vollversion, sonst das Kaufblatt mit [reason].
+Future<void> openWithPro(
+  BuildContext context,
+  WidgetRef ref, {
+  required String reason,
+  required Future<void> Function() open,
+}) async {
+  if (requirePro(context, ref, reason: reason)) await open();
+}
+
+/// Kaufblatt der Vollversion: Einmalkauf und Wiederherstellen.
 Future<void> showProSheet(BuildContext context, {String? reason}) {
   return showModalBottomSheet<void>(
     context: context,
@@ -48,7 +58,7 @@ class _ProSheetState extends ConsumerState<ProSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Vorratskammer Pro', style: theme.textTheme.titleLarge),
+          Text(s.proTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           if (pro)
             Text(purchased ? s.proUnlocked : s.proUnlockedTest)

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:vorratskammer/data/purchase/pro_store.dart';
 
 class FakeProStore implements ProStore {
-  FakeProStore({this.priceText = '6,99 €', this.result});
+  FakeProStore({this.priceText = '5,99 €', this.result});
 
   String? priceText;
 

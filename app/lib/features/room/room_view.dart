@@ -9,6 +9,7 @@ import '../../domain/scenarios/scenario.dart';
 import '../../state/providers.dart';
 import '../kitchen/kitchen_screen.dart';
 import '../medicine/medicine_cabinet_screen.dart';
+import '../pro/pro_sheet.dart';
 import '../outdoor/outdoor_screen.dart';
 import 'pantry_painter.dart';
 import 'room_layout.dart';
@@ -252,7 +253,8 @@ class _Hotspot extends ConsumerWidget {
           borderRadius: BorderRadius.circular(12),
           // Die Hausapotheke öffnet den Schrank, alle anderen Bereiche die
           // Detailkarte.
-          onTap: () => category == Category.health
+          // Ohne Vollversion öffnet sie wie alle die Detailkarte.
+          onTap: () => category == Category.health && ref.read(proProvider)
               ? showMedicineCabinet(context)
               : showCategorySheet(context, category),
           child: Ink(
@@ -320,23 +322,32 @@ class _DoorHotspot extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
+    final locked = !ref.watch(proProvider);
     final (name, icon) = switch (door) {
       RoomDoor.kitchen => (s.doorKitchen, Icons.soup_kitchen_outlined),
       RoomDoor.outdoor => (s.doorOutdoor, Icons.yard_outlined),
     };
     return Semantics(
       button: true,
-      label: s.doorLabel(name),
+      label: locked ? s.doorLabelLocked(name) : s.doorLabel(name),
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           key: ValueKey('door-${door.name}'),
           borderRadius: BorderRadius.circular(8),
-          onTap: () => switch (door) {
-            RoomDoor.kitchen => showKitchen(context),
-            RoomDoor.outdoor => showOutdoor(context),
-          },
+          onTap: () => openWithPro(
+            context,
+            ref,
+            reason: switch (door) {
+              RoomDoor.kitchen => s.proReasonKitchen,
+              RoomDoor.outdoor => s.proReasonOutdoor,
+            },
+            open: () => switch (door) {
+              RoomDoor.kitchen => showKitchen(context),
+              RoomDoor.outdoor => showOutdoor(context),
+            },
+          ),
           child: LayoutBuilder(
             builder: (context, box) {
               // Schmale Türen (Handy): nur das Symbol, der Name steht im
@@ -365,7 +376,11 @@ class _DoorHotspot extends ConsumerWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(icon, size: 15, color: AppColors.seed),
+                          Icon(
+                            locked ? Icons.lock_outline : icon,
+                            size: 15,
+                            color: AppColors.seed,
+                          ),
                           if (!compact) ...[
                             const SizedBox(width: 3),
                             Text(

@@ -57,11 +57,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final s = ref.read(stringsProvider);
     switch (m) {
       case _Menu.kitchen:
-        await showKitchen(context);
+        await openWithPro(
+          context,
+          ref,
+          reason: s.proReasonKitchen,
+          open: () => showKitchen(context),
+        );
       case _Menu.outdoor:
-        await showOutdoor(context);
+        await openWithPro(
+          context,
+          ref,
+          reason: s.proReasonOutdoor,
+          open: () => showOutdoor(context),
+        );
       case _Menu.medicine:
-        await showMedicineCabinet(context);
+        await openWithPro(
+          context,
+          ref,
+          reason: s.proReasonCabinet,
+          open: () => showMedicineCabinet(context),
+        );
       case _Menu.addItem:
         if (requirePro(context, ref, reason: s.proReasonCustom)) {
           await showCustomItemScreen(context, scanOnOpen: !kIsWeb);
@@ -116,6 +131,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final locked = !ref.watch(proProvider);
     final data = ref.watch(appDataProvider);
     final s = ref.watch(stringsProvider);
 
@@ -152,14 +168,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               tooltip: s.more,
               onSelected: _onMenu,
               itemBuilder: (_) => [
-                PopupMenuItem(value: _Menu.kitchen, child: Text(s.menuKitchen)),
-                PopupMenuItem(value: _Menu.outdoor, child: Text(s.menuOutdoor)),
-                PopupMenuItem(
-                  value: _Menu.medicine,
-                  child: Text(s.menuMedicine),
-                ),
+                _lockable(_Menu.kitchen, s.menuKitchen, locked),
+                _lockable(_Menu.outdoor, s.menuOutdoor, locked),
+                _lockable(_Menu.medicine, s.menuMedicine, locked),
                 const PopupMenuDivider(),
-                PopupMenuItem(value: _Menu.addItem, child: Text(s.menuAddItem)),
+                _lockable(_Menu.addItem, s.menuAddItem, locked),
                 PopupMenuItem(
                   value: _Menu.reminders,
                   child: Text(s.menuReminders),
@@ -557,3 +570,18 @@ class _Disclaimer extends ConsumerWidget {
     );
   }
 }
+
+/// Menüeintrag, der ohne Vollversion ein Schloss zeigt.
+PopupMenuItem<_Menu> _lockable(_Menu value, String text, bool locked) =>
+    PopupMenuItem(
+      value: value,
+      child: Row(
+        children: [
+          Expanded(child: Text(text)),
+          if (locked) ...[
+            const SizedBox(width: 12),
+            const Icon(Icons.lock_outline, size: 18),
+          ],
+        ],
+      ),
+    );
