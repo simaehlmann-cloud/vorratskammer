@@ -1,3 +1,4 @@
+import '../outdoor/firewood.dart';
 import '../standards/countries.dart';
 import '../standards/country_standard.dart';
 
@@ -10,6 +11,8 @@ class Household {
     this.pets = const {},
     this.targetDays = 10,
     this.country = 'de',
+    this.firewoodUnitChoice,
+    this.firewoodSpecies = WoodSpecies.beech,
   }) : assert(adults >= 0 && children >= 0 && babies >= 0),
        assert(targetDays > 0);
 
@@ -21,6 +24,18 @@ class Household {
 
   /// Ländercode (`de`, `at`, `ch`) für Behördenwerte.
   final String country;
+
+  /// Vom Nutzer gewählte Brennholz-Einheit; `null` = Standard.
+  final WoodUnit? firewoodUnitChoice;
+
+  /// Einheit, in der das Brennholz im Vorrat gezählt wird. Ohne eigene
+  /// Wahl: Raummeter, in den USA Cord.
+  WoodUnit get firewoodUnit =>
+      firewoodUnitChoice ??
+      (country == 'us' ? WoodUnit.cord : WoodUnit.stacked);
+
+  /// Holzart des Brennholz-Vorrats (für Reichweite und Umrechnung).
+  final WoodSpecies firewoodSpecies;
 
   int get people => adults + children + babies;
 
@@ -37,6 +52,8 @@ class Household {
     Map<PetType, int>? pets,
     int? targetDays,
     String? country,
+    WoodUnit? firewoodUnit,
+    WoodSpecies? firewoodSpecies,
   }) => Household(
     adults: adults ?? this.adults,
     children: children ?? this.children,
@@ -44,6 +61,8 @@ class Household {
     pets: pets ?? this.pets,
     targetDays: targetDays ?? this.targetDays,
     country: country ?? this.country,
+    firewoodUnitChoice: firewoodUnit ?? firewoodUnitChoice,
+    firewoodSpecies: firewoodSpecies ?? this.firewoodSpecies,
   );
 
   Map<String, dynamic> toJson() => {
@@ -53,6 +72,9 @@ class Household {
     'pets': {for (final e in pets.entries) e.key.name: e.value},
     'targetDays': targetDays,
     'country': country,
+    if (firewoodUnitChoice != null) 'firewoodUnit': firewoodUnitChoice!.name,
+    if (firewoodSpecies != WoodSpecies.beech)
+      'firewoodSpecies': firewoodSpecies.name,
   };
 
   /// Liest gespeicherte Daten tolerant: unbekannte Haustiere und
@@ -82,6 +104,13 @@ class Household {
       country: countryByCode(
         json['country'] is String ? json['country'] as String : 'de',
       ).code,
+      firewoodUnitChoice: _byName(WoodUnit.values, json['firewoodUnit']),
+      firewoodSpecies:
+          _byName(WoodSpecies.values, json['firewoodSpecies']) ??
+          WoodSpecies.beech,
     );
   }
 }
+
+T? _byName<T extends Enum>(List<T> values, Object? name) =>
+    values.where((v) => v.name == name).firstOrNull;

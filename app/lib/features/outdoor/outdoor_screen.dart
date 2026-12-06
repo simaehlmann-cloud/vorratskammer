@@ -95,6 +95,16 @@ class OutdoorSpotScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Text(text, style: theme.textTheme.titleLarge),
     );
+    final items = [
+      if (catalog != null && spot.catalogIds.isNotEmpty) ...[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(s.outdoorEdit, style: theme.textTheme.labelLarge),
+        ),
+        for (final id in spot.catalogIds)
+          if (catalog[id] case final item?) ItemRow(item: item),
+      ],
+    ];
     return Scaffold(
       appBar: AppBar(title: Text(spot.title.of(s))),
       body: ListView(
@@ -109,6 +119,8 @@ class OutdoorSpotScreen extends ConsumerWidget {
           if (spot.firewoodCalculator) ...[
             const SizedBox(height: 8),
             const FirewoodCalculator(),
+            // Vorrat gleich unter dem Rechner, der ihn übernehmen kann.
+            ...items,
           ],
           if (kind != null) ...[
             heading(s.outdoorRecipes),
@@ -126,14 +138,7 @@ class OutdoorSpotScreen extends ConsumerWidget {
                 child: GuideSectionView(section: section, s: s),
               ),
           ],
-          if (catalog != null && spot.catalogIds.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Text(s.outdoorEdit, style: theme.textTheme.labelLarge),
-            ),
-            for (final id in spot.catalogIds)
-              if (catalog[id] case final item?) ItemRow(item: item),
-          ],
+          if (!spot.firewoodCalculator) ...items,
         ],
       ),
     );

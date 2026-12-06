@@ -91,6 +91,28 @@ class CatalogItem {
 
   String get unitPlural => _unitPlural;
 
+  /// Gleicher Artikel mit anderer Einheit (Brennholz: vom Nutzer gewählt).
+  CatalogItem withUnit(String unit, String unitPlural) => CatalogItem(
+    id: id,
+    category: category,
+    name: name,
+    unit: unit,
+    unitPlural: unitPlural,
+    liters: liters,
+    kcal: kcal,
+    needsCooking: needsCooking,
+    role: role,
+    target: target,
+    isChecklist: isChecklist,
+    scenarios: scenarios,
+    isCustom: isCustom,
+    barcode: barcode,
+    cookingSet: cookingSet,
+    optional: optional,
+    note: note,
+    origin: origin,
+  );
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'category': category.name,
@@ -160,6 +182,10 @@ class Catalog {
   ]);
 
   final Map<String, CatalogItem> _byId;
+
+  /// Ersetzt einen Artikel gleicher ID (Reihenfolge bleibt).
+  Catalog replacing(CatalogItem item) =>
+      Catalog([for (final i in items) i.id == item.id ? item : i]);
 
   Iterable<CatalogItem> get items => _byId.values;
 

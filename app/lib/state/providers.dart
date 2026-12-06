@@ -261,8 +261,19 @@ final customItemsProvider =
 final catalogProvider = Provider<Catalog?>((ref) {
   final data = ref.watch(appDataProvider).value;
   if (data == null) return null;
-  return data.catalog.withCustom(ref.watch(customItemsProvider));
+  final catalog = data.catalog.withCustom(ref.watch(customItemsProvider));
+  // Brennholz zählt in der Einheit, die der Haushalt gewählt hat.
+  final wood = catalog[firewoodId];
+  if (wood == null) return catalog;
+  final unit = ref.watch(householdProvider.select((h) => h.firewoodUnit));
+  final s = ref.watch(stringsProvider);
+  return catalog.replacing(
+    wood.withUnit(s.woodUnitName(unit, 1), s.woodUnitName(unit, 2)),
+  );
 });
+
+/// Katalog-ID des Brennholz-Vorrats.
+const firewoodId = 'firewood';
 
 /// Bestand als Liste von Chargen. Wird über [persistenceProvider] lokal
 /// gespeichert.
@@ -363,6 +374,24 @@ class InventoryNotifier extends Notifier<List<Batch>> {
       mine.removeWhere((b) => b.quantity <= 0);
     }
     state = [...others, ...mine];
+  }
+
+  /// Rechnet alle Chargen eines Artikels um, z. B. beim Wechsel der
+  /// Brennholz-Einheit von Raummeter auf Kilogramm.
+  void convert(String itemId, double Function(double) change) {
+    state = [
+      for (final b in state)
+        if (b.itemId != itemId)
+          b
+        else if (change(b.quantity) > 0)
+          b.copyWith(quantity: change(b.quantity), updatedAt: _now()),
+    ];
+  }
+
+  /// Setzt die Gesamtmenge eines Artikels (Zu- oder Abgang wie [adjust]).
+  void setTotal(String itemId, double total) {
+    final have = quantityOf(state, itemId);
+    adjust(itemId, total - have);
   }
 
   void clear() => state = const [];
