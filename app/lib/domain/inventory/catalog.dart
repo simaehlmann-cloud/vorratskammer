@@ -31,6 +31,8 @@ class CatalogItem {
     this.optional = false,
     this.note,
     this.origin = ItemOrigin.authority,
+    this.step = 1,
+    this.unitShort,
   }) : _unitPlural = unitPlural ?? unit;
 
   final String id;
@@ -89,10 +91,22 @@ class CatalogItem {
 
   final ItemOrigin origin;
 
+  /// Schrittweite für Plus und Minus (z. B. 5 Liter, halbe Raummeter).
+  final double step;
+
+  /// Einheit kurz an der Zahl („l“, „× 20 l“, „rm“). `null` = Einheit als
+  /// Wort.
+  final String? unitShort;
+
   String get unitPlural => _unitPlural;
 
   /// Gleicher Artikel mit anderer Einheit (Brennholz: vom Nutzer gewählt).
-  CatalogItem withUnit(String unit, String unitPlural) => CatalogItem(
+  CatalogItem withUnit(
+    String unit,
+    String unitPlural, {
+    String? short,
+    double? step,
+  }) => CatalogItem(
     id: id,
     category: category,
     name: name,
@@ -111,6 +125,8 @@ class CatalogItem {
     optional: optional,
     note: note,
     origin: origin,
+    step: step ?? this.step,
+    unitShort: short,
   );
 
   Map<String, dynamic> toJson() => {

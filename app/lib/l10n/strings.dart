@@ -1217,6 +1217,18 @@ class S {
   };
   String get firewoodUnitPick =>
       _t('Einheit für Brennholz wählen', 'Choose the firewood unit');
+  String unitPick(String item) =>
+      _t('Einheit für $item wählen', 'Choose the unit for $item');
+  String unitConverted(String amount) =>
+      _t('Vorrat umgerechnet: $amount', 'Stock converted: $amount');
+  String phoneCharges(double n) => _t(
+    'reicht für ca. ${int_(n.floorToDouble())} Handy-Ladungen',
+    'about ${int_(n.floorToDouble())} phone charges',
+  );
+  String generatorHours(double h) => _t(
+    'reicht ca. ${int_(h.floorToDouble())} h im Aggregat',
+    'about ${int_(h.floorToDouble())} h in a generator',
+  );
   String firewoodConverted(String amount) =>
       _t('Vorrat umgerechnet: $amount', 'Stock converted: $amount');
   String firewoodReach(String species, double days) => days < 1
