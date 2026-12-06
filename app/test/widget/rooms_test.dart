@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -5,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vorratskammer/data/open_food_facts/off_client.dart';
 import 'package:vorratskammer/data/persistence/app_store.dart';
+import 'package:vorratskammer/features/handson/first_aid_screen.dart';
 import 'package:vorratskammer/l10n/strings.dart';
 import 'package:vorratskammer/main.dart';
 import 'package:vorratskammer/state/providers.dart';
@@ -453,6 +456,137 @@ void main() {
       await tester.tap(find.byType(BackButton).last);
       await tester.pumpAndSettle();
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Zum Ausprobieren: Feuer, Wasserfilter, Kompass, Erste Hilfe', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 12, 6, 12);
+    CprTrainer.now = () => now;
+    addTearDown(() => CprTrainer.now = DateTime.now);
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('door-outdoor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scene-car')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('car-drive')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('car-drive')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('forest-hands-on')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('forest-hands-on')));
+    await tester.pumpAndSettle();
+
+    Future<void> open(String id) async {
+      await tester.scrollUntilVisible(
+        find.byKey(ValueKey('hands-on-$id')),
+        200,
+      );
+      await tester.tap(find.byKey(ValueKey('hands-on-$id')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> stepThrough(String id) async {
+      while (find.byKey(ValueKey('$id-next')).evaluate().isNotEmpty) {
+        await tester.ensureVisible(find.byKey(ValueKey('$id-next')));
+        await tester.tap(find.byKey(ValueKey('$id-next')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byKey(ValueKey('$id-replay')), findsOneWidget);
+    }
+
+    Future<void> back() async {
+      await tester.tap(find.byType(BackButton).last);
+      await tester.pumpAndSettle();
+    }
+
+    // Feuer: alle drei Arten bis zum Anzünden.
+    await open('fire');
+    await stepThrough('fire');
+    expect(find.textContaining('Unten am Zunder anzünden'), findsOneWidget);
+    for (final lay in ['logCabin', 'upsideDown']) {
+      await tester.scrollUntilVisible(
+        find.byKey(ValueKey('fire-lay-$lay')),
+        -200,
+      );
+      await tester.tap(find.byKey(ValueKey('fire-lay-$lay')));
+      await tester.pumpAndSettle();
+      // Neue Art beginnt von vorn.
+      expect(find.byKey(const ValueKey('fire-step-0')), findsOneWidget);
+      await stepThrough('fire');
+    }
+    expect(find.textContaining('Ganz oben Zunder'), findsOneWidget);
+    await back();
+
+    // Wasserfilter: letzter Schritt ist Abkochen.
+    await open('water_filter');
+    await stepThrough('filter');
+    expect(find.textContaining('nicht keimfrei'), findsOneWidget);
+    await back();
+
+    // Kompass: Ring auf 90° drehen, dann einnorden.
+    await open('compass');
+    final dial = find.byKey(const ValueKey('compass-dial'));
+    await tester.ensureVisible(dial);
+    await tester.pumpAndSettle();
+    final box = tester.getRect(dial);
+    final c = box.center;
+    final r = box.width * 0.3;
+    Future<void> turn(double fromDeg, double toDeg) async {
+      Offset at(double d) {
+        final a = d * math.pi / 180;
+        return c + Offset(math.sin(a), -math.cos(a)) * r;
+      }
+
+      final g = await tester.startGesture(at(fromDeg));
+      final steps = ((toDeg - fromDeg).abs() / 5).ceil();
+      for (var i = 1; i <= steps; i++) {
+        await g.moveTo(at(fromDeg + (toDeg - fromDeg) * i / steps));
+        await tester.pump();
+      }
+      await g.up();
+      await tester.pumpAndSettle();
+    }
+
+    // Ring gegen den Uhrzeigersinn: 90° kommt nach oben.
+    await turn(90, 0);
+    expect(find.text('Marschzahl: 90° · Osten'), findsOneWidget);
+    expect(find.byKey(const ValueKey('compass-phase-align')), findsOneWidget);
+    // Jetzt sich selbst um 90° nach rechts drehen.
+    await turn(0, 90);
+    expect(find.byKey(const ValueKey('compass-phase-done')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('compass-next')));
+    await tester.tap(find.byKey(const ValueKey('compass-next')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Übung 2 von 3'), -200);
+    expect(find.text('Marschzahl: 0° · Norden'), findsOneWidget);
+    await back();
+
+    // Erste Hilfe: Takt-Trainer misst 110 pro Minute.
+    await open('first_aid');
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('cpr-press')),
+      300,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('cpr-press')));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 6; i++) {
+      await tester.tap(find.byKey(const ValueKey('cpr-press')));
+      await tester.pump(const Duration(milliseconds: 200));
+      now = now.add(const Duration(milliseconds: 545));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('6 Mal gedrückt'), findsOneWidget);
+    expect(find.textContaining('Genau richtig'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('call-place')),
+      300,
+    );
+    await tester.tap(find.byKey(const ValueKey('call-place')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Rettungspunkt'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
