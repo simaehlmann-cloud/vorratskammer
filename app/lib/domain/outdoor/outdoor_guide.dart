@@ -74,6 +74,7 @@ const outdoorSpots = <OutdoorSpot>[
     catalogIds: ['fire_extinguisher'],
     sections: [fireSafety, fireBuilding, fireKettle, fireDutchOven],
     recipeKind: RecipeKind.campfire,
+    handsOn: ['fire'],
     dutchOvenCalculator: true,
   ),
   OutdoorSpot(
