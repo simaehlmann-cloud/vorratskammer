@@ -183,7 +183,8 @@ class ProPurchaseController extends Notifier<ProPurchaseState> {
     state = const ProPurchaseState(busy: true);
     final started = await ref.read(proStoreProvider).buy();
     if (!started) {
-      state = ProPurchaseState(message: _s.proBuyUnavailable);
+      // Hat der Store schon einen Grund gemeldet, bleibt der stehen.
+      if (state.busy) state = ProPurchaseState(message: _s.proBuyUnavailable);
     } else if (state.busy) {
       // Ergebnis kommt über die Store-Ereignisse.
       state = const ProPurchaseState();
