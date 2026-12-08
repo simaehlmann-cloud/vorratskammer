@@ -661,8 +661,10 @@ class S {
         'scenario, reminders, PDF export and file sync stay free.',
   );
   String get priceLoading => _t('Preis wird geladen …', 'Loading price …');
-  String get notInStore =>
-      _t('Im Store noch nicht verfügbar', 'Not yet available in the store');
+  String get storeRetry => _t(
+    'Store nicht erreichbar – erneut versuchen',
+    'Store not reachable – try again',
+  );
   String unlockFor(String price) =>
       _t('Vollversion für $price freischalten', 'Unlock for $price');
   String get restorePurchase => _t('Kauf wiederherstellen', 'Restore purchase');

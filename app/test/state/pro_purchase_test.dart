@@ -76,6 +76,14 @@ void main() {
     expect(c.read(proProvider), isFalse);
   });
 
+  test('Store nennt den Grund: der bleibt stehen', () async {
+    final c = make(FakeProStore()..buyError = 'Produkt nicht verfügbar');
+    await c.read(proPurchaseProvider.notifier).buy();
+    final state = c.read(proPurchaseProvider);
+    expect(state.busy, isFalse);
+    expect(state.message, contains('Produkt nicht verfügbar'));
+  });
+
   test('Wiederherstellen mit und ohne früheren Kauf', () async {
     final store = FakeProStore();
     final c = make(store);

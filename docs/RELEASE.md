@@ -80,6 +80,12 @@ Profil ist neu**.
 
 *Actions → iOS / TestFlight → Run workflow* (Häkchen „hochladen“ an). Nach
 5–30 Minuten erscheint der Build in App Store Connect unter *TestFlight*.
+
+Das Häkchen „Pro ohne Kauf freischalten“ ist standardmäßig aus. So gebaut
+zeigt die App die Gratisversion mit Kaufblatt, wie Apple sie prüfen muss.
+Nur für eigene Tests anhaken und einen solchen Build nie zur Prüfung
+einreichen. Im Protokoll des Schritts „Signierte IPA bauen“ steht
+`--dart-define=PRO_UNLOCKED=false`, wenn der Build einreichbar ist.
 Interne Tester (bis 100, aus dem eigenen Team) können sofort testen; externe
 brauchen beim ersten Build eine kurze Beta-Prüfung durch Apple.
 

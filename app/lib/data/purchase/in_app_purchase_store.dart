@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'pro_store.dart';
@@ -37,10 +38,24 @@ class InAppPurchaseStore implements ProStore {
   @override
   Stream<ProStoreEvent> get events => _events.stream;
 
+  /// Obergrenze je Store-Anfrage. Ohne sie hängt das Kaufblatt bei
+  /// schlechtem Netz endlos auf „Preis wird geladen …“.
+  static const timeout = Duration(seconds: 15);
+
+  /// Lädt das Produkt. Ein Fehlschlag wird nicht gemerkt, der nächste
+  /// Aufruf fragt den Store erneut (Knopf „Erneut versuchen“).
   Future<ProductDetails?> _load() async {
     if (_product != null) return _product;
-    if (!supported || !await _iap.isAvailable()) return null;
-    final res = await _iap.queryProductDetails({ProStore.productId});
+    if (!supported) return null;
+    if (!await _iap.isAvailable().timeout(timeout)) return null;
+    final res = await _iap
+        .queryProductDetails({ProStore.productId})
+        .timeout(timeout);
+    if (res.error != null) {
+      debugPrint('Store: Produkt nicht geladen: ${res.error}');
+    } else if (res.notFoundIDs.isNotEmpty) {
+      debugPrint('Store: unbekannte Produkt-IDs ${res.notFoundIDs}');
+    }
     return _product = res.productDetails
         .where((p) => p.id == ProStore.productId)
         .firstOrNull;
@@ -57,13 +72,21 @@ class InAppPurchaseStore implements ProStore {
 
   @override
   Future<bool> buy() async {
+    final ProductDetails? p;
     try {
-      final p = await _load();
-      if (p == null) return false;
+      p = await _load();
+    } catch (_) {
+      return false;
+    }
+    if (p == null) return false;
+    try {
       return await _iap.buyNonConsumable(
         purchaseParam: PurchaseParam(productDetails: p),
       );
-    } catch (_) {
+    } catch (e) {
+      // StoreKit 2 meldet Kauffehler als Ausnahme. Den Grund zeigen statt
+      // still zu scheitern, damit niemand vor einem stummen Knopf steht.
+      _events.add(ProFailed(_reason(e)));
       return false;
     }
   }
@@ -86,6 +109,12 @@ class InAppPurchaseStore implements ProStore {
       _restoring = false;
     }
   }
+
+  static String _reason(Object e) => switch (e) {
+    PlatformException(:final message?) when message.isNotEmpty => message,
+    IAPError(:final message) when message.isNotEmpty => message,
+    _ => 'Store-Fehler',
+  };
 
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {

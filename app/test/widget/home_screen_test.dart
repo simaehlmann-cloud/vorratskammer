@@ -493,17 +493,42 @@ void main() {
     expect(find.text('Kauf wiederherstellen'), findsNothing);
   });
 
-  testWidgets('Pro: Produkt im Store noch nicht angelegt', (tester) async {
+  testWidgets('Pro: Store nicht erreichbar, erneut versuchen hilft', (
+    tester,
+  ) async {
+    final store = FakeProStore(
+      priceText: null,
+      result: const ProUnlocked(restored: false),
+    );
+    final c = await pumpApp(tester, pro: false, proStore: store);
+    await tester.tap(find.byTooltip('Mehr'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vollversion'));
+    await tester.pumpAndSettle();
+    // Nie ein grauer Knopf ohne Ausweg: App Review wertet das als 2.1.
+    final retry = find.widgetWithText(
+      FilledButton,
+      'Store nicht erreichbar – erneut versuchen',
+    );
+    expect(tester.widget<FilledButton>(retry).onPressed, isNotNull);
+    expect(store.priceCalls, 1);
+
+    store.priceText = '5,99 €';
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(store.priceCalls, 2);
+    await tester.tap(find.text('Vollversion für 5,99 € freischalten'));
+    await tester.pumpAndSettle();
+    expect(c.read(proProvider), isTrue);
+  });
+
+  testWidgets('Pro: Wiederherstellen ohne früheren Kauf', (tester) async {
     final store = FakeProStore(priceText: null);
     await pumpApp(tester, pro: false, proStore: store);
     await tester.tap(find.byTooltip('Mehr'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vollversion'));
     await tester.pumpAndSettle();
-    final buy = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Im Store noch nicht verfügbar'),
-    );
-    expect(buy.onPressed, isNull);
     await tester.tap(find.text('Kauf wiederherstellen'));
     await tester.pumpAndSettle();
     expect(store.restores, 1);
