@@ -1,3 +1,4 @@
+import '../../core/format.dart';
 import '../inventory/batch.dart';
 import '../inventory/catalog.dart';
 import '../../l10n/strings.dart';
@@ -64,11 +65,7 @@ List<PlannedReminder> planReminders({
     final bb = b.bestBefore;
     final item = catalog[b.itemId];
     if (bb == null || item == null || b.quantity <= 0) continue;
-    add(
-      at(bb.subtract(Duration(days: leadDays))),
-      ReminderKind.soon,
-      item.name,
-    );
+    add(at(addCalendarDays(bb, -leadDays)), ReminderKind.soon, item.name);
     add(at(bb), ReminderKind.expires, item.name);
   }
 
@@ -81,21 +78,29 @@ List<PlannedReminder> planReminders({
         s.reminderBody(e.value.toList()..sort()),
       ),
   ];
-  final checkup = _nextCheckup(now, hour);
-  entries.add((
-    checkup,
-    ReminderKind.checkup,
-    s.reminderCheckupTitle,
-    s.reminderCheckupBody,
-  ));
-
-  entries.sort((a, b) {
+  int byTime(
+    (DateTime, ReminderKind, String, String) a,
+    (DateTime, ReminderKind, String, String) b,
+  ) {
     final c = a.$1.compareTo(b.$1);
     return c != 0 ? c : a.$2.index.compareTo(b.$2.index);
-  });
+  }
+
+  // Ein Platz bleibt für den Vorrats-Check frei, sonst fiele er bei sehr
+  // vielen MHD-Terminen weg.
+  entries.sort(byTime);
+  if (entries.length > max - 1) entries.removeRange(max - 1, entries.length);
+  entries
+    ..add((
+      _nextCheckup(now, hour),
+      ReminderKind.checkup,
+      s.reminderCheckupTitle,
+      s.reminderCheckupBody,
+    ))
+    ..sort(byTime);
 
   return [
-    for (var i = 0; i < entries.length && i < max; i++)
+    for (var i = 0; i < entries.length; i++)
       PlannedReminder(
         id: i + 1,
         at: entries[i].$1,

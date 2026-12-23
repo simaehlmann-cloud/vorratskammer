@@ -714,6 +714,8 @@ void main() {
           )
           .first,
     );
+    await tester.ensureVisible(find.byKey(const ValueKey('call-place')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('call-place')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Rettungspunkt'), findsOneWidget);
@@ -1015,9 +1017,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('firewood-unit-kilogram')).last);
     await tester.pumpAndSettle();
     expect(c.read(householdProvider).firewoodUnit.name, 'kilogram');
-    expect(quantityOf(c.read(inventoryProvider), 'firewood'), 461);
-    expect(find.text('Vorrat umgerechnet: 461 kg'), findsOneWidget);
-    expect(find.text('461 kg', findRichText: true), findsOneWidget);
+    expect(
+      quantityOf(c.read(inventoryProvider), 'firewood'),
+      closeTo(460.9, 0.05),
+    );
+    expect(find.text('Vorrat umgerechnet: 460,9 kg'), findsOneWidget);
+    expect(find.text('460,9 kg', findRichText: true), findsOneWidget);
     // Gleiche Holzmenge, gleiche Reichweite.
     expect(find.textContaining('reicht ca. 29 Tage'), findsOneWidget);
     // Hinweis abwarten, er liegt über der Zeile.
@@ -1027,7 +1032,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(plus);
     await tester.pumpAndSettle();
-    expect(quantityOf(c.read(inventoryProvider), 'firewood'), 466);
+    expect(
+      quantityOf(c.read(inventoryProvider), 'firewood'),
+      closeTo(465.9, 0.05),
+    );
     expect(c.read(catalogProvider)!['firewood']!.unitFor(2), 'kg');
     expect(tester.takeException(), isNull);
   });

@@ -3,11 +3,16 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Die Kamera liest Barcodes, um eigene Vorratsartikel schneller anzulegen. Es werden keine Fotos gespeichert.</string>
+	<string>Die Kamera liest Barcodes, um eigene Vorratsartikel schneller anzulegen. Es werden keine Fotos gespeichert. / The camera reads barcodes to add your own items faster. No photos are saved.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Nur wenn du selbst eine Vorratsdatei zum Importieren auswählst. Die App liest keine Fotos.</string>
+	<string>Nur wenn du selbst eine Vorratsdatei zum Importieren auswählst. Die App liest keine Fotos. / Only if you choose a supplies file to import yourself. The app does not read photos.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>de</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

@@ -90,7 +90,7 @@ class Household {
   factory Household.fromJson(Map<String, dynamic> json) {
     int read(String k, int fallback, {int min = 0}) {
       final v = json[k];
-      return v is int && v >= min ? v : fallback;
+      return v is int && v >= min && v <= 1000 ? v : fallback;
     }
 
     final pets = <PetType, int>{};

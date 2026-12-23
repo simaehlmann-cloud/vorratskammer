@@ -43,7 +43,10 @@ class InventoryListView extends ConsumerWidget {
                   Text(
                     s.percent(result.coverageOf(c)),
                     style: theme.textTheme.labelLarge?.copyWith(
-                      color: AppColors.forRatio(result.coverageOf(c)),
+                      color: AppColors.asText(
+                        AppColors.forRatio(result.coverageOf(c)),
+                        theme.brightness,
+                      ),
                     ),
                   ),
                 ],

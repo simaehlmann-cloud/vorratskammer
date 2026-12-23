@@ -17,7 +17,7 @@ class InAppPurchaseStore implements ProStore {
     if (supported) {
       _sub = _iap.purchaseStream.listen(
         _onPurchases,
-        onError: (Object e) => _events.add(const ProFailed('Store-Fehler')),
+        onError: (Object e) => _events.add(const ProFailed()),
       );
     }
   }
@@ -104,7 +104,7 @@ class InAppPurchaseStore implements ProStore {
         _events.add(const ProNothingToRestore());
       }
     } catch (_) {
-      _events.add(const ProFailed('Wiederherstellen fehlgeschlagen'));
+      _events.add(const ProFailed());
     } finally {
       _restoring = false;
     }
@@ -113,7 +113,7 @@ class InAppPurchaseStore implements ProStore {
   static String _reason(Object e) => switch (e) {
     PlatformException(:final message?) when message.isNotEmpty => message,
     IAPError(:final message) when message.isNotEmpty => message,
-    _ => 'Store-Fehler',
+    _ => '',
   };
 
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
@@ -130,7 +130,7 @@ class InAppPurchaseStore implements ProStore {
         case PurchaseStatus.canceled:
           _events.add(const ProCanceled());
         case PurchaseStatus.error:
-          _events.add(ProFailed(p.error?.message ?? 'Kauf fehlgeschlagen'));
+          _events.add(ProFailed(p.error?.message ?? ''));
       }
       // Ohne Abschluss erstattet Google Play den Kauf nach drei Tagen.
       if (p.pendingCompletePurchase) {

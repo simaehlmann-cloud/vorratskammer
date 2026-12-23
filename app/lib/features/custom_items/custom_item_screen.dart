@@ -82,8 +82,8 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
     _barcode.text = e.barcode ?? '';
     _name.text = e.name;
     _unit.text = e.unit;
-    _liters.text = e.liters > 0 ? _s.qty(e.liters) : '';
-    _kcal.text = e.kcal > 0 ? _s.qty(e.kcal) : '';
+    _liters.text = e.liters > 0 ? _s.exact(e.liters) : '';
+    _kcal.text = e.kcal > 0 ? _s.exact(e.kcal) : '';
     _target.text = '${e.target ?? 1}';
     _needsCooking = e.needsCooking;
   }
@@ -138,13 +138,13 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
               (product.kcalPerUnit == null || product.kcalPerUnit! < 5);
           if (water) {
             _category = Category.water;
-            _liters.text = _s.qty(product.litersPerUnit!);
+            _liters.text = _s.exact(product.litersPerUnit!);
             _unit.text = _s.unitBottle;
           } else {
             _category = Category.food;
             _unit.text = _s.unitPack;
             if (product.kcalPerUnit != null) {
-              _kcal.text = _s.qty(product.kcalPerUnit!);
+              _kcal.text = '${product.kcalPerUnit!.round()}';
             }
           }
           _lookupNote = product.kcalPerUnit == null && !water
@@ -161,12 +161,18 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     final barcode = _barcode.text.trim();
-    final id =
+    final items = ref.read(customItemsProvider);
+    var id =
         _existing?.id ??
         customItemId(
           barcode: barcode.isEmpty ? null : barcode,
           now: DateTime.now(),
         );
+    // Die ID kann einem Artikel gehören, dessen Barcode inzwischen geändert
+    // wurde. Den nicht überschreiben.
+    if (_existing == null && items.any((i) => i.id == id)) {
+      id = customItemId(now: DateTime.now());
+    }
     final item = buildCustomItem(
       id: id,
       category: _category,
@@ -175,12 +181,12 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
       fallbackUnit: _s.defaultUnit,
       doneUnit: _s.isEn ? 'done' : 'erledigt',
       liters: parseDecimal(_liters.text) ?? 0,
-      kcal: parseDecimal(_kcal.text) ?? 0,
+      kcal: parseDecimal(_kcal.text, grouped: true) ?? 0,
       needsCooking: _needsCooking,
       target: int.tryParse(_target.text.trim()),
       barcode: barcode,
     );
-    final isNew = !ref.read(customItemsProvider).any((i) => i.id == id);
+    final isNew = !items.any((i) => i.id == id);
     ref.read(customItemsProvider.notifier).add(item);
     if (isNew && _initialQty > 0 && !item.isChecklist) {
       ref.read(inventoryProvider.notifier).addBatch(id, _initialQty.toDouble());
@@ -253,8 +259,14 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
                     ),
                     validator: (v) {
                       final code = v?.trim() ?? '';
-                      if (code.isEmpty || isValidGtin(code)) return null;
-                      return s.barcodeInvalid;
+                      if (code.isEmpty) return null;
+                      if (!isValidGtin(code)) return s.barcodeInvalid;
+                      final taken = ref
+                          .read(customItemsProvider)
+                          .any(
+                            (i) => i.barcode == code && i.id != _existing?.id,
+                          );
+                      return taken ? s.alreadyCreated : null;
                     },
                     onChanged: (_) => setState(() {}),
                     onFieldSubmitted: (_) => _lookup(),
@@ -307,6 +319,7 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
             const SizedBox(height: 16),
             DropdownButtonFormField<Category>(
               initialValue: _category,
+              isExpanded: true,
               key: ValueKey(_category),
               decoration: InputDecoration(labelText: s.area),
               items: [
@@ -359,7 +372,7 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
                   helperText: s.kcalHelper,
                 ),
                 validator: (v) {
-                  final x = parseDecimal(v ?? '');
+                  final x = parseDecimal(v ?? '', grouped: true);
                   if (x == null || x <= 0) return s.kcalMissing;
                   if (x > 50000) return s.kcalTooHigh;
                   return null;

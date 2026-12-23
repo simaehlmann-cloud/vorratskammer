@@ -176,7 +176,7 @@ class _WoodUnitPicker extends ConsumerWidget {
       WoodUnit.loose,
       WoodUnit.solid,
       WoodUnit.kilogram,
-      if (s.isEn) WoodUnit.cord,
+      if (s.isEn || unit == WoodUnit.cord) WoodUnit.cord,
     ];
     return Align(
       alignment: Alignment.centerLeft,
@@ -301,16 +301,13 @@ void changeFirewoodUnit(BuildContext context, WidgetRef ref, WoodUnit to) {
   final from = household.firewoodUnit;
   if (from == to) return;
   final species = household.firewoodSpecies;
-  final round = to.isMass ? 1.0 : 0.1;
   ref
       .read(inventoryProvider.notifier)
       .convert(
         firewoodId,
-        (q) =>
-            (convertWood(amount: q, from: from, to: to, species: species) /
-                    round)
-                .round() *
-            round,
+        (q) => cleanQuantity(
+          convertWood(amount: q, from: from, to: to, species: species),
+        ),
       );
   ref
       .read(householdProvider.notifier)

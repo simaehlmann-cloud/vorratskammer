@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
+import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../domain/calculation/supply_calculator.dart';
 import '../../domain/inventory/catalog.dart';
@@ -147,7 +148,7 @@ class CategoryDetail extends ConsumerWidget {
   }
 
   static String _progressText(S s, Category c, SupplyResult r) {
-    String days(double d) => d.isInfinite ? '–' : d.floor().toString();
+    String days(double d) => d.isInfinite ? '–' : '${wholeDays(d)}';
     return switch (c) {
       Category.water => s.waterProgress(
         days(r.waterDays),

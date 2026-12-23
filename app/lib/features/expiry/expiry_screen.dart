@@ -109,7 +109,12 @@ class ExpiryScreen extends ConsumerWidget {
                     trailing: Text(
                       s.expiryDays(e.daysLeft),
                       style: theme.textTheme.labelLarge?.copyWith(
-                        color: e.expired ? AppColors.bad : null,
+                        color: e.expired
+                            ? AppColors.asText(
+                                AppColors.bad,
+                                Theme.of(context).brightness,
+                              )
+                            : null,
                       ),
                     ),
                     onTap: () => showBatchEditor(context, e.item),

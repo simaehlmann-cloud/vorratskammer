@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/back_to_exit.dart';
 import '../../core/theme.dart';
+import 'storage_notice.dart';
 import '../../domain/inventory/catalog.dart';
 import '../pro/pro_sheet.dart';
 import '../../domain/calculation/supply_calculator.dart';
@@ -220,6 +221,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: LayoutBuilder(
                 builder: (context, box) {
                   const header = [
+                    StorageNotice(),
                     Padding(
                       padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
                       child: _SummaryCard(),
@@ -240,7 +242,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ];
                   // Niedrige Fenster (Handy quer): alles scrollt gemeinsam, der
                   // Raum füllt dann genau die Fensterhöhe und bleibt ganz sichtbar.
-                  if (_view == _View.room && box.maxHeight < _compactHeight) {
+                  // Ebenso bei sehr großer Schrift.
+                  final compact =
+                      box.maxHeight < _compactHeight || largeText(context);
+                  if (compact && _view == _View.list) {
+                    return NestedScrollView(
+                      headerSliverBuilder: (_, _) => const [
+                        SliverToBoxAdapter(child: Column(children: header)),
+                      ],
+                      body: const InventoryListView(),
+                    );
+                  }
+                  if (compact) {
                     return ListView(
                       padding: const EdgeInsets.only(bottom: 8),
                       children: [

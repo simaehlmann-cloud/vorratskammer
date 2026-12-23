@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme.dart';
 import '../../domain/handson/first_aid.dart';
 import '../common/health_notice.dart';
 import '../../domain/handson/hands_on.dart';
@@ -80,7 +81,7 @@ class FirstAidScreen extends ConsumerWidget {
                 // Wenig Höhe (kleines Handy, quer): eine Zeile, damit der
                 // Takt-Trainer weiter ohne Scrollen passt.
                 child: HealthNotice(
-                  compact: box.maxHeight < compactBelow,
+                  compact: box.maxHeight < compactBelow || largeText(context),
                   margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 ),
               ),
@@ -92,7 +93,7 @@ class FirstAidScreen extends ConsumerWidget {
                       top: false,
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
-                        child: CprTrainer(),
+                        child: ExerciseViewport(child: CprTrainer()),
                       ),
                     ),
                     ListView(
@@ -263,8 +264,8 @@ class _CprTrainerState extends ConsumerState<CprTrainer>
           ),
         ),
         const SizedBox(height: 12),
-        SizedBox(
-          height: 72,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 72),
           // Der Knopf leuchtet auf, wenn die Hände im Bild drücken: Dann
           // tippen.
           child: AnimatedBuilder(
@@ -298,8 +299,8 @@ class _CprTrainerState extends ConsumerState<CprTrainer>
           key: const ValueKey('cpr-count'),
           textAlign: TextAlign.center,
         ),
-        SizedBox(
-          height: 28,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 28),
           child: rate == null
               ? null
               : Text(

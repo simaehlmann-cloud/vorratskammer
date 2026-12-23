@@ -1,8 +1,8 @@
 import '../../l10n/bi.dart';
 
 // Erste Hilfe zum Üben: Herzdruckmassage im richtigen Takt, Notruf und
-// stabile Seitenlage. Grundlage: ERC-Leitlinien 2021 (100–120 pro Minute,
-// 5–6 cm tief), Kampagne „Prüfen. Rufen. Drücken.“ des German Resuscitation
+// stabile Seitenlage. Grundlage: ERC-Leitlinien 2025 (Notruf sofort, noch
+// vor der Atemkontrolle; 100–120 pro Minute, 5–6 cm tief), Kampagne „Prüfen. Rufen. Drücken.“ des German Resuscitation
 // Council, DRK. Ersetzt keinen Erste-Hilfe-Kurs.
 
 /// Zieltakt der Herzdruckmassage (pro Minute).
@@ -43,22 +43,26 @@ abstract final class FirstAidTexts {
   static const cprTitle = Bi('Prüfen, Rufen, Drücken', 'Check, call, compress');
   static const cprSteps = [
     Bi(
-      'Prüfen: Ansprechen, an den Schultern rütteln. Kopf überstrecken: '
-          'Atmet die Person normal? Höchstens 10 Sekunden.',
-      'Check: speak to them and shake their shoulders. Tilt the head back: '
-          'are they breathing normally? No more than 10 seconds.',
+      'Prüfen: Laut ansprechen, an den Schultern rütteln. Keine Reaktion? '
+          'Dann sofort den Notruf wählen.',
+      'Check: speak loudly and shake their shoulders. No response? Then call '
+          'the emergency number right away.',
     ),
     Bi(
-      'Rufen: 112 anrufen, Lautsprecher an. Wenn möglich jemanden einen '
-          'Defibrillator (AED) holen lassen.',
-      'Call: dial 112 (911 in the US) on speaker. If possible, send someone '
-          'for a defibrillator (AED).',
+      'Rufen: 112 anrufen, Lautsprecher an. Dabei Kopf überstrecken und '
+          'höchstens 10 Sekunden prüfen: Atmet die Person normal? '
+          'Schnappatmung ist keine normale Atmung. Wenn möglich jemanden '
+          'einen Defibrillator (AED) holen lassen.',
+      'Call: dial 112 (911 in the US) on speaker. Meanwhile tilt the head '
+          'back and check for no more than 10 seconds: are they breathing '
+          'normally? Gasping is not normal breathing. If possible, send '
+          'someone for a defibrillator (AED).',
     ),
     Bi(
-      'Drücken: Handballen auf die Mitte des Brustkorbs, Arme gestreckt, '
+      'Drücken, wenn sie nicht normal atmet: Handballen auf die Mitte des Brustkorbs, Arme gestreckt, '
           '5 bis 6 cm tief, 100 bis 120 Mal pro Minute. Nicht aufhören, bis '
           'Hilfe da ist.',
-      'Compress: heel of the hand on the centre of the chest, arms straight, '
+      'Compress if not breathing normally: heel of the hand on the centre of the chest, arms straight, '
           '5 to 6 cm (2 to 2.4 in) deep, 100 to 120 times a minute. Do not '
           'stop until help arrives.',
     ),
@@ -163,10 +167,10 @@ abstract final class FirstAidTexts {
     ),
   ];
   static const source = Bi(
-    'Quellen: European Resuscitation Council, Leitlinien 2021; German '
+    'Quellen: European Resuscitation Council, Leitlinien 2025; German '
         'Resuscitation Council, „Prüfen. Rufen. Drücken.“; Deutsches Rotes '
         'Kreuz.',
-    'Sources: European Resuscitation Council Guidelines 2021; American '
+    'Sources: European Resuscitation Council Guidelines 2025; American '
         'Heart Association, Hands-Only CPR; Red Cross.',
   );
 }

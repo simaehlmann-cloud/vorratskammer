@@ -5,6 +5,8 @@ import '../../core/format.dart';
 import '../../domain/household/household.dart';
 import '../../domain/inventory/batch.dart';
 import '../../domain/inventory/catalog.dart';
+import '../../domain/inventory/unit_options.dart';
+import '../../domain/outdoor/firewood.dart';
 
 /// Austauschdatei für den Familien-Sync (`.vorrat`): JSON mit Haushalt,
 /// Chargen und eigenen Artikeln. Gerätebezogenes (Pro-Kauf, Erinnerungen,
@@ -63,19 +65,13 @@ class VorratFile {
     final c = json['customItems'];
     return VorratFile(
       exportedAt:
-          DateTime.tryParse(json['exportedAt'] as String? ?? '')?.toLocal() ??
+          DateTime.tryParse('${json['exportedAt']}')?.toLocal() ??
           DateTime.fromMillisecondsSinceEpoch(0),
       household: h is Map<String, dynamic>
           ? Household.fromJson(h)
           : const Household(),
-      batches: [
-        if (b is List)
-          for (final x in b) ?Batch.tryFromJson(x),
-      ],
-      customItems: [
-        if (c is List)
-          for (final x in c) ?CatalogItem.tryFromJson(x),
-      ],
+      batches: Batch.listFromJson(b),
+      customItems: CatalogItem.customListFromJson(c),
     );
   }
 }
@@ -157,7 +153,8 @@ ImportResult applyImport({
 
   final byId = {for (final b in batches) b.id: b};
   var added = 0, updated = 0;
-  for (final b in incoming) {
+  for (final raw in incoming) {
+    final b = _inLocalUnit(raw, file.household, household);
     final old = byId[b.id];
     if (old == null) {
       added++;
@@ -174,6 +171,28 @@ ImportResult applyImport({
     added: added,
     updated: updated,
   );
+}
+
+/// Rechnet eine Charge in die Einheit dieses Geräts um. Zählt das andere
+/// Gerät in Kanistern und dieses in Litern, wären 2 Kanister sonst 2 Liter.
+Batch _inLocalUnit(Batch b, Household theirs, Household ours) {
+  if (b.itemId == firewoodId) {
+    if (theirs.firewoodUnit == ours.firewoodUnit) return b;
+    return b.copyWith(
+      quantity: cleanQuantity(
+        convertWood(
+          amount: b.quantity,
+          from: theirs.firewoodUnit,
+          to: ours.firewoodUnit,
+          species: theirs.firewoodSpecies,
+        ),
+      ),
+    );
+  }
+  final from = unitOptionFor(b.itemId, theirs.unitChoices[b.itemId]);
+  final to = unitOptionFor(b.itemId, ours.unitChoices[b.itemId]);
+  if (from == null || to == null || from.id == to.id) return b;
+  return b.copyWith(quantity: convertUnit(b.quantity, from, to));
 }
 
 /// Die Datei gewinnt, wenn sie jünger ist oder Zeitstempel fehlen (Daten

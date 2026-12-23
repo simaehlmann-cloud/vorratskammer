@@ -13,7 +13,19 @@ class AppColors {
     if (ratio >= 0.5) return warn;
     return bad;
   }
+
+  /// Dieselbe Farbe, gut lesbar als Schrift auf hellem bzw. dunklem Grund
+  /// (Kontrast mindestens 4,5 : 1). Gelb auf Weiß käme sonst nur auf 2 : 1.
+  static Color asText(Color color, Brightness brightness) =>
+      brightness == Brightness.dark
+      ? Color.lerp(color, Colors.white, 0.35)!
+      : Color.lerp(color, Colors.black, color == warn ? 0.45 : 0.2)!;
 }
+
+/// Sehr große Schrift (Bedienungshilfen)? Dann scrollen Seiten, die sonst
+/// ganz auf den Bildschirm passen, statt unten abgeschnitten zu werden.
+bool largeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(16) > 16 * 1.3;
 
 ThemeData buildTheme(Brightness brightness) {
   final scheme = ColorScheme.fromSeed(

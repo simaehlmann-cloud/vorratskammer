@@ -542,8 +542,9 @@ class _CookingTimerState extends State<_CookingTimer> {
         const SizedBox(height: 8),
         Row(
           children: [
-            Text(s.timerMinutes, style: theme.textTheme.labelLarge),
-            const Spacer(),
+            Expanded(
+              child: Text(s.timerMinutes, style: theme.textTheme.labelLarge),
+            ),
             IconButton(
               key: const ValueKey('do-min-less'),
               tooltip: '−5',
@@ -576,12 +577,16 @@ class _CookingTimerState extends State<_CookingTimer> {
                   strokeWidth: 10,
                   backgroundColor: scheme.surfaceContainerHighest,
                 ),
-                Center(
-                  child: Text(
-                    _clock(left),
-                    key: const ValueKey('do-clock'),
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _clock(left),
+                      key: const ValueKey('do-clock'),
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ),
