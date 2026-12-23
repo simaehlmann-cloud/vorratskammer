@@ -10,7 +10,10 @@ class FakeProStore implements ProStore {
   /// Ereignis, das `buy()` auslöst (null = Kauf startet nicht).
   ProStoreEvent? result;
   ProStoreEvent restoreResult = const ProNothingToRestore();
-  int buys = 0, restores = 0;
+
+  /// Fehler, den `buy()` meldet, bevor es `false` liefert (wie StoreKit 2).
+  String? buyError;
+  int buys = 0, restores = 0, priceCalls = 0;
   final _events = StreamController<ProStoreEvent>.broadcast(sync: true);
 
   void emit(ProStoreEvent e) => _events.add(e);
@@ -22,11 +25,18 @@ class FakeProStore implements ProStore {
   Stream<ProStoreEvent> get events => _events.stream;
 
   @override
-  Future<String?> price() async => priceText;
+  Future<String?> price() async {
+    priceCalls++;
+    return priceText;
+  }
 
   @override
   Future<bool> buy() async {
     buys++;
+    if (buyError case final e?) {
+      emit(ProFailed(e));
+      return false;
+    }
     final r = result;
     if (r == null) return false;
     emit(r);

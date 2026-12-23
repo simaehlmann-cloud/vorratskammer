@@ -41,7 +41,19 @@ class ProSheet extends ConsumerStatefulWidget {
 }
 
 class _ProSheetState extends ConsumerState<ProSheet> {
-  late final Future<String?> _price = ref.read(proStoreProvider).price();
+  late Future<String?> _price = _loadPrice();
+
+  Future<String?> _loadPrice() =>
+      ref.read(proStoreProvider).price().catchError((Object _) => null);
+
+  /// Preis kam nicht an (Netz, Sandbox-Anmeldung): nochmals fragen, statt
+  /// einen grauen Knopf ohne Ausweg zu zeigen.
+  void _retry() {
+    final next = _loadPrice();
+    setState(() {
+      _price = next;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,15 +114,19 @@ class _ProSheetState extends ConsumerState<ProSheet> {
                 return SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: purchase.busy || waiting || unavailable
+                    key: const Key('pro-buy'),
+                    onPressed: purchase.busy || waiting
                         ? null
+                        : unavailable
+                        ? _retry
                         : () => ref.read(proPurchaseProvider.notifier).buy(),
                     child: Text(
                       waiting
                           ? s.priceLoading
                           : unavailable
-                          ? s.notInStore
+                          ? s.storeRetry
                           : s.unlockFor(price!),
+                      textAlign: TextAlign.center,
                     ),
                   ),
                 );
