@@ -51,13 +51,16 @@ class S {
   /// Menge ohne überflüssige Nachkommastellen.
   String qty(double v) => formatQty(v, decimal: isEn ? '.' : ',');
 
+  /// Ungerundet, für Eingabefelder.
+  String exact(double v) => formatExact(v, decimal: isEn ? '.' : ',');
+
   String date(DateTime d) => isEn ? formatDateUs(d) : formatDate(d);
 
   static const litersPerGallon = 3.785411784;
 
   /// Wassermenge, aufgerundet: „22 l“ oder „5.9 gal“.
   String water(double liters) => imperial
-      ? '${qty((liters / litersPerGallon * 10).ceil() / 10)} gal'
+      ? '${qty((liters / litersPerGallon * 10 - epsilon).ceil() / 10)} gal'
       : '${int_(liters)} l';
 
   /// Wassermenge mit Nachkommastelle, für Bestände: „1,5 l“, „0.4 gal“.
@@ -313,9 +316,9 @@ class S {
   String disclaimer(String source, String asOf, {required bool unverified}) =>
       _t(
         'Richtwerte ohne Gewähr, orientiert an: $source (Stand $asOf).'
-            '${unverified ? ' Prototyp: einige Werte noch ungeprüft.' : ''}',
+            '${unverified ? ' Einige Werte sind Schätzungen.' : ''}',
         'Guide values without guarantee, based on: $source (as of $asOf).'
-            '${unverified ? ' Prototype: some values not yet verified.' : ''}',
+            '${unverified ? ' Some values are estimates.' : ''}',
       );
 
   // Szenario-Wirkung
@@ -443,12 +446,12 @@ class S {
       _t('${water(liters)} Wasser', '${water(liters)} of water');
   String gapWaterHint(double liters) => imperial
       ? _t(
-          'z. B. ${(liters / litersPerGallon).ceil()} Gallonen-Kanister',
-          'e.g. ${(liters / litersPerGallon).ceil()} one-gallon jugs',
+          'z. B. ${(liters / litersPerGallon - epsilon).ceil()} Gallonen-Kanister',
+          'e.g. ${(liters / litersPerGallon - epsilon).ceil()} one-gallon jugs',
         )
       : _t(
-          'z. B. ${(liters / 1.5).ceil()} Flaschen à 1,5 l',
-          'e.g. ${(liters / 1.5).ceil()} bottles of 1.5 l',
+          'z. B. ${(liters / 1.5 - epsilon).ceil()} Flaschen à 1,5 l',
+          'e.g. ${(liters / 1.5 - epsilon).ceil()} bottles of 1.5 l',
         );
   String get gapStoveTitle =>
       _t('Kochstelle für den Stromausfall', 'A way to cook in a power outage');
@@ -686,8 +689,14 @@ class S {
     'Payment pending. The full version unlocks as soon as the store '
         'confirms it.',
   );
-  String proFailed(String message) =>
-      _t('Das hat nicht geklappt: $message', 'That did not work: $message');
+
+  /// Leere [message]: Der Store hat keinen Grund genannt.
+  String proFailed(String message) => message.isEmpty
+      ? _t(
+          'Das hat nicht geklappt. Bitte später erneut versuchen.',
+          'That did not work. Please try again later.',
+        )
+      : _t('Das hat nicht geklappt: $message', 'That did not work: $message');
   String get proNothingToRestore => _t(
     'Kein früherer Kauf gefunden. Bist du mit demselben '
         'Store-Konto angemeldet?',
@@ -856,6 +865,24 @@ class S {
   String get invalidEan => _t(
     'Bitte eine gültige EAN (8 oder 13 Ziffern) eingeben.',
     'Please enter a valid barcode (8, 12 or 13 digits).',
+  );
+  String get saveFailed => _t(
+    'Deine letzte Änderung konnte nicht gespeichert werden. Vielleicht ist '
+        'der Gerätespeicher voll.',
+    'Your last change could not be saved. Your device storage may be full.',
+  );
+  String get saveRetry => _t('Erneut speichern', 'Save again');
+  String get restoredBackup => _t(
+    'Der letzte Stand war beschädigt. Du siehst die Sicherung vom vorigen '
+        'Start. Bitte prüfe deinen Vorrat.',
+    'Your latest data was damaged. You are seeing the backup from the '
+        'previous start. Please check your supplies.',
+  );
+  String get dataUnreadable => _t(
+    'Deine gespeicherten Daten waren beschädigt und ließen sich nicht lesen. '
+        'Hast du eine .vorrat-Datei, kannst du sie über „Mit Familie teilen“ laden.',
+    'Your saved data was damaged and could not be read. If you have a .vorrat '
+        'file, you can load it via “Share with family”.',
   );
   String get alreadyCreated => _t(
     'Diesen Artikel hast du schon angelegt.',

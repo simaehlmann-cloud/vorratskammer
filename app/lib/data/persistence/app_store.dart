@@ -7,6 +7,15 @@ import '../../domain/inventory/batch.dart';
 import '../../domain/inventory/catalog.dart';
 import '../../domain/settings/app_settings.dart';
 
+/// Was beim Laden schiefging, damit die Oberfläche es sagen kann.
+enum LoadProblem {
+  /// Der letzte Stand war unlesbar, die Sicherung vom vorigen Start gilt.
+  restoredBackup,
+
+  /// Weder Stand noch Sicherung waren lesbar.
+  unreadable,
+}
+
 /// Alles, was lokal gespeichert wird. Ein JSON-Dokument mit Schemaversion:
 /// für einen Haushalt (typisch unter 500 Chargen) robuster und einfacher
 /// als eine relationale Datenbank, und dasselbe Format dient später als
@@ -22,6 +31,7 @@ class PersistedState {
     this.language,
     this.challenges = const {},
     this.settings = const AppSettings(),
+    this.problem,
   });
 
   static const schemaVersion = 1;
@@ -49,6 +59,9 @@ class PersistedState {
 
   /// Farbschema, Vibration, Erfolgsmeldungen, Töne.
   final AppSettings settings;
+
+  /// Nur beim Start gesetzt, wird nicht gespeichert.
+  final LoadProblem? problem;
 
   Map<String, dynamic> toJson() => {
     'schema': schemaVersion,
@@ -78,14 +91,8 @@ class PersistedState {
       household: h is Map<String, dynamic>
           ? Household.fromJson(h)
           : const Household(),
-      batches: [
-        if (raw is List)
-          for (final b in raw) ?Batch.tryFromJson(b),
-      ],
-      customItems: [
-        if (custom is List)
-          for (final i in custom) ?CatalogItem.tryFromJson(i),
-      ],
+      batches: Batch.listFromJson(raw),
+      customItems: CatalogItem.customListFromJson(custom),
       challenges: {
         if (ticks is List)
           for (final t in ticks)
@@ -105,6 +112,7 @@ class PersistedState {
     String? language,
     Set<String>? challenges,
     AppSettings? settings,
+    LoadProblem? problem,
   }) => PersistedState(
     household: household ?? this.household,
     batches: batches ?? this.batches,
@@ -115,6 +123,7 @@ class PersistedState {
     language: language ?? this.language,
     challenges: challenges ?? this.challenges,
     settings: settings ?? this.settings,
+    problem: problem ?? this.problem,
   );
 }
 
@@ -122,22 +131,69 @@ class PersistedState {
 abstract interface class AppStore {
   Future<PersistedState> load();
   Future<void> save(PersistedState state);
+
+  /// Löscht Sicherungskopien, z. B. nach „App zurücksetzen“.
+  Future<void> deleteBackups();
 }
 
 /// Speichert lokal über SharedPreferences (iOS: NSUserDefaults,
 /// Android: SharedPreferences, Web: localStorage). Keine Cloud.
+///
+/// Bei jedem gelungenen Start wird der geladene Stand als Sicherung
+/// daneben abgelegt. Ist der Stand später unlesbar (abgebrochener
+/// Schreibvorgang, voller Speicher), gilt die Sicherung, und die unlesbaren
+/// Daten bleiben unter [brokenKey] erhalten, statt überschrieben zu werden.
 class SharedPrefsStore implements AppStore {
   SharedPrefsStore([SharedPreferencesAsync? prefs])
     : _prefs = prefs ?? SharedPreferencesAsync();
 
   static const key = 'vorratskammer.state';
+  static const backupKey = '$key.backup';
+  static const brokenKey = '$key.broken';
 
   final SharedPreferencesAsync _prefs;
 
   @override
   Future<PersistedState> load() async {
-    final raw = await _prefs.getString(key);
-    return decode(raw);
+    final raw = await _read(key);
+    final state = _tryDecode(raw);
+    if (state != null) {
+      if (state.onboarded) await _write(backupKey, raw!);
+      return state;
+    }
+    if (raw != null && raw.isNotEmpty) await _write(brokenKey, raw);
+    final backup = _tryDecode(await _read(backupKey));
+    if (backup != null) {
+      return backup.copyWith(problem: LoadProblem.restoredBackup);
+    }
+    // Ohne Daten und ohne Sicherung ist es schlicht der erste Start.
+    return raw == null || raw.isEmpty
+        ? const PersistedState()
+        : const PersistedState(problem: LoadProblem.unreadable);
+  }
+
+  /// Ein Lesefehler darf den Start nicht verhindern: `load` läuft vor
+  /// `runApp`, eine Ausnahme ließe den Bildschirm leer.
+  Future<String?> _read(String key) async {
+    try {
+      return await _prefs.getString(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Sicherungen sind Zugabe: Ist der Speicher voll, startet die App
+  /// trotzdem.
+  Future<void> _write(String key, String value) async {
+    try {
+      await _prefs.setString(key, value);
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteBackups() async {
+    await _prefs.remove(backupKey);
+    await _prefs.remove(brokenKey);
   }
 
   @override
@@ -146,14 +202,19 @@ class SharedPrefsStore implements AppStore {
 
   /// Fällt bei leeren oder beschädigten Daten auf einen frischen Zustand
   /// zurück, statt die App beim Start abstürzen zu lassen.
-  static PersistedState decode(String? raw) {
-    if (raw == null || raw.isEmpty) return const PersistedState();
+  static PersistedState decode(String? raw) =>
+      _tryDecode(raw) ?? const PersistedState();
+
+  /// `null`, wenn nichts da oder das Dokument unlesbar ist.
+  static PersistedState? _tryDecode(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
     try {
       final json = jsonDecode(raw);
-      if (json is! Map<String, dynamic>) return const PersistedState();
-      return PersistedState.fromJson(json);
-    } on FormatException {
-      return const PersistedState();
+      return json is Map<String, dynamic>
+          ? PersistedState.fromJson(json)
+          : null;
+    } catch (_) {
+      return null;
     }
   }
 }
@@ -172,6 +233,9 @@ class InMemoryStore implements AppStore {
     state = s;
     saves++;
   }
+
+  @override
+  Future<void> deleteBackups() async {}
 }
 
 /// Nur für Tests: dieselbe Kodierung wie [SharedPrefsStore.save].

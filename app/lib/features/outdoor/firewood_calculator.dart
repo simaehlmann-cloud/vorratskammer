@@ -301,7 +301,7 @@ class _ResultRow extends StatelessWidget {
         children: [
           Expanded(child: Text(label)),
           const SizedBox(width: 12),
-          Text(value, style: style),
+          Flexible(child: Text(value, style: style)),
         ],
       ),
     );

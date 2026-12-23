@@ -1,3 +1,4 @@
+import '../../core/format.dart';
 import 'batch.dart';
 import 'catalog.dart';
 
@@ -26,7 +27,6 @@ List<ExpiringBatch> expiringBatches({
   required Catalog catalog,
   required DateTime today,
 }) {
-  final day = DateTime(today.year, today.month, today.day);
   final list = <ExpiringBatch>[
     for (final b in batches)
       if (b.bestBefore case final bb?)
@@ -35,11 +35,7 @@ List<ExpiringBatch> expiringBatches({
             ExpiringBatch(
               item: item,
               batch: b,
-              daysLeft: DateTime(
-                bb.year,
-                bb.month,
-                bb.day,
-              ).difference(day).inDays,
+              daysLeft: calendarDaysBetween(today, bb),
             ),
   ];
   list.sort((a, b) {

@@ -180,6 +180,8 @@ class _Cabinet extends StatelessWidget {
                       child: GestureDetector(
                         key: const Key('cabinet-doors'),
                         onTap: onClosedTap,
+                        // Für Screenreader gibt es den Knopf darunter.
+                        excludeFromSemantics: true,
                         child: Stack(
                           children: [
                             Positioned(

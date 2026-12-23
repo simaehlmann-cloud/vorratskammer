@@ -34,7 +34,17 @@ class LocalNotificationsScheduler implements ReminderScheduler {
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
 
-  Future<void> _init() => _ready ??= () async {
+  /// Einmal je Start; nach einem Fehler beim nächsten Aufruf erneut.
+  Future<void> _init() async {
+    try {
+      await (_ready ??= _setUp());
+    } catch (_) {
+      _ready = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _setUp() async {
     tzdata.initializeTimeZones();
     try {
       final info = await FlutterTimezone.getLocalTimezone();
@@ -52,7 +62,7 @@ class LocalNotificationsScheduler implements ReminderScheduler {
         ),
       ),
     );
-  }();
+  }
 
   @override
   Future<bool> requestPermission() async {

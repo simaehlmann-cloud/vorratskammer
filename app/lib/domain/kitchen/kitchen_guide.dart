@@ -120,11 +120,12 @@ const kitchenSafety = GuideSection(
           'Wer unsicher ist, friert solche Lebensmittel lieber ein.',
       'Beans, peas, corn, mushrooms, most other vegetables, meat and fish '
           'are low in acid and therefore risky. A household pot reaches '
-          '100 °C (212 °F) at most. For these foods, the German Federal '
-          'Institute for Risk Assessment (BfR) recommends pressure canning at '
-          '121 °C (250 °F) or, if that is not possible, heating them to '
-          '100 °C twice, one to two days apart. If in doubt, freeze them '
-          'instead.',
+          '100 °C (212 °F) at most. The US health agency CDC names pressure '
+          'canning as the only recommended method for these foods. The German '
+          'Federal Institute for Risk Assessment (BfR) recommends 121 °C '
+          '(250 °F) under pressure too, and heating to 100 °C twice, one to '
+          'two days apart, only if that is not possible. If in doubt, freeze '
+          'them instead.',
     ),
     Bi(
       'Das Gift sieht, riecht und schmeckt man nicht. Gläser mit gelöstem '
@@ -134,8 +135,9 @@ const kitchenSafety = GuideSection(
           'heiß erhitzen: Das zerstört das Gift.',
       'You can’t see, smell or taste the toxin. So don’t taste jars with a '
           'loose or bulging lid, rising bubbles, foam or cloudiness; throw '
-          'them away. Heat home-canned low-acid vegetables until boiling hot '
-          'throughout before eating: this destroys the toxin.',
+          'them away. Boil home-canned low-acid foods for 10 minutes before '
+          'eating (add 1 minute per 1,000 ft of altitude): this destroys the '
+          'toxin.',
     ),
     Bi(
       'Kräuter, Knoblauch oder Gemüse in Öl sind keine Methode zum '
@@ -162,7 +164,7 @@ const kitchenSafety = GuideSection(
         '– selbstgemacht“.',
     'Source: German Federal Institute for Risk Assessment (BfR), “Rare but '
         'avoidable: questions and answers about botulism” and “DIY '
-        'preservation”.',
+        'preservation”; CDC, “Home-Canned Foods”.',
   ),
 );
 

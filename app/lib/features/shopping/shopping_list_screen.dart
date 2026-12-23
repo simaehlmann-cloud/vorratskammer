@@ -152,7 +152,12 @@ class ShoppingListScreen extends ConsumerWidget {
                           color: theme.colorScheme.primary,
                         ),
                         const SizedBox(width: 8),
-                        Text(s.category(c), style: theme.textTheme.titleSmall),
+                        Expanded(
+                          child: Text(
+                            s.category(c),
+                            style: theme.textTheme.titleSmall,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -194,6 +199,7 @@ class _ShoppingRow extends ConsumerWidget {
       key: ValueKey('shopping-$checkKey'),
       leading: Checkbox(
         value: checked,
+        semanticLabel: title,
         onChanged: (_) =>
             ref.read(shoppingCheckedProvider.notifier).toggle(checkKey),
       ),

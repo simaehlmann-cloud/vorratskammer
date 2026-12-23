@@ -214,7 +214,9 @@ LegalDocument _privacyDe() {
         ],
         trailing: [
           'Die Daten liegen im geschützten Speicher der App (im Browser: im '
-              'lokalen Speicher der Website). Sie werden nicht übertragen. '
+              'lokalen Speicher der Website). Daneben legt die App dort eine '
+              'Sicherungskopie vom letzten Start ab, falls der aktuelle Stand '
+              'beschädigt wird. Nichts davon wird übertragen. '
               'Beim Deinstallieren der App bzw. beim Löschen der Websitedaten '
               'werden sie vollständig entfernt. Einzelne Einträge können Sie '
               'in der App löschen, den gesamten Vorrat über „Vorrat leeren“ und '
@@ -367,7 +369,9 @@ LegalDocument _privacyEn() {
         ],
         trailing: [
           'The data is kept in the app’s protected storage (in a browser: '
-              'the website’s local storage). It is not transmitted. '
+              'the website’s local storage). Next to it, the app keeps a '
+              'backup copy from the last start in case the current data gets '
+              'damaged. None of it is transmitted. '
               'Uninstalling the app or clearing the website data removes it '
               'completely. You can delete single entries in the app, or the '
               'whole supply via “Clear supplies” and everything via Settings → '

@@ -152,10 +152,27 @@ class CatalogItem {
 
   /// `null`, wenn der Eintrag beschädigt ist (nur für gespeicherte eigene
   /// Artikel relevant; der mitgelieferte Katalog wird im Test geprüft).
+  /// Liest eigene Artikel aus Speicher oder Datei. Beschädigte fallen weg,
+  /// bei doppelter ID gilt der letzte, und alle gelten als eigene Artikel,
+  /// damit sie sich bearbeiten und löschen lassen.
+  static List<CatalogItem> customListFromJson(Object? json) => {
+    if (json is List)
+      for (final i
+          in json
+              .map(
+                (x) => x is Map<String, dynamic> ? {...x, 'custom': true} : x,
+              )
+              .map(tryFromJson)
+              .nonNulls)
+        i.id: i,
+  }.values.toList();
+
   static CatalogItem? tryFromJson(Object? json) {
     if (json is! Map<String, dynamic>) return null;
     try {
-      return CatalogItem.fromJson(json);
+      final item = CatalogItem.fromJson(json);
+      bool ok(double v) => v >= 0 && v <= 1e6;
+      return ok(item.liters) && ok(item.kcal) ? item : null;
     } catch (_) {
       return null;
     }

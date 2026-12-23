@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/back_to_exit.dart';
+import '../home/storage_notice.dart';
 import '../household/household_sheet.dart';
 import '../settings/language_flag.dart';
 import '../../state/providers.dart';
@@ -25,6 +26,7 @@ class OnboardingScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
                 children: [
+                  const StorageNotice(),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

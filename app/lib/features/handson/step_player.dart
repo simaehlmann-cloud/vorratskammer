@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme.dart';
 import '../../domain/handson/hands_on.dart';
 import '../../l10n/bi.dart';
 import '../../state/providers.dart';
@@ -227,23 +228,40 @@ class ExercisePicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Expanded(
-      child: Center(
-        child: AspectRatio(
-          aspectRatio: aspectRatio,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: ColoredBox(
-              color:
-                  background ??
-                  (dark ? const Color(0xFF2A2C28) : const Color(0xFFF4F1EA)),
-              child: child,
-            ),
+    final picture = Center(
+      child: AspectRatio(
+        aspectRatio: aspectRatio,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: ColoredBox(
+            color:
+                background ??
+                (dark ? const Color(0xFF2A2C28) : const Color(0xFFF4F1EA)),
+            child: child,
           ),
         ),
       ),
     );
+    if (!largeText(context)) return Expanded(child: picture);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+      ),
+      child: picture,
+    );
   }
+}
+
+/// Lässt eine Übung bei sehr großer Schrift scrollen. Sonst füllt sie
+/// genau den Platz.
+class ExerciseViewport extends StatelessWidget {
+  const ExerciseViewport({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      largeText(context) ? SingleChildScrollView(child: child) : child;
 }
 
 /// Rahmen für eine Übung im Vollbild: oben optional eine Auswahl, darunter
@@ -291,12 +309,14 @@ class ExerciseScaffold extends ConsumerWidget {
         child: Padding(
           key: bodyKey,
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (top != null) ...[top!, const SizedBox(height: 8)],
-              Expanded(child: child),
-            ],
+          child: ExerciseViewport(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (top != null) ...[top!, const SizedBox(height: 8)],
+                if (largeText(context)) child else Expanded(child: child),
+              ],
+            ),
           ),
         ),
       ),

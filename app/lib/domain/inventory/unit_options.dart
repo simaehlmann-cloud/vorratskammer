@@ -112,13 +112,14 @@ UnitOption? unitOptionFor(String itemId, String? choice) {
   return options.where((o) => o.id == choice).firstOrNull ?? options.first;
 }
 
-/// Rechnet eine Menge von einer Einheit in eine andere um. Grundeinheiten
-/// (Liter, kg, Wh) auf ganze Zahlen, Behälter auf Zehntel.
-double convertUnit(double quantity, UnitOption from, UnitOption to) {
-  final raw = quantity * from.factor / to.factor;
-  final round = to.factor == 1 && to.step >= 1 ? 1.0 : 0.1;
-  return (raw / round).round() * round;
-}
+/// Rechnet eine Menge von einer Einheit in eine andere um. Gerundet wird
+/// nur das Rechenrauschen: 5 Liter → 0,25 Kanister → wieder 5 Liter.
+double convertUnit(double quantity, UnitOption from, UnitOption to) =>
+    cleanQuantity(quantity * from.factor / to.factor);
+
+/// Entfernt Rechenrauschen (0,30000000000000004 → 0,3), ohne kleine Mengen
+/// auf 0 zu runden.
+double cleanQuantity(double v) => double.parse(v.toStringAsFixed(12));
 
 /// Energie, die eine Powerstation an ein Handy abgibt: rund 15 Wh je
 /// Vollladung (Akku 12–19 Wh plus Wandlungsverluste).

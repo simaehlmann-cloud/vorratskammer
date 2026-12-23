@@ -240,19 +240,19 @@ const fireDutchOven = GuideSection(
       'Faustregel: Doppelter Durchmesser in Zoll ergibt die Zahl der '
           'Briketts für etwa 180 °C. Ein 12-Zoll-Topf (ca. 30 cm) braucht '
           'also 24 Briketts. Jedes Brikett mehr oder weniger ändert die '
-          'Temperatur um ungefähr 10 °C.',
+          'Temperatur um ungefähr 7 °C.',
       'Rule of thumb: twice the diameter in inches gives the number of '
           'briquettes for about 350 °F (180 °C). A 12-inch pot therefore needs '
           '24. Each briquette more or less changes the temperature by roughly '
-          '20 °F (10 °C).',
+          '12 °F (7 °C).',
     ),
     Bi(
       'Verteilen nach Gericht: Backen ein Drittel unten, zwei Drittel '
-          'oben. Schmoren und Kochen zwei Drittel unten, ein Drittel oben. '
+          'oben. Schmoren und Kochen drei Viertel unten, ein Viertel oben. '
           'Braten mit offenem Deckel, alles unten. Bei Wind und Kälte braucht '
           'es mehr Glut.',
       'Spread them by dish: baking one third below, two thirds on top. '
-          'Stewing and boiling two thirds below, one third on top. Frying '
+          'Stewing and boiling three quarters below, one quarter on top. Frying '
           'with the lid off, all below. Wind and cold need more coals.',
     ),
     Bi(

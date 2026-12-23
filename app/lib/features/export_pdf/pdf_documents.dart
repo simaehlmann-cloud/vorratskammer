@@ -24,6 +24,7 @@ class PdfDocuments {
     required this.result,
     required this.today,
     this.strings = S.de,
+    this.fonts,
   });
 
   final CountryStandard standard;
@@ -33,13 +34,21 @@ class PdfDocuments {
   final DateTime today;
   final S strings;
 
+  /// Schrift mit allen europäischen Zeichen, siehe `loadPdfFonts`.
+  final pw.ThemeData? fonts;
+
   S get _s => strings;
+
+  /// Standard des Pakets sind 20 Seiten, das reicht ab rund 700 Chargen
+  /// nicht mehr.
+  static const _maxPages = 1000;
 
   /// Einkaufs- und Lückenliste zum Abhaken.
   Future<Uint8List> shoppingList(List<Gap> gaps) {
     final doc = _doc(_s.shoppingList);
     doc.addPage(
       pw.MultiPage(
+        maxPages: _maxPages,
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(40),
         header: (_) => _header(_s.shoppingListTitle),
@@ -108,6 +117,7 @@ class PdfDocuments {
 
     doc.addPage(
       pw.MultiPage(
+        maxPages: _maxPages,
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(40),
         header: (_) => _header(_s.inventoryListTitle),
@@ -145,6 +155,7 @@ class PdfDocuments {
   }
 
   pw.Document _doc(String title) => pw.Document(
+    theme: fonts,
     title: '$title – Vorratskammer',
     author: 'Vorratskammer',
     creator: 'Vorratskammer – Notvorrat einfach planen',

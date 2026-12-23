@@ -66,6 +66,9 @@ enum WoodUnit {
   double get step => isMass ? 5 : 0.5;
 }
 
+/// Katalog-ID des Brennholz-Vorrats.
+const firewoodId = 'firewood';
+
 /// Feuchte, mit der ein Vorrat gerechnet wird, solange nichts gemessen
 /// ist: gut getrocknetes Scheitholz.
 const stockMoisture = 0.18;

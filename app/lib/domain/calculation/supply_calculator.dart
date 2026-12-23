@@ -1,3 +1,4 @@
+import '../../core/format.dart';
 import '../household/household.dart';
 import '../inventory/batch.dart';
 import '../inventory/catalog.dart';
@@ -48,7 +49,7 @@ class SupplyResult {
   int get daysCovered {
     final d = waterDays < foodDays ? waterDays : foodDays;
     if (d.isInfinite) return targetDays;
-    return d.floor();
+    return wholeDays(d);
   }
 
   Bottleneck get bottleneck {
@@ -70,10 +71,12 @@ class SupplyResult {
   };
 
   static double _missing(double need, double have) =>
-      need > have ? need - have : 0;
+      need - have > epsilon ? need - have : 0;
 
   static double _ratio(double have, int need) =>
-      have.isInfinite ? 1 : (have / need).clamp(0, 1).toDouble();
+      have.isInfinite || have + epsilon >= need
+      ? 1
+      : (have / need).clamp(0, 1).toDouble();
 }
 
 /// Ausstattung eines Bereichs. Jeder Artikel zählt gleich viel, egal ob

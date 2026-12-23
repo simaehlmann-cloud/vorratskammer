@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/standards/country_standard.dart';
+import '../../domain/outdoor/firewood.dart' show firewoodId;
 import '../../domain/standards/countries.dart';
 import '../../state/providers.dart';
 
@@ -66,11 +67,21 @@ class HouseholdForm extends ConsumerWidget {
                 label: Text(s.countryName(c.code)),
                 selected: h.country == c.code,
                 // Neues Land: Empfehlung des Landes als Dauer übernehmen.
-                onSelected: (_) => notifier.update(
-                  (x) => x.country == c.code
-                      ? x
-                      : x.copyWith(country: c.code, targetDays: c.defaultDays),
-                ),
+                onSelected: (_) {
+                  // Vorhandenes Brennholz behält seine Einheit, sonst
+                  // würden aus 3 Raummetern stillschweigend 3 Cord.
+                  final hasWood =
+                      quantityOf(ref.read(inventoryProvider), firewoodId) > 0;
+                  notifier.update(
+                    (x) => x.country == c.code
+                        ? x
+                        : x.copyWith(
+                            country: c.code,
+                            targetDays: c.defaultDays,
+                            firewoodUnit: hasWood ? x.firewoodUnit : null,
+                          ),
+                  );
+                },
               ),
           ],
         ),

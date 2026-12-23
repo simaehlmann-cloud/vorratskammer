@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme.dart';
 import '../../domain/handson/hands_on.dart';
 import '../../domain/handson/trap_principles.dart';
 import '../../l10n/bi.dart';
@@ -61,6 +62,40 @@ class _TrapScreenState extends ConsumerState<TrapScreen>
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final dark = theme.brightness == Brightness.dark;
+    final text = Container(
+      key: ValueKey('trap-text-${_p.name}'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _p.how.of(s),
+            style: TextStyle(color: scheme.onSecondaryContainer),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.block, size: 18, color: scheme.error),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  _p.law.of(s),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
     return ExerciseScaffold(
       title: handsOnById('traps').title.of(s),
       bodyKey: const ValueKey('traps'),
@@ -175,45 +210,12 @@ class _TrapScreenState extends ConsumerState<TrapScreen>
           ),
           const SizedBox(height: 12),
           // Auf sehr kleinen Bildschirmen teilen sich Bild und Text den
-          // Platz; der Text rollt dann innerhalb seines Kastens.
-          Flexible(
-            child: SingleChildScrollView(
-              child: Container(
-                key: ValueKey('trap-text-${_p.name}'),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: scheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _p.how.of(s),
-                      style: TextStyle(color: scheme.onSecondaryContainer),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.block, size: 18, color: scheme.error),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            _p.law.of(s),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.error,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          // Platz; der Text rollt dann innerhalb seines Kastens. Bei sehr
+          // großer Schrift rollt schon die ganze Seite.
+          if (largeText(context))
+            text
+          else
+            Flexible(child: SingleChildScrollView(child: text)),
         ],
       ),
     );

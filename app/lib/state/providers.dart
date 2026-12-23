@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/format.dart';
 import '../data/app_data.dart';
 import '../data/open_food_facts/off_client.dart';
 import '../data/persistence/app_store.dart';
@@ -17,6 +18,7 @@ import '../domain/household/household.dart';
 import '../domain/inventory/batch.dart';
 import '../domain/inventory/catalog.dart';
 import '../domain/inventory/unit_options.dart';
+import '../domain/outdoor/firewood.dart' show firewoodId;
 import '../domain/reminders/reminder_planner.dart';
 import '../domain/scenarios/scenario.dart';
 import '../domain/settings/app_settings.dart';
@@ -70,8 +72,9 @@ final countryProvider = Provider<String>(
   (ref) => ref.watch(householdProvider.select((h) => h.country)),
 );
 
-/// Heutiges Datum. In Tests per Override fixierbar.
-final todayProvider = Provider<DateTime>((ref) => DateTime.now());
+/// Heutiges Datum. Der Wert gilt, bis `DayWatcher` ihn bei einem neuen Tag
+/// auffrischt. In Tests per Override fixierbar.
+final todayProvider = Provider<DateTime>((ref) => ref.watch(clockProvider)());
 
 /// Lokaler Speicher. `main()` setzt den echten Speicher ein, Tests nutzen
 /// den In-Memory-Speicher.
@@ -301,9 +304,6 @@ final catalogProvider = Provider<Catalog?>((ref) {
   return catalog;
 });
 
-/// Katalog-ID des Brennholz-Vorrats.
-const firewoodId = 'firewood';
-
 /// Bestand als Liste von Chargen. Wird über [persistenceProvider] lokal
 /// gespeichert.
 class InventoryNotifier extends Notifier<List<Batch>> {
@@ -381,7 +381,7 @@ class InventoryNotifier extends Notifier<List<Batch>> {
         );
       } else {
         mine[i] = mine[i].copyWith(
-          quantity: mine[i].quantity + delta,
+          quantity: cleanQuantity(mine[i].quantity + delta),
           updatedAt: _now(),
         );
       }
@@ -394,7 +394,7 @@ class InventoryNotifier extends Notifier<List<Batch>> {
             : mine[i].quantity;
         if (take > 0) {
           mine[i] = mine[i].copyWith(
-            quantity: mine[i].quantity - take,
+            quantity: cleanQuantity(mine[i].quantity - take),
             updatedAt: _now(),
           );
         }
@@ -434,7 +434,7 @@ class InventoryNotifier extends Notifier<List<Batch>> {
       quantity: q,
       bestBefore: daysToExpiry == null
           ? null
-          : today.add(Duration(days: daysToExpiry)),
+          : addCalendarDays(today, daysToExpiry),
       updatedAt: _now(),
     );
     state = [
@@ -473,6 +473,7 @@ final inventoryProvider = NotifierProvider<InventoryNotifier, List<Batch>>(
 final persistenceProvider = Provider<void>((ref) {
   final store = ref.watch(appStoreProvider);
   var queue = Future<void>.value();
+  final failed = ref.read(saveFailedProvider.notifier);
 
   void save() {
     final snapshot = PersistedState(
@@ -486,9 +487,17 @@ final persistenceProvider = Provider<void>((ref) {
       challenges: ref.read(challengesProvider),
       settings: ref.read(settingsProvider),
     );
-    queue = queue.then((_) => store.save(snapshot)).catchError((Object _) {
-      // Speichern ist best effort; der nächste Änderungsvorgang versucht
-      // es erneut. Ein Fehler darf die Bedienung nicht blockieren.
+    queue = queue.then((_) async {
+      var ok = true;
+      try {
+        await store.save(snapshot);
+      } catch (_) {
+        // Ein Fehler darf die Bedienung nicht blockieren. Der Hinweis auf
+        // der Startseite bietet an, es erneut zu versuchen; die nächste
+        // Änderung und die Rückkehr in die App tun es von selbst.
+        ok = false;
+      }
+      if (ref.mounted) failed._set(!ok);
     });
   }
 
@@ -501,7 +510,48 @@ final persistenceProvider = Provider<void>((ref) {
   ref.listen(languageSettingProvider, (_, _) => save());
   ref.listen(challengesProvider, (_, _) => save());
   ref.listen(settingsProvider, (_, _) => save());
+  ref.listen(saveRetryProvider, (_, _) => save());
 });
+
+/// `true`, wenn der letzte Stand nicht gespeichert werden konnte (z. B.
+/// Gerätespeicher voll).
+class SaveFailedNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void _set(bool value) => state = value;
+
+  /// Speichert den aktuellen Stand noch einmal.
+  void retry() => ref.read(saveRetryProvider.notifier)._bump();
+}
+
+final saveFailedProvider = NotifierProvider<SaveFailedNotifier, bool>(
+  SaveFailedNotifier.new,
+);
+
+/// Zählt die Bitten um erneutes Speichern.
+class SaveRetryNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void _bump() => state++;
+}
+
+final saveRetryProvider = NotifierProvider<SaveRetryNotifier, int>(
+  SaveRetryNotifier.new,
+);
+
+/// Problem beim Laden des letzten Stands, bis der Nutzer es bestätigt.
+class LoadProblemNotifier extends Notifier<LoadProblem?> {
+  @override
+  LoadProblem? build() => ref.read(initialStateProvider).problem;
+
+  void dismiss() => state = null;
+}
+
+final loadProblemProvider = NotifierProvider<LoadProblemNotifier, LoadProblem?>(
+  LoadProblemNotifier.new,
+);
 
 /// Farbschema, Vibration, Erfolgsmeldungen und Töne.
 class SettingsNotifier extends Notifier<AppSettings> {
@@ -528,7 +578,10 @@ void resetApp(WidgetRef ref) {
   ref.read(remindersEnabledProvider.notifier).set(false);
   ref.read(settingsProvider.notifier).update((_) => const AppSettings());
   ref.read(scenarioProvider.notifier).select(Scenario.standard);
+  ref.read(loadProblemProvider.notifier).dismiss();
   ref.read(onboardedProvider.notifier).reset();
+  // Auch die Kopien des alten Stands verschwinden.
+  ref.read(appStoreProvider).deleteBackups().ignore();
 }
 
 /// Abgehakte Aufgaben der Proben mit Abzeichen.
@@ -576,6 +629,9 @@ final remindersEnabledProvider =
 final plannedRemindersProvider = Provider<List<PlannedReminder>>((ref) {
   final catalog = ref.watch(catalogProvider);
   if (catalog == null) return const [];
+  // Neuer Tag, neuer Plan: Die Benachrichtigungen reichen nur bis zu einer
+  // Obergrenze und rücken so täglich nach.
+  ref.watch(todayProvider);
   return planReminders(
     batches: ref.watch(inventoryProvider),
     catalog: catalog,
@@ -594,6 +650,7 @@ final reminderSyncProvider = Provider<void>((ref) {
   final scheduler = ref.watch(reminderSchedulerProvider);
   var queue = Future<void>.value();
   List<PlannedReminder>? last;
+  var failed = false;
 
   void sync() {
     final enabled = ref.read(remindersEnabledProvider);
@@ -602,11 +659,17 @@ final reminderSyncProvider = Provider<void>((ref) {
         : const <PlannedReminder>[];
     // Beim Start ausgeschaltet: nichts anfassen.
     if (last == null && next.isEmpty) return;
-    if (last != null && _sameList(last!, next)) return;
+    if (!failed && last != null && _sameList(last!, next)) return;
     last = next;
-    queue = queue
-        .then((_) => scheduler.replaceAll(next))
-        .catchError((Object _) {});
+    queue = queue.then((_) async {
+      try {
+        await scheduler.replaceAll(next);
+        failed = false;
+      } catch (_) {
+        // Der nächste Anlass holt es nach, auch bei gleicher Liste.
+        failed = true;
+      }
+    });
   }
 
   ref.listen(remindersEnabledProvider, (_, _) => sync());
@@ -615,6 +678,7 @@ final reminderSyncProvider = Provider<void>((ref) {
   ref.listen(inventoryProvider, (_, _) => sync());
   ref.listen(customItemsProvider, (_, _) => sync());
   ref.listen(appDataProvider, (_, _) => sync());
+  ref.listen(todayProvider, (_, _) => sync());
   sync();
 });
 

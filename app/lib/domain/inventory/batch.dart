@@ -13,6 +13,9 @@ class Batch {
     this.updatedAt,
   }) : assert(quantity >= 0);
 
+  /// Mehr nimmt die App nicht an (Schutz vor beschädigten Dateien).
+  static const maxQuantity = 1e9;
+
   final String id;
   final String itemId;
   final double quantity;
@@ -74,11 +77,20 @@ class Batch {
     if (updatedAt != null) 'updatedAt': updatedAt!.toUtc().toIso8601String(),
   };
 
+  /// Liest eine Liste: Beschädigte Einträge fallen weg, bei doppelter ID
+  /// gilt der letzte (gleiche IDs ließen die Chargenliste abstürzen).
+  static List<Batch> listFromJson(Object? json) => {
+    if (json is List)
+      for (final b in json.map(tryFromJson).nonNulls) b.id: b,
+  }.values.toList();
+
   /// `null`, wenn der Eintrag beschädigt ist.
   static Batch? tryFromJson(Object? json) {
     if (json is! Map) return null;
     final id = json['id'], itemId = json['itemId'], q = json['quantity'];
-    if (id is! String || itemId is! String || q is! num || q < 0) return null;
+    if (id is! String || itemId is! String || q is! num) return null;
+    // Auch „unendlich“ (1e999) abweisen: Es ließe sich nicht speichern.
+    if (!(q >= 0 && q <= maxQuantity)) return null;
     final bb = json['bestBefore'];
     final loc = json['location'];
     final up = json['updatedAt'];
@@ -103,7 +115,7 @@ BestBeforeStatus bestBeforeStatus(DateTime? bestBefore, DateTime today) {
   final day = DateTime(today.year, today.month, today.day);
   final bb = DateTime(bestBefore.year, bestBefore.month, bestBefore.day);
   if (bb.isBefore(day)) return BestBeforeStatus.expired;
-  if (bb.difference(day).inDays <= bestBeforeWarningDays) {
+  if (calendarDaysBetween(day, bb) <= bestBeforeWarningDays) {
     return BestBeforeStatus.soon;
   }
   return BestBeforeStatus.ok;

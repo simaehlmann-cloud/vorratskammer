@@ -1,10 +1,14 @@
 import 'dart:ui' show PlatformDispatcher;
 
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme.dart';
 import 'domain/settings/app_settings.dart';
+import 'core/day_watcher.dart';
 import 'data/persistence/app_store.dart';
 import 'data/purchase/in_app_purchase_store.dart';
 import 'data/purchase/pro_store.dart';
@@ -21,6 +25,11 @@ const _storePreviewPrice = String.fromEnvironment('STORE_PREVIEW_PRICE');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const [
+      'Roboto',
+    ], await rootBundle.loadString('assets/fonts/Roboto_LICENSE.txt'));
+  });
   final store = SharedPrefsStore();
   final initial = await store.load();
   runApp(
@@ -43,7 +52,7 @@ Future<void> main() async {
           ),
         ),
       ],
-      child: const VorratskammerApp(),
+      child: const DayWatcher(child: VorratskammerApp()),
     ),
   );
 }

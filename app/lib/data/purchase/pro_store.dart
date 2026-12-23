@@ -21,7 +21,9 @@ class ProCanceled extends ProStoreEvent {
 }
 
 class ProFailed extends ProStoreEvent {
-  const ProFailed(this.message);
+  const ProFailed([this.message = '']);
+
+  /// Grund laut Store in der Sprache des Geräts; leer, wenn unbekannt.
   final String message;
 }
 

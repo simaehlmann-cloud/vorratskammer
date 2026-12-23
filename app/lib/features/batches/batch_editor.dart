@@ -1,9 +1,13 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../domain/inventory/batch.dart';
 import '../../domain/inventory/catalog.dart';
+import '../../domain/inventory/unit_options.dart';
 import '../../state/providers.dart';
 import '../custom_items/custom_item_screen.dart';
 
@@ -87,8 +91,9 @@ class BatchEditor extends ConsumerWidget {
               ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed: () =>
-                  ref.read(inventoryProvider.notifier).addBatch(item.id, 1),
+              onPressed: () => ref
+                  .read(inventoryProvider.notifier)
+                  .addBatch(item.id, item.step),
               icon: const Icon(Icons.add),
               label: Text(s.newBatch),
             ),
@@ -140,25 +145,37 @@ class _BatchTileState extends ConsumerState<_BatchTile> {
     final current = widget.batch.bestBefore;
     final picked = await showDatePicker(
       context: context,
-      initialDate: current ?? widget.today.add(const Duration(days: 365)),
-      firstDate: DateTime(widget.today.year - 5),
-      lastDate: DateTime(widget.today.year + 30),
+      initialDate: current ?? addCalendarDays(widget.today, 365),
+      // Ein vorhandenes Datum liegt immer im Rahmen, sonst stürzt der
+      // Kalender ab (z. B. sehr altes MHD aus einer Datei).
+      firstDate: DateTime(
+        min(widget.today.year - 5, current?.year ?? widget.today.year),
+      ),
+      lastDate: DateTime(
+        max(widget.today.year + 30, current?.year ?? widget.today.year),
+        12,
+        31,
+      ),
       helpText: ref.read(stringsProvider).bestBefore,
     );
     if (picked == null || !mounted) return;
     // Während der Dialog offen war, kann sich die Charge geändert haben:
     // den aktuellen Stand nehmen, nicht den beim Öffnen.
-    final latest = ref
-        .read(inventoryProvider)
-        .where((x) => x.id == widget.batch.id)
-        .firstOrNull;
+    final latest = _latest;
     if (latest != null) _inv.updateBatch(latest.copyWith(bestBefore: picked));
   }
 
+  Batch? get _latest => ref
+      .read(inventoryProvider)
+      .where((x) => x.id == widget.batch.id)
+      .firstOrNull;
+
+  /// Speichert bei jedem Zeichen, damit der Ort auch dann bleibt, wenn das
+  /// Blatt mit der Zurück-Taste geschlossen wird.
   void _saveLocation() {
     final text = _location.text.trim();
-    final b = widget.batch;
-    if (text == (b.location ?? '')) return;
+    final b = _latest;
+    if (b == null || text == (b.location ?? '')) return;
     _inv.updateBatch(
       text.isEmpty ? b.withoutLocation() : b.copyWith(location: text),
     );
@@ -168,6 +185,7 @@ class _BatchTileState extends ConsumerState<_BatchTile> {
   Widget build(BuildContext context) {
     final b = widget.batch;
     final s = ref.watch(stringsProvider);
+    final step = widget.item.step;
     final status = b.statusOn(widget.today);
     final color = switch (status) {
       BestBeforeStatus.expired => AppColors.bad,
@@ -193,15 +211,16 @@ class _BatchTileState extends ConsumerState<_BatchTile> {
                   tooltip: s.quantityDecrease,
                   onPressed: () => _inv.updateBatch(
                     b.copyWith(
-                      quantity: b.quantity - 1 < 0 ? 0 : b.quantity - 1,
+                      quantity: cleanQuantity(max(0, b.quantity - step)),
                     ),
                   ),
                   icon: const Icon(Icons.remove_circle_outline),
                 ),
                 IconButton(
                   tooltip: s.quantityIncrease,
-                  onPressed: () =>
-                      _inv.updateBatch(b.copyWith(quantity: b.quantity + 1)),
+                  onPressed: () => _inv.updateBatch(
+                    b.copyWith(quantity: cleanQuantity(b.quantity + step)),
+                  ),
                   icon: const Icon(Icons.add_circle_outline),
                 ),
                 IconButton(
@@ -216,7 +235,12 @@ class _BatchTileState extends ConsumerState<_BatchTile> {
                 Expanded(
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: color,
+                      foregroundColor: status == BestBeforeStatus.ok
+                          ? null
+                          : AppColors.asText(
+                              color,
+                              Theme.of(context).brightness,
+                            ),
                       side: BorderSide(color: color),
                     ),
                     onPressed: _pickDate,
@@ -251,11 +275,9 @@ class _BatchTileState extends ConsumerState<_BatchTile> {
                   border: const OutlineInputBorder(),
                 ),
                 textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _saveLocation(),
-                onTapOutside: (_) {
-                  _saveLocation();
-                  FocusManager.instance.primaryFocus?.unfocus();
-                },
+                onChanged: (_) => _saveLocation(),
+                onTapOutside: (_) =>
+                    FocusManager.instance.primaryFocus?.unfocus(),
               ),
             ),
           ],
