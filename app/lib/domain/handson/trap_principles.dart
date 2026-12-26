@@ -50,7 +50,7 @@ extension TrapPrincipleText on TrapPrinciple {
   Bi get law => switch (this) {
     TrapPrinciple.deadfall => const Bi(
       'Verboten ohne Jagdschein, Fallenlehrgang und eigenes Revier.',
-      'Illegal without a hunting licence, trapping course and own hunting '
+      'Illegal without a hunting license, trapping course and own hunting '
           'ground in Germany.',
     ),
     TrapPrinciple.snare => const Bi(
@@ -59,7 +59,7 @@ extension TrapPrincipleText on TrapPrinciple {
     ),
     TrapPrinciple.fishTrap => const Bi(
       'Nur mit Fischereischein und Erlaubnis des Gewässerinhabers.',
-      'Only with a fishing licence and the water owner’s permission.',
+      'Only with a fishing license and the water owner’s permission.',
     ),
   };
 }
@@ -76,7 +76,7 @@ abstract final class TrapTexts {
   static const legalShort = Bi(
     'Nur das Prinzip: Fallen stellen ist in Deutschland ohne Jagdschein '
         'verboten, Schlingen für alle.',
-    'Principle only: setting traps is illegal without a hunting licence in '
+    'Principle only: setting traps is illegal without a hunting license in '
         'Germany, snares for everyone.',
   );
   static const legalTitle = Bi('Rechtslage in Deutschland', 'The law');
@@ -104,7 +104,7 @@ abstract final class TrapTexts {
     Bi(
       'Angeln ist mit Fischereischein und Angelkarte erlaubt, eine gute '
           'Fähigkeit für draußen.',
-      'Fishing is allowed with a licence and a permit, a good outdoor skill.',
+      'Fishing is allowed with a license and a permit, a good outdoor skill.',
     ),
     Bi(
       'Wildkräuter nur sammeln, wenn du sie sicher kennst. Ein Kurs bei '

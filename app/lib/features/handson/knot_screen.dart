@@ -7,6 +7,7 @@ import '../../domain/handson/rope.dart';
 import '../../state/providers.dart';
 import 'rope_painter.dart';
 import 'step_player.dart';
+import '../common/page_layout.dart';
 
 Future<void> showKnots(BuildContext context) =>
     Navigator.of(context)
@@ -22,10 +23,13 @@ class KnotListScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     return Scaffold(
-      appBar: AppBar(title: Text(handsOnById('knots').title.of(s))),
+      appBar: AppBar(title: FittedTitle(handsOnById('knots').title.of(s))),
       body: ListView(
         key: const ValueKey('knot-list'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: readingInsets(
+          context,
+          const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        ),
         children: [
           Text(HandsOnTexts.knotsIntro.of(s)),
           const SizedBox(height: 16),

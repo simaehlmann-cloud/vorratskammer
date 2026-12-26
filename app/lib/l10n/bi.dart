@@ -1,3 +1,4 @@
+import '../core/format.dart';
 import 'strings.dart';
 
 /// Ein Text in Deutsch und Englisch, für längere Inhalte (Rezepte,
@@ -9,5 +10,7 @@ class Bi {
   final String de;
   final String en;
 
-  String of(S s) => s.isEn ? en : de;
+  /// Text in der gewählten Sprache. Zahl und Einheit bleiben beim
+  /// Zeilenumbruch zusammen.
+  String of(S s) => keepUnits(s.isEn ? en : de);
 }

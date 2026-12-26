@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../state/providers.dart';
+import '../common/page_layout.dart';
 
 /// Quellen, Haftungshinweis und Datenschutz in Kurzform.
 class AboutScreen extends ConsumerWidget {
@@ -28,7 +29,7 @@ class AboutScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(s.aboutTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: readingInsets(context, const EdgeInsets.all(16)),
         children: [
           section(s.disclaimerTitle, [Text(s.disclaimerText)]),
           if (std != null)
@@ -47,9 +48,14 @@ class AboutScreen extends ConsumerWidget {
               ),
               if (std.unverifiedValues.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                Text(s.unverifiedTitle, style: theme.textTheme.bodyMedium),
+                Text(s.unverifiedTitle, style: theme.textTheme.titleSmall),
                 for (final v in std.unverifiedValues)
-                  Text('• ${s.unverifiedLabel(v)}'),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      s.unverifiedLabel(v, kcal: std.kcalPerAdultDay),
+                    ),
+                  ),
               ],
             ]),
           section(s.privacyTitle, [Text(s.privacyText)]),

@@ -28,7 +28,10 @@ const pantryRecipes = <Recipe>[
       RecipeLine(
         Ingredient.cannedTomatoes,
         400,
-        Bi('1 Dose gehackte Tomaten (400 g)', '1 can chopped tomatoes (400 g)'),
+        Bi(
+          '1 Dose gehackte Tomaten (400 g)',
+          '1 can chopped tomatoes (400 g / 14 oz)',
+        ),
       ),
       RecipeLine(
         Ingredient.onion,
@@ -126,7 +129,7 @@ const pantryRecipes = <Recipe>[
         'Kochkiste vorbereiten: eine Kiste, Kühlbox oder einen Wäschekorb '
             'dick mit Decken, Kissen oder Schlafsack auspolstern, sodass der '
             'Topf rundum eingepackt werden kann.',
-        'Prepare the hay box: line a crate, cool box or laundry basket '
+        'Prepare the hay box: line a crate, cooler or laundry basket '
             'thickly with blankets, pillows or a sleeping bag so the pot can '
             'be wrapped all around.',
       ),
@@ -156,11 +159,13 @@ const pantryRecipes = <Recipe>[
           'Eintöpfen. Wichtig ist, dass alles zu Beginn richtig kocht und die '
           'Kiste dann schnell geschlossen wird. In Reis können Sporen von '
           'Bacillus cereus überleben, deshalb nicht lange lauwarm '
-          'aufbewahren.',
+          'aufbewahren. Getrocknete Bohnen vorher einweichen und 30 Minuten '
+          'sprudelnd kochen, sonst sind sie giftig.',
       'The hay box also works for pasta, potatoes, porridge and stews. What '
           'matters is that everything boils properly at the start and the box '
           'is closed quickly. Spores of Bacillus cereus can survive in rice, '
-          'so do not keep it lukewarm for long.',
+          'so do not keep it lukewarm for long. Soak dried beans and boil '
+          'them hard for 30 minutes first, otherwise they are toxic.',
     ),
     history: Bi(
       'Die Kochkiste war um 1900 und in beiden Weltkriegen weit verbreitet, '
@@ -198,7 +203,7 @@ const pantryRecipes = <Recipe>[
       RecipeLine(
         Ingredient.water,
         200,
-        Bi('200 ml Trinkwasser', '200 ml drinking water'),
+        Bi('200 ml Trinkwasser', '200 ml (generous ¾ cup) drinking water'),
       ),
       RecipeLine(
         Ingredient.raisins,
@@ -264,7 +269,11 @@ const pantryRecipes = <Recipe>[
         0,
         Bi('2 TL Backpulver, ½ TL Salz', '2 tsp baking powder, ½ tsp salt'),
       ),
-      RecipeLine(Ingredient.water, 180, Bi('180 ml Wasser', '180 ml water')),
+      RecipeLine(
+        Ingredient.water,
+        180,
+        Bi('180 ml Wasser', '180 ml (¾ cup) water'),
+      ),
       RecipeLine(Ingredient.oil, 20, Bi('2 EL Öl', '2 tbsp oil')),
     ],
     steps: [

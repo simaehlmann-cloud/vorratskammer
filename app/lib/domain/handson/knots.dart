@@ -106,7 +106,7 @@ const knots = <Knot>[
   ),
   Knot(
     id: 'clove_hitch',
-    title: Bi('Webeleinstek', 'Clove hitch'),
+    title: Bi('Mastwurf (Webeleinstek)', 'Clove hitch'),
     use: Bi(
       'Schnell an Baum, Pfahl oder Stange befestigt, etwa für die '
           'Firstleine vom Tarp. Lässt sich leicht nachstellen.',
@@ -374,7 +374,7 @@ const knots = <Knot>[
     check: Bi(
       'Beide Enden einer Farbe liegen auf derselben Seite und parallel. '
           'Liegen sie quer, ist es ein Altweiberknoten, der rutscht.',
-      'Both ends of each colour lie on the same side and parallel. If they '
+      'Both ends of each color lie on the same side and parallel. If they '
           'stick out crosswise, it is a granny knot, which slips.',
     ),
   ),
@@ -475,10 +475,11 @@ const knots = <Knot>[
       ),
     ],
     check: Bi(
-      'Den Knoten zum Hering schieben spannt die Leine, zum Zelt hin lockert '
-          'sie. Unter Zug darf er nicht von selbst rutschen.',
-      'Sliding the knot towards the peg tightens the line, towards the tent '
-          'loosens it. Under load it must not slip by itself.',
+      'Den Knoten vom Hering weg zum Zelt schieben spannt die Leine, zum '
+          'Hering hin lockert sie. Unter Zug darf er nicht von selbst rutschen.',
+      'Sliding the knot away from the peg, towards the tent, tightens the '
+          'line; towards the peg loosens it. Under load it must not slip by '
+          'itself.',
     ),
   ),
 ];

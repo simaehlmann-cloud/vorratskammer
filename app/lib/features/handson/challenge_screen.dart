@@ -7,6 +7,7 @@ import '../../domain/handson/challenges.dart';
 import '../../state/providers.dart';
 import '../common/guide_icons.dart';
 import '../../core/feedback.dart';
+import '../common/page_layout.dart';
 
 Future<void> showChallenges(BuildContext context) => Navigator.of(context)
     .push(MaterialPageRoute<void>(builder: (_) => const ChallengeListScreen()));
@@ -25,7 +26,10 @@ class ChallengeListScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(ChallengeTexts.title.of(s))),
       body: ListView(
         key: const ValueKey('challenges'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: readingInsets(
+          context,
+          const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        ),
         children: [
           Text(ChallengeTexts.intro.of(s)),
           const SizedBox(height: 16),
@@ -70,7 +74,7 @@ class ChallengeListScreen extends ConsumerWidget {
                   c.isComplete(done) ? Icons.verified : guideIcon(c.icon),
                   color: Color(c.badge),
                 ),
-                title: Text(c.title.of(s)),
+                title: FittedTitle(c.title.of(s)),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -128,10 +132,13 @@ class ChallengeScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(c.title.of(s))),
+      appBar: AppBar(title: FittedTitle(c.title.of(s))),
       body: ListView(
         key: ValueKey('challenge-screen-${c.id}'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: readingInsets(
+          context,
+          const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        ),
         children: [
           Center(
             child: TweenAnimationBuilder<double>(

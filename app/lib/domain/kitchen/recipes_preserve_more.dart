@@ -36,7 +36,7 @@ const preserveMoreRecipes = <Recipe>[
         40,
         Bi(
           '40 g Salz ohne Jod und Fluor (2 % vom Kohl)',
-          '40 g non-iodized salt (2 % of the cabbage)',
+          '40 g (1.4 oz) non-iodized salt (2 % of the cabbage)',
         ),
       ),
       RecipeLine(
@@ -165,7 +165,7 @@ const preserveMoreRecipes = <Recipe>[
         'Im Backofen: nebeneinander auf Gitter oder Backpapier legen, bei '
             '50 bis 60 °C Umluft 6 bis 8 Stunden trocknen. Einen Kochlöffel '
             'in die Tür klemmen, damit die Feuchtigkeit entweicht.',
-        'In the oven: lay them side by side on racks or baking paper and dry '
+        'In the oven: lay them side by side on racks or parchment paper and dry '
             'at 50 to 60 °C (120 to 140 °F) with the fan on for 6 to 8 hours. '
             'Wedge a wooden spoon in the door so the moisture can escape.',
       ),
@@ -228,11 +228,19 @@ const preserveMoreRecipes = <Recipe>[
         350,
         Bi(
           '350 ml Branntweinessig (5 % Säure)',
-          '350 ml distilled white vinegar (5 % acidity)',
+          '350 ml (1½ cups) distilled white vinegar (5 % acidity)',
         ),
       ),
-      RecipeLine(Ingredient.water, 150, Bi('150 ml Wasser', '150 ml water')),
-      RecipeLine(Ingredient.sugar, 100, Bi('100 g Zucker', '100 g sugar')),
+      RecipeLine(
+        Ingredient.water,
+        150,
+        Bi('150 ml Wasser', '150 ml (⅔ cup) water'),
+      ),
+      RecipeLine(
+        Ingredient.sugar,
+        100,
+        Bi('100 g Zucker', '100 g (3.5 oz) sugar'),
+      ),
       RecipeLine(Ingredient.salt, 10, Bi('2 TL Salz', '2 tsp salt')),
       RecipeLine(
         Ingredient.spices,

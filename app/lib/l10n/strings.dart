@@ -73,6 +73,10 @@ class S {
   String days(int n) =>
       _t(n == 1 ? '1 Tag' : '$n Tage', n == 1 ? '1 day' : '$n days');
 
+  /// Zahl mit passender Ein- oder Mehrzahl: „1 Kind“, „2 Kinder“.
+  static String _count(int n, String one, String many) =>
+      '$n ${n == 1 ? one : many}';
+
   // ---------------------------------------------------------------------
   // App
 
@@ -195,8 +199,13 @@ class S {
           'plan: meeting point, picking up the kids, neighbors.',
     ),
     Category.goBag => _t(
-      'Die Packliste für den Rucksack folgt in einer späteren Version.',
-      'Check the list below and keep the bag where you can grab it.',
+      'Einen Rucksack pro Person packen und griffbereit in der Nähe der '
+          'Haustür lagern, damit beide Hände frei bleiben. Zweimal im Jahr '
+          'nachsehen: Passen die Kleider noch, sind Essen, Medikamente und '
+          'Batterien frisch?',
+      'Pack one backpack per person and keep it near the front door, so '
+          'both hands stay free. Check it twice a year: do the clothes still '
+          'fit, are food, medication and batteries fresh?',
     ),
   };
 
@@ -306,7 +315,7 @@ class S {
     'Bottleneck: food, about ${int_(kcal)} kcal missing',
   );
   String people(int n, {required bool pets}) => _t(
-    '$n Personen${pets ? ' + Haustiere' : ''}',
+    '$n ${n == 1 ? 'Person' : 'Personen'}${pets ? ' + Haustiere' : ''}',
     '$n ${n == 1 ? 'person' : 'people'}${pets ? ' + pets' : ''}',
   );
   String scenarioLocked(String label) =>
@@ -323,8 +332,8 @@ class S {
 
   // Szenario-Wirkung
   String impactDayChange(int days, int base) => _t(
-    ' Damit reicht der Vorrat $days statt $base Tage.',
-    ' Your supplies now last $days instead of $base days.',
+    ' Damit reicht der Vorrat ${this.days(days)} statt ${this.days(base)}.',
+    ' Your supplies now last ${this.days(days)} instead of ${this.days(base)}.',
   );
   String impactKcalLost(double kcal, String dayChange) => _t(
     'Ohne Kocher und Gas fallen ${int_(kcal)} kcal weg.$dayChange',
@@ -362,10 +371,14 @@ class S {
     'Was für die Evakuierung noch fehlt',
     'Still missing for an evacuation',
   );
-  String gapsAllThere(int days) =>
-      _t('Alles da für $days Tage', 'Everything there for $days days');
-  String gapsTitle(int days) =>
-      _t('Was für $days Tage noch fehlt', 'Still missing for $days days');
+  String gapsAllThere(int days) => _t(
+    'Alles da für ${this.days(days)}',
+    'Everything there for ${this.days(days)}',
+  );
+  String gapsTitle(int days) => _t(
+    'Was für ${this.days(days)} noch fehlt',
+    'Still missing for ${this.days(days)}',
+  );
   String gapsMore(int n) => _t(
     '+ $n weitere – vollständig in der Einkaufsliste',
     '+ $n more, full list in the shopping list',
@@ -409,16 +422,16 @@ class S {
       : _t('noch $days T.', '$days d left');
 
   String celebrateGoal(int days) => _t(
-    'Geschafft! Euer Vorrat reicht jetzt $days Tage.',
-    'Done! Your supplies now last $days days.',
+    'Geschafft! Euer Vorrat reicht jetzt ${this.days(days)}.',
+    'Done! Your supplies now last ${this.days(days)}.',
   );
   String celebrateCategory(String category) => _t(
     '$category ist komplett. Gut gemacht!',
     '$category is complete. Well done!',
   );
   String celebrateDays(int days, int target) => _t(
-    '$days Tage geschafft, noch ${target - days} bis zum Ziel.',
-    '$days days covered, ${target - days} more to go.',
+    '${this.days(days)} geschafft, noch ${this.days(target - days)} bis zum Ziel.',
+    '${this.days(days)} covered, ${this.days(target - days)} more to go.',
   );
   String get shoppingOpen => _t('Einkaufsliste öffnen', 'Open shopping list');
   String get shoppingHint => _t(
@@ -447,11 +460,11 @@ class S {
   String gapWaterHint(double liters) => imperial
       ? _t(
           'z. B. ${(liters / litersPerGallon - epsilon).ceil()} Gallonen-Kanister',
-          'e.g. ${(liters / litersPerGallon - epsilon).ceil()} one-gallon jugs',
+          'e.g. ${_count((liters / litersPerGallon - epsilon).ceil(), 'one-gallon jug', 'one-gallon jugs')}',
         )
       : _t(
-          'z. B. ${(liters / 1.5 - epsilon).ceil()} Flaschen à 1,5 l',
-          'e.g. ${(liters / 1.5 - epsilon).ceil()} bottles of 1.5 l',
+          'z. B. ${_count((liters / 1.5 - epsilon).ceil(), 'Flasche', 'Flaschen')} à 1,5 l',
+          'e.g. ${_count((liters / 1.5 - epsilon).ceil(), 'bottle', 'bottles')} of 1.5 l',
         );
   String get gapStoveTitle =>
       _t('Kochstelle für den Stromausfall', 'A way to cook in a power outage');
@@ -550,8 +563,8 @@ class S {
   String get cats => _t('Katzen', 'Cats');
   String get planFor => _t('Vorsorge für', 'Plan for');
   String dayOption(int d, {required bool recommended}) => _t(
-    '$d Tage${recommended ? ' (Empfehlung)' : ''}',
-    '$d days${recommended ? ' (recommended)' : ''}',
+    '${days(d)}${recommended ? ' (Empfehlung)' : ''}',
+    '${days(d)}${recommended ? ' (recommended)' : ''}',
   );
 
   // Onboarding
@@ -604,12 +617,10 @@ class S {
     required int target,
     required int covered,
   }) => _t(
-    'Haushalt: $adults Erwachsene, $children Kinder, $babies Babys'
-        '${pets > 0 ? ', $pets Haustiere' : ''}. '
-        'Ziel: $target Tage. Aktuell versorgt: $covered Tage.',
-    'Household: $adults adults, $children children, $babies babies'
-        '${pets > 0 ? ', $pets pets' : ''}. '
-        'Goal: $target days. Currently covered: $covered days.',
+    'Haushalt: ${[_count(adults, 'Erwachsener', 'Erwachsene'), if (children > 0) _count(children, 'Kind', 'Kinder'), if (babies > 0) _count(babies, 'Baby', 'Babys'), if (pets > 0) _count(pets, 'Haustier', 'Haustiere')].join(', ')}. '
+        'Ziel: ${days(target)}. Aktuell versorgt: ${days(covered)}.',
+    'Household: ${[_count(adults, 'adult', 'adults'), if (children > 0) _count(children, 'child', 'children'), if (babies > 0) _count(babies, 'baby', 'babies'), if (pets > 0) _count(pets, 'pet', 'pets')].join(', ')}. '
+        'Goal: ${days(target)}. Currently covered: ${days(covered)}.',
   );
   String pdfFooter(String source, String asOf) => _t(
     'Richtwerte ohne Gewähr, orientiert an: $source (Stand $asOf). '
@@ -833,13 +844,13 @@ class S {
   }) => _t(
     'Stand vom ${date(exportedAt)}\n'
         '${entries(batches)} im Vorrat'
-        '${customItems == 0 ? '' : ', $customItems eigene Artikel'}\n'
+        '${customItems == 0 ? '' : ', ${_count(customItems, 'eigener Artikel', 'eigene Artikel')}'}\n'
         'Haushalt: ${this.people(people, pets: pets)}\n\n'
         'Zusammenführen ergänzt deinen Vorrat und behält deinen Haushalt. '
         'Ersetzen übernimmt alles aus der Datei, auch den Haushalt.',
     'From ${date(exportedAt)}\n'
         '${entries(batches)} in supplies'
-        '${customItems == 0 ? '' : ', $customItems own items'}\n'
+        '${customItems == 0 ? '' : ', ${_count(customItems, 'own item', 'own items')}'}\n'
         'Household: ${this.people(people, pets: pets)}\n\n'
         'Merge adds to your supplies and keeps your household. Replace '
         'takes everything from the file, including the household.',
@@ -1019,18 +1030,39 @@ class S {
     'Stand der Quelle: $asOf · Datenversion: $version',
     'Source as of: $asOf · data version: $version',
   );
-  String get unverifiedTitle => _t(
-    'Noch nicht gegen die Quelle geprüft (Annahmen):',
-    'Not yet checked against the source (assumptions):',
-  );
-  String unverifiedLabel(String key) => switch (key) {
+  String get unverifiedTitle =>
+      _t('Schätzwerte der App', 'Estimates made by the app');
+
+  /// Woher die Werte stammen, die die Behörde selbst nicht nennt.
+  String unverifiedLabel(String key, {required double kcal}) => switch (key) {
     'water' => _t('Wassermenge', 'Amount of water'),
-    'energy' => _t('Kalorien pro Tag', 'Calories per day'),
-    'memberFactors' => _t(
-      'Faktoren für Kinder und Babys',
-      'Factors for children and babies',
+    'energy' => _t(
+      'Kalorien: ${int_(kcal)} kcal pro Erwachsenem und Tag. Die '
+          'Landesstelle nennt keinen Tageswert; üblich sind je nach Alter und '
+          'Bewegung 1.800 bis 2.500 kcal.',
+      'Calories: ${int_(kcal)} kcal per adult per day. The national agency '
+          'gives no daily figure; 1,800 to 2,500 kcal is usual, depending on '
+          'age and activity.',
     ),
-    'pets' => _t('Wasserbedarf von Haustieren', 'Water needs of pets'),
+    'memberFactors' => _t(
+      'Kinder von 2 bis 12 Jahren zählen beim Essen und Trinken wie drei '
+          'Viertel eines Erwachsenen, Babys und Kleinkinder etwa halb so '
+          'viel. Das liegt im Mittel der Referenzwerte für die Ernährung '
+          '(D-A-CH). Ältere Kinder brauchen mehr, jüngere weniger.',
+      'Children from 2 to 12 count as three quarters of an adult for food '
+          'and drink, babies and toddlers as about half. That matches the '
+          'average of the German, Austrian and Swiss dietary reference '
+          'values. Older children need more, younger ones less.',
+    ),
+    'pets' => _t(
+      'Haustiere: ${waterQty(0.6)} Wasser am Tag für einen Hund mit etwa '
+          '10 kg und ${waterQty(0.2)} für eine Katze mit etwa 4 kg '
+          '(ungefähr 50 bis 60 ml je Kilogramm). Für große Hunde plant '
+          'mehr ein.',
+      'Pets: ${waterQty(0.6)} of water a day for a dog of about '
+          '${imperial ? '22 lb' : '10 kg'} and ${waterQty(0.2)} for a cat of '
+          'about ${imperial ? '9 lb' : '4 kg'}. Plan more for large dogs.',
+    ),
     _ => key,
   };
   String get privacyTitle => _t('Datenschutz', 'Privacy');
@@ -1078,7 +1110,7 @@ class S {
   String get privacyPolicyTitle => _t('Datenschutz', 'Privacy policy');
   String get imprintTitle => _t('Impressum', 'Legal notice');
   String get licensesTitle =>
-      _t('Open-Source-Lizenzen', 'Open-source licences');
+      _t('Open-Source-Lizenzen', 'Open-source licenses');
   String get contactTitle => _t('Kontakt', 'Contact');
 
   // ---------------------------------------------------------------------
@@ -1253,7 +1285,7 @@ class S {
 
   String get settingsTitle => _t('Einstellungen', 'Settings');
   String get settingsAppearance => _t('Darstellung', 'Appearance');
-  String get themeTitle => _t('Farbschema', 'Colour scheme');
+  String get themeTitle => _t('Farbschema', 'Color scheme');
   String get themeSystem => _t('System', 'System');
   String get themeLight => _t('Hell', 'Light');
   String get themeDark => _t('Dunkel', 'Dark');
@@ -1267,8 +1299,8 @@ class S {
       _t('Haushalt und Land', 'Household and country');
   String householdSummary(String country, int people, int days) => _t(
     '$country · $people ${people == 1 ? 'Person' : 'Personen'} · '
-        '$days Tage',
-    '$country · $people ${people == 1 ? 'person' : 'people'} · $days days',
+        '${this.days(days)}',
+    '$country · $people ${people == 1 ? 'person' : 'people'} · ${this.days(days)}',
   );
   String get settingsNotices => _t('Hinweise', 'Notifications');
   String get remindersOn => _t('An', 'On');
@@ -1485,8 +1517,10 @@ class S {
   String unitConverted(String amount) =>
       _t('Vorrat umgerechnet: $amount', 'Stock converted: $amount');
   String phoneCharges(double n) => _t(
-    'reicht für ca. ${int_(n.floorToDouble())} Handy-Ladungen',
-    'about ${int_(n.floorToDouble())} phone charges',
+    'reicht für ca. ${int_(n.floorToDouble())} '
+        '${n.floor() == 1 ? 'Handy-Ladung' : 'Handy-Ladungen'}',
+    'about ${int_(n.floorToDouble())} '
+        '${n.floor() == 1 ? 'phone charge' : 'phone charges'}',
   );
   String generatorHours(double h) => _t(
     'reicht ca. ${int_(h.floorToDouble())} h im Aggregat',
@@ -1500,10 +1534,10 @@ class S {
           '$species · lasts less than 1 day in a wood stove',
         )
       : _t(
-          '$species · reicht ca. ${int_(days.floorToDouble())} Tage im '
-              'Kaminofen',
-          '$species · lasts about ${int_(days.floorToDouble())} days in a '
-              'wood stove',
+          '$species · reicht ca. ${int_(days.floorToDouble())} '
+              '${days.floor() == 1 ? 'Tag' : 'Tage'} im Kaminofen',
+          '$species · lasts about ${int_(days.floorToDouble())} '
+              '${days.floor() == 1 ? 'day' : 'days'} in a wood stove',
         );
   String get firewoodFromStock =>
       _t('Startwerte aus deinem Vorrat.', 'Starting values from your stock.');
@@ -1556,8 +1590,8 @@ class S {
   String firewoodDaysValue(double days) => days < 1
       ? _t('weniger als 1 Tag', 'less than 1 day')
       : _t(
-          'ca. ${int_(days.floorToDouble())} Tage',
-          'about ${int_(days.floorToDouble())} days',
+          'ca. ${int_(days.floorToDouble())} ${days.floor() == 1 ? 'Tag' : 'Tage'}',
+          'about ${int_(days.floorToDouble())} ${days.floor() == 1 ? 'day' : 'days'}',
         );
   String get firewoodNote => _t(
     'Richtwerte nach LWF Bayern (Merkblätter 12 und 20): 1 rm ≈ 0,7 fm, '

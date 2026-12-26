@@ -57,8 +57,8 @@ class CatalogItem {
 
   final ItemRole role;
 
-  /// Sollmenge für Ausstattungsartikel (z. B. 1 Taschenlampe), unabhängig
-  /// von der Haushaltsgröße. `null` = Menge ergibt sich aus der Berechnung.
+  /// Sollmenge für Ausstattungsartikel (z. B. 1 Taschenlampe). Bei einigen
+  /// Artikeln hängt sie vom Haushalt ab (household_targets.dart). `null` = Menge ergibt sich aus der Berechnung.
   final int? target;
 
   /// Abhak-Punkt (erledigt ja/nein) statt Mengenangabe, z. B. für
@@ -100,12 +100,24 @@ class CatalogItem {
 
   String get unitPlural => _unitPlural;
 
+  /// Gleicher Artikel mit anderer Sollmenge (wächst mit dem Haushalt).
+  CatalogItem withTarget(int target) =>
+      _copy(unit: unit, unitPlural: _unitPlural, target: target);
+
   /// Gleicher Artikel mit anderer Einheit (Brennholz: vom Nutzer gewählt).
   CatalogItem withUnit(
     String unit,
     String unitPlural, {
     String? short,
     double? step,
+  }) => _copy(unit: unit, unitPlural: unitPlural, step: step, short: short);
+
+  CatalogItem _copy({
+    required String unit,
+    required String unitPlural,
+    int? target,
+    double? step,
+    String? short,
   }) => CatalogItem(
     id: id,
     category: category,
@@ -116,7 +128,7 @@ class CatalogItem {
     kcal: kcal,
     needsCooking: needsCooking,
     role: role,
-    target: target,
+    target: target ?? this.target,
     isChecklist: isChecklist,
     scenarios: scenarios,
     isCustom: isCustom,
@@ -126,7 +138,7 @@ class CatalogItem {
     note: note,
     origin: origin,
     step: step ?? this.step,
-    unitShort: short,
+    unitShort: short ?? unitShort,
   );
 
   Map<String, dynamic> toJson() => {

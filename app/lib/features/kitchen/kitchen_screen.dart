@@ -11,6 +11,7 @@ import '../common/guide_icons.dart';
 import '../scene/scene_layouts.dart';
 import '../scene/scene_room.dart';
 import 'recipe_screen.dart';
+import '../common/page_layout.dart';
 
 Future<void> showKitchen(BuildContext context) =>
     Navigator.of(context)
@@ -82,10 +83,21 @@ class KitchenAreaScreen extends ConsumerWidget {
       KitchenArea.knowledge => const <Widget>[],
     };
     return Scaffold(
-      appBar: AppBar(title: Text(area.title.of(s))),
+      appBar: AppBar(title: FittedTitle(area.title.of(s))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: readingInsets(
+          context,
+          const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        ),
         children: [
+          if (kitchenSpotRects[area] case final rect?) ...[
+            RoundedPicture(
+              asset: kitchenAsset,
+              aspectRatio: 2,
+              crop: PictureCrop(rect, sceneAspectRatio),
+            ),
+            const SizedBox(height: 16),
+          ],
           ...header,
           if (kind != null)
             for (final r in recipes.where((r) => r.kind == kind))
@@ -118,14 +130,41 @@ class RecipeCard extends StatelessWidget {
         key: ValueKey('recipe-${recipe.id}'),
         onTap: () => showRecipe(context, recipe),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(recipe.title.of(s), style: theme.textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(recipe.summary.of(s), style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 104,
+                    child: RoundedPicture(
+                      asset: recipeAsset(recipe.id),
+                      aspectRatio: 1,
+                      radius: 12,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          recipe.title.of(s),
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          recipe.summary.of(s),
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
               RecipeBadges(recipe: recipe, s: s),
             ],
           ),

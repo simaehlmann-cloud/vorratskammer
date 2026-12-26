@@ -37,7 +37,7 @@ void main() {
   test('Stromausfall ohne Kocher: kcal und Tage im Vergleich', () {
     final t = impact(food, Scenario.blackout)!;
     expect(t, contains('17.500 kcal weg'));
-    expect(t, contains('1 statt 9 Tage'));
+    expect(t, contains('1 Tag statt 9 Tage'));
   });
 
   test('Stromausfall mit Kocher und Gas: alles nutzbar', () {

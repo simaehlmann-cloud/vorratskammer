@@ -5,6 +5,7 @@ import '../../l10n/strings.dart';
 import '../../state/providers.dart';
 import '../settings/language_flag.dart';
 import 'legal_texts.dart';
+import '../common/page_layout.dart';
 
 /// Zeigt Impressum oder Datenschutzerklärung in der aktuellen Sprache;
 /// ein Tipp auf die Flagge wechselt sie direkt auf der Seite. Text ist
@@ -23,12 +24,15 @@ class LegalPage extends ConsumerWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(document.title),
+        title: FittedTitle(document.title),
         actions: const [LanguageFlagButton()],
       ),
       body: SelectionArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding: readingInsets(
+            context,
+            const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          ),
           children: [
             Text(document.asOf, style: theme.textTheme.bodySmall),
             for (final s in document.sections)

@@ -272,11 +272,11 @@ LegalDocument _privacyDe() {
             'diese eine Datei.',
       ]),
       const LegalSection('8. In-App-Kauf', [
-        'Sofern Sie Pro erwerben, wird der Kauf vollständig über den App '
+        'Sofern Sie die Vollversion erwerben, wird der Kauf vollständig über den App '
             'Store von Apple bzw. Google Play abgewickelt. Zahlungsdaten '
             'erhält der Anbieter nicht. Die App erfährt vom Store lediglich, '
-            'ob Pro für Ihr Konto freigeschaltet ist, und merkt sich dies '
-            'auf dem Gerät, damit Pro auch ohne Internet gilt. Es gelten die '
+            'ob die Vollversion für Ihr Konto freigeschaltet ist, und merkt sich dies '
+            'auf dem Gerät, damit sie auch ohne Internet gilt. Es gelten die '
             'Datenschutzbestimmungen von Apple bzw. Google.',
       ]),
       const LegalSection('9. Bezug über einen App-Store', [
@@ -359,10 +359,10 @@ LegalDocument _privacyEn() {
           'Supply: items, quantities, best-before dates and storage '
               'locations you enter, plus the time of the last change (used '
               'when merging files).',
-          'Own items: name, barcode number if any, calories or litres.',
+          'Own items: name, barcode number if any, calories or liters.',
           'Settings: whether onboarding is finished, whether reminders are '
               'on, the selected language, whether the full version is '
-              'unlocked, the colour scheme (system, light, dark) and whether '
+              'unlocked, the color scheme (system, light, dark) and whether '
               'vibration, success messages and the timer sound are on.',
           'Challenges with badges: which tasks you have ticked off (for '
               'example “A weekend without power”).',
@@ -394,8 +394,8 @@ LegalDocument _privacyEn() {
       const LegalSection('5. Camera', [
         'To scan a barcode, the app asks once for camera permission. The '
             'camera is only active while the scanner is open. Images are '
-            'analysed on the device and are neither stored nor transmitted; '
-            'the app only keeps the recognised number.',
+            'analyzed on the device and are neither stored nor transmitted; '
+            'the app only keeps the recognized number.',
         'On Android devices, recognition uses Google ML Kit. According to '
             'Google, ML Kit may send information about the device, the app '
             'and recognition performance (no camera images) to Google. '
@@ -422,10 +422,10 @@ LegalDocument _privacyEn() {
             'that one file.',
       ]),
       const LegalSection('8. In-app purchase', [
-        'If you buy Pro, the purchase is handled entirely by Apple’s App '
+        'If you buy the full version, the purchase is handled entirely by Apple’s App '
             'Store or Google Play. The provider receives no payment data. '
-            'The app only learns from the store whether Pro is unlocked for '
-            'your account and remembers this on the device so that Pro '
+            'The app only learns from the store whether it is unlocked for '
+            'your account and remembers this on the device so that it '
             'works offline. The privacy policies of Apple or Google apply.',
       ]),
       const LegalSection('9. Download via an app store', [

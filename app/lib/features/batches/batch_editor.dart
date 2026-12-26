@@ -38,67 +38,82 @@ class BatchEditor extends ConsumerWidget {
     final total = quantityOf(batches, item.id);
 
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          0,
-          16,
-          16 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+      // Baut nur die sichtbaren Chargen: Mit hundert Chargen brauchte das
+      // Blatt sonst mehrere Sekunden.
+      child: CustomScrollView(
+        shrinkWrap: true,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverList.list(
               children: [
-                Expanded(
-                  child: Text(item.name, style: theme.textTheme.titleLarge),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(item.name, style: theme.textTheme.titleLarge),
+                    ),
+                    if (item.isCustom)
+                      IconButton(
+                        tooltip: s.editItem,
+                        onPressed: () {
+                          // Blatt schließen, dann mit dem weiterlebenden
+                          // Navigator das Formular öffnen.
+                          final nav = Navigator.of(context)..pop();
+                          nav.push(
+                            MaterialPageRoute<void>(
+                              fullscreenDialog: true,
+                              builder: (_) => CustomItemScreen(existing: item),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.edit_outlined),
+                      ),
+                  ],
                 ),
-                if (item.isCustom)
-                  IconButton(
-                    tooltip: s.editItem,
-                    onPressed: () {
-                      // Blatt schließen, dann mit dem weiterlebenden
-                      // Navigator das Formular öffnen.
-                      final nav = Navigator.of(context)..pop();
-                      nav.push(
-                        MaterialPageRoute<void>(
-                          fullscreenDialog: true,
-                          builder: (_) => CustomItemScreen(existing: item),
+                Text(
+                  batches.isEmpty
+                      ? s.nothingYet
+                      : s.batchTotal(
+                          s.qty(total),
+                          item.unitFor(total),
+                          batches.length,
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.edit_outlined),
-                  ),
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
               ],
             ),
-            Text(
-              batches.isEmpty
-                  ? s.nothingYet
-                  : s.batchTotal(
-                      s.qty(total),
-                      item.unitFor(total),
-                      batches.length,
-                    ),
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 8),
-            for (final b in batches)
-              _BatchTile(
-                key: ValueKey(b.id),
-                batch: b,
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverList.builder(
+              itemCount: batches.length,
+              itemBuilder: (_, i) => _BatchTile(
+                key: ValueKey(batches[i].id),
+                batch: batches[i],
                 item: item,
                 today: today,
               ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () => ref
-                  .read(inventoryProvider.notifier)
-                  .addBatch(item.id, item.step),
-              icon: const Icon(Icons.add),
-              label: Text(s.newBatch),
             ),
-          ],
-        ),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              16 + MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: OutlinedButton.icon(
+                onPressed: () => ref
+                    .read(inventoryProvider.notifier)
+                    .addBatch(item.id, item.step),
+                icon: const Icon(Icons.add),
+                label: Text(s.newBatch),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

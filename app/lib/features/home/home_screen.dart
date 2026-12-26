@@ -29,6 +29,7 @@ import '../sync/sync_sheet.dart';
 import '../../state/providers.dart';
 import '../settings/language_flag.dart';
 import '../settings/settings_screen.dart';
+import '../common/page_layout.dart';
 
 enum _View { room, list }
 
@@ -154,7 +155,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         },
         child: Scaffold(
           appBar: AppBar(
-            title: Text(s.appName),
+            title: FittedTitle(s.appName),
             actions: [
               const LanguageFlagButton(),
               IconButton(
@@ -303,7 +304,8 @@ const _compactHeight = 520.0;
 class _RoomPane extends StatelessWidget {
   const _RoomPane();
 
-  /// Ab dieser Breite stehen Raum und Lückenliste nebeneinander.
+  /// Ab dieser Breite stehen Raum und Lückenliste nebeneinander, aber nur
+  /// im Querformat: Hochkant wird der Raum über der Liste viel größer.
   static const _wideBreakpoint = 900.0;
 
   @override
@@ -312,7 +314,8 @@ class _RoomPane extends StatelessWidget {
       builder: (context, box) {
         // Mindesthöhe, damit der Raum auch quer auf dem Handy erkennbar bleibt.
         final roomHeight = (box.maxHeight - 8).clamp(160.0, double.infinity);
-        if (box.maxWidth >= _wideBreakpoint) {
+        if (box.maxWidth >= _wideBreakpoint &&
+            box.maxWidth > box.maxHeight * 1.25) {
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Row(

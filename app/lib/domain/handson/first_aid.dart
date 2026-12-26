@@ -36,7 +36,7 @@ abstract final class FirstAidTexts {
         'übst du den Takt der Herzdruckmassage und den Notruf. Ein '
         'Erste-Hilfe-Kurs ersetzt das nicht, er macht dich aber sicher.',
     'Anyone can give first aid, and doing nothing is the only mistake. Here '
-        'you practise the rhythm of chest compressions and the emergency '
+        'you practice the rhythm of chest compressions and the emergency '
         'call. It does not replace a first aid course, but a course makes '
         'you confident.',
   );
@@ -62,7 +62,7 @@ abstract final class FirstAidTexts {
       'Drücken, wenn sie nicht normal atmet: Handballen auf die Mitte des Brustkorbs, Arme gestreckt, '
           '5 bis 6 cm tief, 100 bis 120 Mal pro Minute. Nicht aufhören, bis '
           'Hilfe da ist.',
-      'Compress if not breathing normally: heel of the hand on the centre of the chest, arms straight, '
+      'Compress if not breathing normally: heel of the hand on the center of the chest, arms straight, '
           '5 to 6 cm (2 to 2.4 in) deep, 100 to 120 times a minute. Do not '
           'stop until help arrives.',
     ),
@@ -77,7 +77,7 @@ abstract final class FirstAidTexts {
         '“Stayin’ Alive” by the Bee Gees has exactly this beat.',
   );
   static const press = Bi('Hier im Takt tippen', 'Tap here to the beat');
-  static const tabTrainer = Bi('Takt üben', 'Practise rhythm');
+  static const tabTrainer = Bi('Takt üben', 'Rhythm');
   static const tabSteps = Bi('Ablauf', 'What to do');
   static const tabRecovery = Bi('Seitenlage', 'Recovery');
   static Bi count(int n) => Bi('$n Mal gedrückt', '$n compressions');
@@ -90,9 +90,12 @@ abstract final class FirstAidTexts {
   };
   static const depth = Bi('5–6 cm', '2–2.4 in');
 
-  static const callTitle = Bi('Der Notruf: 112', 'The emergency call: 112');
+  /// Mit der Nummer des gewählten Landes (112 oder 911).
+  static Bi callTitle(String number) =>
+      Bi('Der Notruf: $number', 'The emergency call: $number');
   static const callIntro = Bi(
-    '112 gilt in ganz Europa, kostenlos, auch ohne Guthaben. Die Leitstelle '
+    '112 gilt in ganz Europa, kostenlos, auch ohne Guthaben. In den USA ist '
+        'es die 911. Die Leitstelle '
         'fragt alles Wichtige ab. Leg erst auf, wenn sie es sagt.',
     '112 works across Europe (911 in the US), free of charge. The '
         'dispatcher asks for everything important. Only hang up when they '
@@ -105,7 +108,7 @@ abstract final class FirstAidTexts {
       Bi(
         'Ort, Straße, Hausnummer. Im Wald: Waldweg, Parkplatz, '
             'Rettungspunkt-Schild.',
-        'Town, street, number. In the woods: trail, car park, emergency '
+        'Town, street, number. In the woods: trail, parking lot, emergency '
             'meeting point sign.',
       ),
     ),

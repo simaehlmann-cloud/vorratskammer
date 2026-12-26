@@ -6,6 +6,7 @@ import '../../domain/inventory/catalog.dart';
 import '../../state/providers.dart';
 import '../detail_card/category_info.dart';
 import '../detail_card/item_row.dart';
+import '../common/page_layout.dart';
 
 /// Listenansicht: gleichwertige Alternative zum Raum, gut für Screenreader
 /// und schnelle Pflege.
@@ -23,7 +24,7 @@ class InventoryListView extends ConsumerWidget {
     }
     final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: readingInsets(context, const EdgeInsets.only(bottom: 24)),
       children: [
         for (final c in Category.values.where(scenario.focus.contains)) ...[
           Padding(

@@ -244,16 +244,16 @@ const fireDutchOven = GuideSection(
       'Rule of thumb: twice the diameter in inches gives the number of '
           'briquettes for about 350 °F (180 °C). A 12-inch pot therefore needs '
           '24. Each briquette more or less changes the temperature by roughly '
-          '12 °F (7 °C).',
+          '13 °F (7 °C).',
     ),
     Bi(
       'Verteilen nach Gericht: Backen ein Drittel unten, zwei Drittel '
-          'oben. Schmoren und Kochen drei Viertel unten, ein Viertel oben. '
-          'Braten mit offenem Deckel, alles unten. Bei Wind und Kälte braucht '
+          'oben. Schmoren halb und halb. Köcheln und Eintopf drei Viertel '
+          'unten, ein Viertel oben. Braten mit offenem Deckel, alles unten. Bei Wind und Kälte braucht '
           'es mehr Glut.',
       'Spread them by dish: baking one third below, two thirds on top. '
-          'Stewing and boiling three quarters below, one quarter on top. Frying '
-          'with the lid off, all below. Wind and cold need more coals.',
+          'Roasting half and half. Simmering and stews three quarters below, '
+          'one quarter on top. Frying with the lid off, all below. Wind and cold need more coals.',
     ),
     Bi(
       'Briketts im Anzündkamin 20 bis 30 Minuten durchglühen lassen, bis '
@@ -261,7 +261,7 @@ const fireDutchOven = GuideSection(
           'stellen, nicht auf den Rasen, und den Deckel mit dem Deckelheber '
           'anheben.',
       'Let the briquettes glow through in a chimney starter for 20 to 30 '
-          'minutes until they are covered in grey ash. Put the pot on a '
+          'minutes until they are covered in gray ash. Put the pot on a '
           'fireproof base, not on the lawn, and lift the lid with a lid '
           'lifter.',
     ),

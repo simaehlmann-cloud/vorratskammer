@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/kitchen/kitchen_areas.dart';
+import '../../domain/outdoor/car_guide.dart';
+import '../../domain/outdoor/forest_guide.dart';
+import '../../domain/outdoor/outdoor_guide.dart';
 
 // Klickflächen der Nebenräume, aus den Blender-Szenen berechnet
 // (art/blender/build_kueche.py, build_draussen.py; Raster 1000 × 700) und
@@ -65,3 +68,16 @@ final forestSpotRects = <String, Rect>{
   'tools': _r(240, 465, 365, 555),
   'fire': _r(365, 469, 529, 560),
 };
+
+/// Raumbild und Ausschnitt zu einem Platz draußen, am Auto oder im Wald.
+/// Zugeordnet wird über die Liste, denn eine Feuerstelle (`fire`) gibt es
+/// draußen und im Wald.
+(String, Rect)? spotPicture(OutdoorSpot spot) {
+  final (asset, rects) = forestSpots.contains(spot)
+      ? (forestAsset, forestSpotRects)
+      : carSpots.contains(spot)
+      ? (carAsset, carSpotRects)
+      : (outdoorAsset, outdoorSpotRects);
+  final rect = rects[spot.id];
+  return rect == null ? null : (asset, rect);
+}

@@ -78,6 +78,7 @@ flutter:
     - assets/catalog/
     - assets/rooms/
     - assets/rooms/speisekammer/
+    - assets/recipes/
     # Schrift nur für PDF: Die eingebaute PDF-Schrift kennt weder „–“ noch
     # „€“ oder „ł“ und druckt dafür Kästchen.
     - assets/fonts/

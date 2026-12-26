@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
 import '../../domain/handson/first_aid.dart';
+import '../../domain/medicine/health_notice.dart';
 import '../common/health_notice.dart';
 import '../../domain/handson/hands_on.dart';
 import '../../l10n/bi.dart';
 import '../../state/providers.dart';
 import 'step_player.dart';
 import '../../core/feedback.dart';
+import '../common/page_layout.dart';
 
 Future<void> showFirstAid(BuildContext context) =>
     Navigator.of(context)
@@ -38,7 +40,7 @@ class FirstAidScreen extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(title),
+          title: FittedTitle(title),
           actions: [
             IconButton(
               key: const ValueKey('exercise-info'),
@@ -54,6 +56,7 @@ class FirstAidScreen extends ConsumerWidget {
             ),
           ],
           bottom: TabBar(
+            labelPadding: const EdgeInsets.symmetric(horizontal: 8),
             tabs: [
               Tab(
                 key: const ValueKey('tab-cpr'),
@@ -98,12 +101,23 @@ class FirstAidScreen extends ConsumerWidget {
                     ),
                     ListView(
                       key: const ValueKey('first-aid-steps'),
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                      padding: readingInsets(
+                        context,
+                        const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                      ),
                       children: [
                         heading(FirstAidTexts.cprTitle),
                         for (final (i, step) in FirstAidTexts.cprSteps.indexed)
                           _NumberedRow(n: i + 1, text: step.of(s)),
-                        heading(FirstAidTexts.callTitle),
+                        heading(
+                          FirstAidTexts.callTitle(
+                            emergencyNumber(
+                              ref.watch(
+                                householdProvider.select((h) => h.country),
+                              ),
+                            ),
+                          ),
+                        ),
                         Text(FirstAidTexts.callIntro.of(s)),
                         const SizedBox(height: 8),
                         for (final (id, q, a) in FirstAidTexts.callQuestions)
@@ -127,7 +141,10 @@ class FirstAidScreen extends ConsumerWidget {
                     ),
                     ListView(
                       key: const ValueKey('first-aid-recovery'),
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                      padding: readingInsets(
+                        context,
+                        const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                      ),
                       children: [
                         heading(FirstAidTexts.recoveryTitle),
                         for (final (i, step)
@@ -316,8 +333,8 @@ class _CprTrainerState extends ConsumerState<CprTrainer>
   }
 }
 
-/// Brustkorb von der Seite mit zwei Händen, die im Takt drücken, und
-/// einer Tiefenanzeige 5–6 cm.
+/// Liegende Person von der Seite und ein Helfer, der mit gestreckten Armen
+/// im Takt drückt, dazu eine Tiefenanzeige 5–6 cm.
 class CprPainter extends CustomPainter {
   CprPainter({
     required this.beat,
@@ -347,52 +364,164 @@ class CprPainter extends CustomPainter {
       const Rect.fromLTRB(0, 88, 160, 100),
       Paint()..color = dark ? const Color(0xFF3E3E3E) : const Color(0xFFD7CCC8),
     );
-    // Liegender Oberkörper (von der Seite): Brustkorb gibt nach.
     final chestTop = 58 + press * 6;
-    final body = Path()
-      ..moveTo(18, 88)
-      ..lineTo(18, 70)
-      ..quadraticBezierTo(22, 62, 40, 60)
-      ..quadraticBezierTo(70, chestTop - 2, 95, chestTop)
-      ..quadraticBezierTo(118, 60, 132, 66)
-      ..lineTo(140, 88)
-      ..close();
-    canvas.drawPath(body, Paint()..color = shirt);
-    // Kopf.
-    canvas.drawCircle(const Offset(150, 76), 10, Paint()..color = skin);
+    final handY = chestTop - 2;
+    // Der Oberkörper des Helfers geht beim Drücken mit, die Arme bleiben
+    // gestreckt.
+    final lean = press * 5;
+    final shoulderY = 25 + lean;
+
+    // Helfer, kniet hinter der Person und schaut nach vorn: Hose, Pullover,
+    // Hals, Kopf mit Haaren.
+    final jumper = Paint()
+      ..color = dark ? const Color(0xFF5F8A66) : const Color(0xFF6FA077);
+    final sleeve = Paint()
+      ..color = dark ? const Color(0xFF527959) : const Color(0xFF5F8E68)
+      ..strokeWidth = 8
+      ..strokeCap = StrokeCap.round;
+    final trousers = Paint()
+      ..color = dark ? const Color(0xFF3C4657) : const Color(0xFF55627A);
+    canvas.drawPath(
+      Path()
+        ..moveTo(80, 58)
+        ..lineTo(108, 58)
+        ..quadraticBezierTo(124, 74, 122, 88)
+        ..lineTo(66, 88)
+        ..quadraticBezierTo(64, 74, 80, 58)
+        ..close(),
+      trousers,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(80, 64)
+        ..quadraticBezierTo(75, 44, 76, shoulderY + 2)
+        ..quadraticBezierTo(78, shoulderY - 5, 88, shoulderY - 6)
+        ..lineTo(100, shoulderY - 6)
+        ..quadraticBezierTo(110, shoulderY - 5, 112, shoulderY + 2)
+        ..quadraticBezierTo(113, 44, 108, 64)
+        ..close(),
+      jumper,
+    );
+    final headY = shoulderY - 13;
     canvas.drawRect(
-      const Rect.fromLTRB(136, 70, 142, 84),
+      Rect.fromLTRB(91, headY + 4, 97, shoulderY - 4),
+      Paint()..color = Color.lerp(skin, Colors.black, 0.12)!,
+    );
+    canvas.drawCircle(Offset(94, headY), 8.2, Paint()..color = skin);
+    canvas.drawPath(
+      Path()
+        ..addArc(
+          Rect.fromCircle(center: Offset(94, headY), radius: 8.8),
+          math.pi * 0.95,
+          math.pi * 1.1,
+        )
+        ..quadraticBezierTo(94, headY - 3.5, 85.3, headY + 0.5)
+        ..close(),
+      Paint()..color = dark ? const Color(0xFF4A3526) : const Color(0xFF5D4030),
+    );
+    final eye = Paint()..color = const Color(0xFF3B2E26);
+    canvas.drawCircle(Offset(91, headY + 1.6), 0.8, eye);
+    canvas.drawCircle(Offset(97, headY + 1.6), 0.8, eye);
+
+    // Liegende Person von der Seite: Beine, Oberkörper, Hals, Kopf. Der
+    // Brustkorb gibt unter den Händen nach.
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 88)
+        ..lineTo(0, 80)
+        ..quadraticBezierTo(20, 73, 46, 69)
+        ..lineTo(52, 88)
+        ..close(),
+      Paint()..color = dark ? const Color(0xFF4A4F57) : const Color(0xFF6E7681),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(44, 88)
+        ..lineTo(43, 72)
+        ..quadraticBezierTo(56, 64, 76, 61)
+        ..quadraticBezierTo(86, chestTop, 94, chestTop)
+        ..quadraticBezierTo(104, chestTop, 113, 61)
+        ..quadraticBezierTo(126, 64, 130, 72)
+        ..lineTo(131, 88)
+        ..close(),
+      Paint()..color = shirt,
+    );
+    // Arm der Person liegt am Boden.
+    canvas.drawLine(
+      const Offset(122, 82),
+      const Offset(72, 84),
+      Paint()
+        ..color = Color.lerp(shirt, Colors.black, 0.14)!
+        ..strokeWidth = 7
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(const Offset(67, 84.5), 3.4, Paint()..color = skin);
+    canvas.drawRect(
+      const Rect.fromLTRB(129, 74, 138, 84),
+      Paint()..color = Color.lerp(skin, Colors.black, 0.12)!,
+    );
+    canvas.drawCircle(const Offset(145, 78), 9.5, Paint()..color = skin);
+    // Nase zeigt nach oben, Haare am Hinterkopf.
+    canvas.drawPath(
+      Path()
+        ..moveTo(142, 69.5)
+        ..lineTo(144.5, 65.8)
+        ..lineTo(147, 69)
+        ..close(),
       Paint()..color = skin,
     );
-
-    // Arme und Hände des Helfers von oben.
-    final handY = chestTop - 2;
-    final arm = Paint()
-      ..color = dark ? const Color(0xFF7E6A5A) : const Color(0xFF6D4C41)
-      ..strokeWidth = 9
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(90, handY - 4), Offset(84, 6), arm);
-    canvas.drawLine(Offset(98, handY - 4), Offset(104, 6), arm);
-    final hands = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: Offset(94, handY - 4), width: 22, height: 9),
-      const Radius.circular(4.5),
-    );
-    canvas.drawRRect(hands, Paint()..color = skin);
-    canvas.drawRRect(
-      hands,
+    canvas.drawArc(
+      const Rect.fromLTRB(135.5, 68.5, 154.8, 87.8),
+      -math.pi * 0.25,
+      math.pi * 0.75,
+      false,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..color = Colors.black26,
+        ..strokeWidth = 3
+        ..color = dark ? const Color(0xFF6B5136) : const Color(0xFF8A6844),
+    );
+    canvas.drawLine(
+      const Offset(149, 72.6),
+      const Offset(151, 73.8),
+      Paint()
+        ..strokeWidth = 0.9
+        ..color = const Color(0xFF3B2E26),
     );
 
-    // Tiefenanzeige.
-    const gx = 122.0;
-    final ink = dark ? Colors.white70 : const Color(0xFF455A64);
-    final zone = Rect.fromLTRB(gx, 58 + 5, gx + 4, 58 + 6.5);
+    // Gestreckte Arme und übereinandergelegte Hände, Schultern senkrecht
+    // über den Händen.
     canvas.drawLine(
-      const Offset(gx + 2, 50),
-      const Offset(gx + 2, 70),
+      Offset(79.5, shoulderY + 2),
+      Offset(89.5, handY - 7),
+      sleeve,
+    );
+    canvas.drawLine(
+      Offset(108.5, shoulderY + 2),
+      Offset(98.5, handY - 7),
+      sleeve,
+    );
+    for (final (dy, w) in [(-1.0, 20.0), (-5.0, 17.0)]) {
+      final hand = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(94, handY + dy), width: w, height: 6),
+        const Radius.circular(3),
+      );
+      canvas.drawRRect(hand, Paint()..color = skin);
+      canvas.drawRRect(
+        hand,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.7
+          ..color = Colors.black26,
+      );
+    }
+
+    // Tiefenanzeige.
+    const gx = 126.0;
+    final ink = dark ? Colors.white70 : const Color(0xFF455A64);
+    final zone = Rect.fromLTRB(gx, 48 + 5, gx + 4, 48 + 6.5);
+    canvas.drawLine(
+      const Offset(gx + 2, 44),
+      const Offset(gx + 2, 60),
       Paint()
         ..strokeWidth = 0.8
         ..color = ink,
@@ -402,7 +531,7 @@ class CprPainter extends CustomPainter {
       Paint()..color = const Color(0xFF66BB6A),
     );
     canvas.drawCircle(
-      Offset(gx + 2, chestTop),
+      Offset(gx + 2, chestTop - 10),
       1.8,
       Paint()..color = const Color(0xFFE53935),
     );
@@ -413,7 +542,7 @@ class CprPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, Offset(gx + 6, 60));
+    tp.paint(canvas, Offset(gx + 6, 50));
 
     // Herzschlag-Puls.
     final pulse = 1 + 0.15 * down;

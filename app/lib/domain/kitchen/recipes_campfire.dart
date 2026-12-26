@@ -39,14 +39,17 @@ const campfireRecipes = <Recipe>[
       RecipeLine(
         Ingredient.yeast,
         7,
-        Bi('1 Päckchen Trockenhefe (7 g)', '1 packet dry yeast (7 g)'),
+        Bi('1 Päckchen Trockenhefe (7 g)', '1 packet dry yeast (7 g / ¼ oz)'),
       ),
       RecipeLine(Ingredient.sugar, 5, Bi('1 TL Zucker', '1 tsp sugar')),
       RecipeLine(Ingredient.salt, 8, Bi('1½ TL Salz', '1½ tsp salt')),
       RecipeLine(
         Ingredient.water,
         280,
-        Bi('280 ml lauwarmes Wasser', '280 ml lukewarm water'),
+        Bi(
+          '280 ml lauwarmes Wasser',
+          '280 ml (1 cup plus 3 tbsp) lukewarm water',
+        ),
       ),
       RecipeLine(Ingredient.oil, 30, Bi('3 EL Öl', '3 tbsp oil')),
     ],
@@ -128,13 +131,13 @@ const campfireRecipes = <Recipe>[
       RecipeLine(
         Ingredient.yeast,
         7,
-        Bi('1 Päckchen Trockenhefe (7 g)', '1 packet dry yeast (7 g)'),
+        Bi('1 Päckchen Trockenhefe (7 g)', '1 packet dry yeast (7 g / ¼ oz)'),
       ),
       RecipeLine(Ingredient.salt, 10, Bi('2 TL Salz', '2 tsp salt')),
       RecipeLine(
         Ingredient.water,
         350,
-        Bi('350 ml lauwarmes Wasser', '350 ml lukewarm water'),
+        Bi('350 ml lauwarmes Wasser', '350 ml (1½ cups) lukewarm water'),
       ),
     ],
     steps: [
@@ -147,7 +150,7 @@ const campfireRecipes = <Recipe>[
       Bi(
         'Zu einem runden Laib formen, auf Backpapier in den Dutch Oven '
             'setzen, Deckel drauf und noch 20 Minuten gehen lassen.',
-        'Shape into a round loaf, place it on baking paper in the Dutch '
+        'Shape into a round loaf, place it on parchment paper in the Dutch '
             'oven, put the lid on and let it rise for another 20 minutes.',
       ),
       Bi(
@@ -214,7 +217,7 @@ const campfireRecipes = <Recipe>[
         500,
         Bi(
           '2 Dosen Kidneybohnen (je 250 g abgetropft)',
-          '2 cans kidney beans (250 g each, drained)',
+          '2 cans kidney beans (250 g / 9 oz each, drained)',
         ),
       ),
       RecipeLine(
@@ -223,13 +226,16 @@ const campfireRecipes = <Recipe>[
         Bi(
           '2 Dosen gehackte Tomaten (je 400 g)',
           '2 cans chopped tomatoes '
-              '(400 g each)',
+              '(400 g / 14 oz each)',
         ),
       ),
       RecipeLine(
         Ingredient.corn,
         280,
-        Bi('1 Dose Mais (280 g abgetropft)', '1 can corn (280 g drained)'),
+        Bi(
+          '1 Dose Mais (280 g abgetropft)',
+          '1 can corn (280 g / 10 oz drained)',
+        ),
       ),
       RecipeLine(
         Ingredient.onion,
@@ -248,9 +254,9 @@ const campfireRecipes = <Recipe>[
     ],
     steps: [
       Bi(
-        'Dutch Oven mit etwa zwei Dritteln der Glut darunter erhitzen, Öl '
+        'Dutch Oven mit etwa drei Vierteln der Glut darunter erhitzen, Öl '
             'hinein und die Zwiebeln glasig braten.',
-        'Heat the Dutch oven with about two thirds of the coals underneath, '
+        'Heat the Dutch oven with about three quarters of the coals underneath, '
             'add the oil and fry the onions until translucent.',
       ),
       Bi(
@@ -259,10 +265,10 @@ const campfireRecipes = <Recipe>[
       ),
       Bi(
         'Deckel auflegen, ein paar Briketts obenauf, und 30 bis 45 Minuten '
-            'schmoren lassen. Zum Schmoren gehört mehr Glut unter den Topf '
+            'köcheln lassen. Zum Köcheln gehört mehr Glut unter den Topf '
             'als auf den Deckel. Gelegentlich umrühren.',
         'Put on the lid with a few briquettes on top and let it simmer for '
-            '30 to 45 minutes. For stewing, more coals go under the pot than '
+            '30 to 45 minutes. For simmering, more coals go under the pot than '
             'on the lid. Stir now and then.',
       ),
       Bi(

@@ -57,7 +57,7 @@ const storageRecipes = <Recipe>[
         'Auf zwei Bleche mit Backpapier so dünn wie möglich verstreichen, '
             'etwa 2 mm. Je dünner, desto knuspriger und haltbarer.',
         'Spread it as thinly as possible over two baking sheets lined with '
-            'baking paper, about 2 mm (1/16 in). The thinner, the crisper and '
+            'parchment paper, about 2 mm (1/16 in). The thinner, the crisper and '
             'the longer it keeps.',
       ),
       Bi(
@@ -133,7 +133,7 @@ const storageRecipes = <Recipe>[
       Bi(
         'Äpfel entkernen, Pflaumen entsteinen, alles klein schneiden und mit '
             'einem Schluck Wasser 15 Minuten weich kochen.',
-        'Core the apples, stone the plums, chop everything and cook with a '
+        'Core the apples, pit the plums, chop everything and cook with a '
             'splash of water for 15 minutes until soft.',
       ),
       Bi(
@@ -146,7 +146,7 @@ const storageRecipes = <Recipe>[
         'Auf ein Blech mit Backpapier gleichmäßig 3 bis 4 mm dick '
             'verstreichen. Am Rand etwas dicker, dort trocknet es schneller.',
         'Spread it evenly 3 to 4 mm (⅛ in) thick over a baking sheet lined '
-            'with baking paper. Slightly thicker at the edges, which dry '
+            'with parchment paper. Slightly thicker at the edges, which dry '
             'faster.',
       ),
       Bi(

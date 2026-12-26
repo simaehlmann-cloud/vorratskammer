@@ -1,6 +1,6 @@
 {
   "country": "DE",
-  "version": "2026-12-03",
+  "version": "2026-12-26",
   "source": {
     "name": "BLE/BBK – Vorratstabelle Ernährungsvorsorge (Flyer 2025)",
     "url": "https://www.ernaehrungsvorsorge.de/fileadmin/SITE_MASTER/content/Dokumente/Flyer_Ernaehrungsvorsorge_2025.pdf",
@@ -21,12 +21,12 @@
   },
   "energy": {
     "kcalPerAdultDay": 2200,
-    "verified": false,
-    "note": "Richtwert aus dem Konzept. In der Vorratstabelle nicht als Tageswert genannt – vor Release prüfen."
+    "verified": true,
+    "note": "BLE-Vorratstabelle Mischkost: „bei durchschnittlicher täglicher Energiezufuhr von 2.200 Kilokalorien“."
   },
   "memberFactors": {
     "verified": false,
-    "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
+    "note": "Schätzwert der App. Wasser: D-A-CH-Referenzwerte Getränke 820–1.170 ml (1–12 J.), MRI/BLE rechnet Kinder bis 12 J. mit 1 l Getränken plus 0,5 l Kochwasser. Energie: DGE-Richtwerte 1.000–2.200 kcal (1–12 J.), im Mittel etwa 3/4 eines Erwachsenen.",
     "adult": {
       "water": 1.0,
       "energy": 1.0
@@ -42,7 +42,7 @@
   },
   "pets": {
     "verified": false,
-    "note": "Annahme für den Prototyp – vor Release fachlich prüfen.",
+    "note": "Schätzwert der App: rund 50–60 ml je kg Körpergewicht, Hund 10 kg, Katze 4 kg.",
     "dog": {
       "waterLitersPerDay": 0.6
     },

@@ -89,7 +89,7 @@ const forestSpots = <OutdoorSpot>[
         'Paracord 550 trägt rund 250 kg und hat sieben Innenfäden, die sich '
             'einzeln als Nähgarn oder Angelschnur nutzen lassen. Drei Knoten '
             'reichen: Palstek (feste Schlaufe), Spannknoten (verstellbare '
-            'Abspannung) und Webeleinstek (am Baum).',
+            'Abspannung) und Mastwurf (am Baum).',
         'Paracord 550 holds about 550 lb and has seven inner strands you can '
             'use as sewing thread or fishing line. Three knots are enough: '
             'bowline (fixed loop), taut-line hitch (adjustable guy line) and '

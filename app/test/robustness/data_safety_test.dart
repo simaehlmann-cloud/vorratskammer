@@ -46,6 +46,12 @@ void main() {
       expect(s.problem, isNull);
     });
 
+    test('Speicher nicht lesbar ist kein erster Start', () async {
+      SharedPreferencesAsyncPlatform.instance = _UnreadablePrefs();
+      final s = await SharedPrefsStore().load();
+      expect(s.problem, LoadProblem.unreadable);
+    });
+
     test('beschädigter Stand: Sicherung gilt, Rohdaten bleiben', () async {
       final store = SharedPrefsStore();
       await store.save(const PersistedState(onboarded: true, batches: [pasta]));
@@ -275,6 +281,15 @@ class _DiskBundle extends CachingAssetBundle {
   @override
   Future<ByteData> load(String key) async =>
       ByteData.sublistView(File(key).readAsBytesSync());
+}
+
+/// Jeder Lesezugriff scheitert (z. B. Gerät noch gesperrt).
+base class _UnreadablePrefs extends InMemorySharedPreferencesAsync {
+  _UnreadablePrefs() : super.empty();
+
+  @override
+  Future<String?> getString(String key, SharedPreferencesOptions options) =>
+      throw StateError('gesperrt');
 }
 
 class _FullStore implements AppStore {

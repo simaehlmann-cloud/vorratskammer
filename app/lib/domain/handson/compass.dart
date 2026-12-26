@@ -42,7 +42,7 @@ const compassIntro = Bi(
       'Übe hier die zwei Handgriffe, die du draußen brauchst: Marschzahl '
       'einstellen und einnorden. Die rote Nadel zeigt immer nach Norden.',
   'A baseplate compass shows you a direction, even with no phone or '
-      'signal. Practise the two moves you need outdoors: set the bearing '
+      'signal. Practice the two moves you need outdoors: set the bearing '
       'and orient the compass. The red needle always points north.',
 );
 
@@ -66,7 +66,7 @@ abstract final class CompassTexts {
         'or rock in that direction and walk to it.',
   );
   static const nextTask = Bi('Nächste Übung', 'Next exercise');
-  static const restart = Bi('Nochmal üben', 'Practise again');
+  static const restart = Bi('Nochmal üben', 'Practice again');
   static const badge = Bi(
     'Kompass-Abzeichen: Du kannst Marschzahlen einstellen und einnorden.',
     'Compass badge: you can set bearings and orient your compass.',

@@ -15,6 +15,7 @@ import '../data/sync/vorrat_file.dart';
 import '../domain/calculation/supply_calculator.dart';
 import '../domain/handson/challenges.dart';
 import '../domain/household/household.dart';
+import '../domain/household/household_targets.dart';
 import '../domain/inventory/batch.dart';
 import '../domain/inventory/catalog.dart';
 import '../domain/inventory/unit_options.dart';
@@ -273,10 +274,11 @@ final catalogProvider = Provider<Catalog?>((ref) {
   if (data == null) return null;
   var catalog = data.catalog.withCustom(ref.watch(customItemsProvider));
   final s = ref.watch(stringsProvider);
+  final household = ref.watch(householdProvider);
   // Brennholz zählt in der Einheit, die der Haushalt gewählt hat.
   final wood = catalog[firewoodId];
   if (wood != null) {
-    final unit = ref.watch(householdProvider.select((h) => h.firewoodUnit));
+    final unit = household.firewoodUnit;
     catalog = catalog.replacing(
       wood.withUnit(
         s.woodUnitName(unit, 1),
@@ -287,7 +289,7 @@ final catalogProvider = Provider<Catalog?>((ref) {
     );
   }
   // Kraftstoff, Gasflaschen, Powerstation …: gewählte oder Standardeinheit.
-  final choices = ref.watch(householdProvider.select((h) => h.unitChoices));
+  final choices = household.unitChoices;
   for (final id in unitOptions.keys) {
     final item = catalog[id];
     final o = unitOptionFor(id, choices[id]);
@@ -300,6 +302,13 @@ final catalogProvider = Provider<Catalog?>((ref) {
         step: o.step,
       ),
     );
+  }
+  // Decken, Masken, Toilettenpapier …: Soll nach Haushaltsgröße.
+  for (final item in catalog.items.toList()) {
+    if (item.isCustom || item.target == null) continue;
+    final target = householdTarget(item.id, household);
+    if (target == null || target == item.target) continue;
+    catalog = catalog.replacing(item.withTarget(target));
   }
   return catalog;
 });
