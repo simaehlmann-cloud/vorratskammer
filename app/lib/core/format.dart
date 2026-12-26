@@ -80,3 +80,17 @@ double? parseDecimal(String input, {bool grouped = false}) {
   final v = double.tryParse(s);
   return v == null || v.isNaN || v.isInfinite ? null : v;
 }
+
+/// Zahl, Leerzeichen, Einheit: „500 g“, „20 × 20 cm“, „121 °C“.
+final _numberUnit = RegExp(
+  r'(?<=[\d½¼¾]) (?=(?:×|°C|°F|%|kcal|kWh|Wh|kg|mg|g|ml|l|cm|mm|km|m|Std\.|TL|EL|'
+  r'tsp|tbsp|lb|oz|ft|in|gal|cups?|Liter|Litern|Minuten|Tage|Tagen|Meter|'
+  r'minutes|days|liters?|gallons?|feet)(?![\wäöüß]))|(?<=×) (?=\d)',
+);
+
+/// Setzt zwischen Zahl und Einheit ein geschütztes Leerzeichen, damit die
+/// Zeile dort nicht umbricht. Ergebnisse werden gemerkt, weil dieselben
+/// Texte bei jedem Aufbau der Seite gebraucht werden.
+String keepUnits(String text) =>
+    _kept[text] ??= text.replaceAll(_numberUnit, '\u00A0');
+final _kept = <String, String>{};

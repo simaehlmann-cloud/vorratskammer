@@ -52,7 +52,7 @@ void main() {
         final t = priv.plainText;
         for (final term
             in en
-                ? ['colour scheme', 'vibration', 'timer sound', 'Reset app']
+                ? ['color scheme', 'vibration', 'timer sound', 'Reset app']
                 : [
                     'Farbschema',
                     'Vibration',

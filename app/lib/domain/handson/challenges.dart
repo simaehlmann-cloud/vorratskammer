@@ -78,7 +78,7 @@ const challenges = <Challenge>[
         'light',
         Bi(
           'Abends nur Taschenlampe, Stirnlampe oder Laterne benutzen.',
-          'Use only torches, headlamps or lanterns in the evening.',
+          'Use only flashlights, headlamps or lanterns in the evening.',
         ),
       ),
       ChallengeTask(
@@ -202,11 +202,12 @@ const challenges = <Challenge>[
         'count',
         Bi(
           'Abends nachmessen: Wie viele Liter hat jede Person gebraucht? '
-              'Das BBK rechnet mit 2 Litern pro Person und Tag zum Trinken und '
-              'Kochen.',
-          'In the evening, measure: how many litres did each person use? '
-              'Plan with about 2 litres per person per day for drinking and '
-              'cooking.',
+              'Zum Trinken und Kochen rechnen Behörden je nach Land mit 2 bis '
+              '3 Litern pro Person und Tag.',
+          'In the evening, measure: how many liters did each person use? '
+              'Agencies plan with 2 to 3 liters per person per day for '
+              'drinking and cooking, in the US with one gallon including '
+              'hygiene.',
         ),
       ),
     ],
@@ -341,7 +342,7 @@ const challenges = <Challenge>[
       'Ein Abend draußen, an einer erlaubten Feuerstelle im Garten oder auf '
           'dem Grillplatz. Hier kommt alles aus „Zum Ausprobieren“ zusammen.',
       'An evening outside at a permitted fire pit in the garden or at a '
-          'barbecue site. Everything from “Try it yourself” comes together '
+          'picnic area with a fire pit. Everything from “Try it yourself” comes together '
           'here.',
     ),
     tasks: [

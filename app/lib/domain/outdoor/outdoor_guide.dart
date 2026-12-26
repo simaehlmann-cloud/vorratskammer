@@ -2,6 +2,7 @@ import '../../l10n/bi.dart';
 import '../kitchen/kitchen_guide.dart';
 import '../kitchen/recipe.dart';
 import 'outdoor_fire_guide.dart';
+import 'outdoor_safety_guide.dart';
 
 /// Ein Platz im Außenbereich (Grill, Holzstapel, Aggregat …) mit kurzem
 /// Text und den passenden Katalogartikeln. Die Sicherheitshinweise der
@@ -126,6 +127,7 @@ const outdoorSpots = <OutdoorSpot>[
       ),
     ],
     catalogIds: ['gas_grill', 'propane_bottle'],
+    sections: [grillCooking, propaneCheck],
   ),
   OutdoorSpot(
     id: 'generator',
@@ -142,6 +144,7 @@ const outdoorSpots = <OutdoorSpot>[
       ),
     ],
     catalogIds: ['generator', 'fuel_canister', 'power_station'],
+    sections: [generatorPlacement, generatorUse],
     handsOn: ['challenges'],
   ),
   OutdoorSpot(
@@ -163,6 +166,7 @@ const outdoorSpots = <OutdoorSpot>[
         'Keep it covered so no children can fall in and no mosquitoes breed.',
       ),
     ],
+    sections: [rainFlushing, rainDrinking],
   ),
   OutdoorSpot(
     id: 'extinguisher',
@@ -177,5 +181,6 @@ const outdoorSpots = <OutdoorSpot>[
       ),
     ],
     catalogIds: ['fire_extinguisher'],
+    sections: [extinguisherUse, greaseFire, extinguisherChoice],
   ),
 ];

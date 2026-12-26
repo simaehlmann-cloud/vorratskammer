@@ -10,6 +10,7 @@ import '../../domain/medicine/health_notice.dart';
 import '../common/guide_icons.dart';
 import '../common/health_notice.dart';
 import '../detail_card/detail_sheet.dart';
+import '../common/page_layout.dart';
 
 Future<void> showMedicineCabinet(BuildContext context) => Navigator.of(
   context,
@@ -84,11 +85,14 @@ class _MedicineCabinetScreenState extends ConsumerState<MedicineCabinetScreen>
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: readingInsets(
+          context,
+          const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        ),
         children: [
           const HealthNotice(
             kind: HealthNoticeKind.medicine,
-            margin: EdgeInsets.only(bottom: 12),
+            margin: EdgeInsets.only(bottom: 24),
           ),
           Center(
             child: ConstrainedBox(
@@ -96,7 +100,7 @@ class _MedicineCabinetScreenState extends ConsumerState<MedicineCabinetScreen>
               child: _Cabinet(doors: _doors, onClosedTap: _toggle),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 24),
           Text(
             s.cabinetHint,
             textAlign: TextAlign.center,
@@ -192,7 +196,7 @@ class _Cabinet extends StatelessWidget {
                               child: Transform(
                                 alignment: Alignment.centerLeft,
                                 transform: Matrix4.identity()
-                                  ..setEntry(3, 2, 0.0012)
+                                  ..setEntry(3, 2, 0.0006)
                                   ..rotateY(angle),
                                 child: const _Door(left: true),
                               ),
@@ -205,7 +209,7 @@ class _Cabinet extends StatelessWidget {
                               child: Transform(
                                 alignment: Alignment.centerRight,
                                 transform: Matrix4.identity()
-                                  ..setEntry(3, 2, 0.0012)
+                                  ..setEntry(3, 2, 0.0006)
                                   ..rotateY(-angle),
                                 child: const _Door(left: false),
                               ),

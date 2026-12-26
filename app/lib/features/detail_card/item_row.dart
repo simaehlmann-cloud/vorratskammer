@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../batches/batch_editor.dart';
+import '../common/page_layout.dart';
 import '../custom_items/custom_item_screen.dart';
 import '../../domain/inventory/batch.dart';
 import '../../domain/inventory/catalog.dart';
@@ -30,7 +32,9 @@ class ItemRow extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
 
     final notes = <String>[
-      if (item.liters > 0) s.perUnitWater(item.liters, item.unit),
+      // „1 l je Liter“ sagt nichts.
+      if (item.liters > 0 && item.liters != 1)
+        s.perUnitWater(item.liters, item.unit),
       if (item.kcal > 0) s.perUnitKcal(item.kcal, item.unit),
       if (item.target != null && !item.optional) s.target(item.target!),
       if (item.optional) s.optionalTag,
@@ -96,67 +100,128 @@ class ItemRow extends ConsumerWidget {
       );
     }
 
-    return ListTile(
-      onTap: () => showBatchEditor(context, item),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      leading: _StatusDot(status: status, blocked: blackoutBlocked),
-      title: Text(item.name),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            [
-              ...notes,
-              if (status == BestBeforeStatus.expired) s.expired,
-              if (status == BestBeforeStatus.soon) s.expiresSoon,
-              if (blackoutBlocked) s.unusableWithoutStove,
-            ].join(' · '),
-            style: theme.textTheme.bodySmall,
-          ),
-          if (isWood) _WoodUnitPicker(unit: household.firewoodUnit),
-          if (options != null && options.length > 1 && option != null)
-            _UnitPicker(item: item, options: options, current: option),
-        ],
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ?info,
-          IconButton(
-            tooltip: s.decrease(item.name),
-            onPressed: qty > 0 ? () => notifier.adjust(item.id, -step) : null,
-            icon: const Icon(Icons.remove_circle_outline),
-          ),
-          SizedBox(
-            width: unitLabel == null ? 32 : 72,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text.rich(
-                TextSpan(
-                  text: s.qty(qty),
-                  children: [
-                    if (unitLabel != null)
-                      TextSpan(
-                        text: ' $unitLabel',
-                        style: theme.textTheme.labelSmall,
-                      ),
-                  ],
-                ),
-                key: const ValueKey('item-qty'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium,
-                semanticsLabel: '${s.qty(qty)} ${item.unitFor(qty)}',
+    final stepper = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: s.decrease(item.name),
+          onPressed: qty > 0 ? () => notifier.adjust(item.id, -step) : null,
+          icon: const Icon(Icons.remove_circle_outline),
+        ),
+        SizedBox(
+          width: unitLabel == null ? 32 : 72,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
+              TextSpan(
+                text: s.qty(qty),
+                children: [
+                  if (unitLabel != null)
+                    TextSpan(
+                      text: ' $unitLabel',
+                      style: theme.textTheme.labelSmall,
+                    ),
+                ],
               ),
+              key: const ValueKey('item-qty'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+              semanticsLabel: '${s.qty(qty)} ${item.unitFor(qty)}',
             ),
           ),
-          IconButton(
-            tooltip: s.increase(item.name),
-            onPressed: () => notifier.adjust(item.id, step),
-            icon: const Icon(Icons.add_circle_outline),
+        ),
+        IconButton(
+          tooltip: s.increase(item.name),
+          onPressed: () => notifier.adjust(item.id, step),
+          icon: const Icon(Icons.add_circle_outline),
+        ),
+      ],
+    );
+
+    final hasPicker =
+        isWood || (options != null && options.length > 1 && option != null);
+    final picker = isWood
+        ? _WoodUnitPicker(unit: household.firewoodUnit)
+        : hasPicker
+        ? _UnitPicker(item: item, options: options!, current: option!)
+        : null;
+    final notesText = Text(
+      [
+        ...notes,
+        if (status == BestBeforeStatus.expired) s.expired,
+        if (status == BestBeforeStatus.soon) s.expiresSoon,
+        if (blackoutBlocked) s.unusableWithoutStove,
+      ].join(' · '),
+      style: theme.textTheme.bodySmall,
+    );
+    final name = keepUnits(item.name);
+    final dot = _StatusDot(status: status, blocked: blackoutBlocked);
+    void open() => showBatchEditor(context, item);
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Platz für den Namen neben Zähler und Info-Knopf.
+        final beside =
+            box.maxWidth -
+            (16 + 24 + 16) - // Rand, Punkt (ListTile: mind. 24), Abstand
+            (16 + 16) - // Abstand und Rand rechts
+            (unitLabel == null ? 32 : 72) -
+            2 * 48 -
+            (info == null ? 0 : 40);
+        if (!(hasPicker && box.maxWidth < 600) &&
+            textFits(
+              context,
+              name,
+              theme.textTheme.bodyLarge,
+              width: beside,
+              maxLines: 2,
+            )) {
+          return ListTile(
+            onTap: open,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            leading: dot,
+            title: Text(name),
+            subtitle: picker != null
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [notesText, picker],
+                  )
+                : notesText,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [?info, stepper],
+            ),
+          );
+        }
+        // Sonst hat der Name die ganze Breite für sich, und der Zähler steht
+        // darunter. Nebeneinander brachen lange Namen („Notstromaggregat“)
+        // auf dem Handy mitten im Wort um.
+        return ListTile(
+          onTap: open,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+          titleAlignment: ListTileTitleAlignment.titleHeight,
+          leading: dot,
+          title: Row(
+            children: [
+              Expanded(child: Text(name)),
+              ?info,
+            ],
           ),
-        ],
-      ),
+          subtitle: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [notesText, ?picker],
+                ),
+              ),
+              stepper,
+            ],
+          ),
+        );
+      },
     );
   }
 }

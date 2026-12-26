@@ -268,7 +268,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Colour scheme'), findsOneWidget);
+    expect(find.text('Color scheme'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
   });
 }

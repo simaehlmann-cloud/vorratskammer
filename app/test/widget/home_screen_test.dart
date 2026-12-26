@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:vorratskammer/core/format.dart';
 import 'package:vorratskammer/data/app_data.dart';
 import 'package:vorratskammer/data/open_food_facts/off_client.dart';
 import 'package:vorratskammer/data/purchase/pro_store.dart';
@@ -118,7 +119,7 @@ void main() {
     // Wirkung wird erklärt.
     expect(find.textContaining('Kein Strom'), findsOneWidget);
     expect(find.textContaining('kcal weg'), findsOneWidget);
-    expect(find.textContaining('2 statt 4 Tage'), findsOneWidget);
+    expect(find.textContaining('2 Tage statt 4 Tage'), findsOneWidget);
   });
 
   testWidgets('Tippen auf Wasser öffnet Detailkarte, + erhöht die Menge', (
@@ -141,7 +142,7 @@ void main() {
     expect(find.text('Wasser in eigenen Behältern'), findsOneWidget);
     // Lebensmittel folgen unter dem Wasser.
     await tester.scrollUntilVisible(
-      find.text('Nudeln 500 g'),
+      find.text(keepUnits('Nudeln 500 g')),
       200,
       scrollable: find
           .byWidgetPredicate(
@@ -193,7 +194,7 @@ void main() {
     final c = await pumpApp(tester);
     await tester.tap(find.byKey(const ValueKey('hotspot-water')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Wasserkanister 10 l'));
+    await tester.tap(find.text(keepUnits('Wasserkanister 10 l')));
     await tester.pumpAndSettle();
     expect(find.text('Noch nichts erfasst.'), findsOneWidget);
 
@@ -255,7 +256,11 @@ void main() {
     await tester.tap(find.text('Quellen & Hinweise'));
     await tester.pumpAndSettle();
     expect(find.text('Haftungshinweis'), findsOneWidget);
-    expect(find.textContaining('Kalorien pro Tag'), findsOneWidget);
+    expect(find.text('Schätzwerte der App'), findsOneWidget);
+    expect(
+      find.textContaining('drei Viertel eines Erwachsenen'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('ohne Pro: Evakuierung zeigt Pro-Hinweis, Szenario bleibt', (
@@ -295,7 +300,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Liste'));
     await tester.pumpAndSettle();
-    expect(find.text('Nudeln 500 g'), findsNothing);
+    expect(find.text(keepUnits('Nudeln 500 g')), findsNothing);
     expect(find.text('Dokumentenmappe angelegt'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Rucksack griffbereit'),
@@ -691,9 +696,10 @@ void main() {
     // Katalog und Detailkarte auf Englisch.
     await tester.tap(find.byKey(const ValueKey('hotspot-water')));
     await tester.pumpAndSettle();
-    expect(find.text('Water container 10 l'), findsOneWidget);
+    expect(find.text(keepUnits('Water container 10 l')), findsOneWidget);
     expect(find.textContaining('Lasts 0 of 10 days'), findsOneWidget);
-    Navigator.of(tester.element(find.text('Water container 10 l'))).pop();
+    Navigator.of(tester.element(find.text(keepUnits('Water container 10 l'))))
+        .pop();
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('language-flag')));

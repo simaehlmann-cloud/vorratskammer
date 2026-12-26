@@ -25,13 +25,13 @@
 
 - CH: Das BWL nennt 9 l Wasser (= 3 Tage à 3 l) plus weitere Getränke. Die App rechnet 3 l/Tag über die ganze Dauer und zeigt dazu einen Hinweis: Schweizer Empfehlung, DE rechnet mit 2 l, AT mit 2,5 l (Entscheidung Simon, 2026-12-03).
 - AT: Zivilschutz Steiermark nennt abweichend „eine Woche“ und 1,5 l Trinken + 3,5 l Hygiene pro Tag; die App folgt dem BMI.
-- kcal pro Tag nennt keine der Quellen als Vorratswert; überall 2.200 kcal, als ungeprüft markiert.
+- kcal pro Tag: Die BLE-Vorratstabelle Mischkost nennt 2.200 kcal je Person und Tag (geprüft 2026-12-26). AT und CH nennen keinen Tageswert, dort 2.200 kcal als Schätzwert der App.
+- Kinder (3/4) und Babys (Wasser 1/2, Energie 0,4) sind Schätzwerte im Mittel der D-A-CH-Referenzwerte; Haustiere rund 50–60 ml je kg (Hund 10 kg, Katze 4 kg). Die App nennt sie auf „Quellen & Hinweise“.
 - Katalog ist für DE/AT/CH gemeinsam (`catalog/de.json`).
 - US: Ready.gov nennt keine feste Dauer („several days“) und keine 2 Wochen mehr; die App startet mit 3 Tagen. kcal 2.000 als ungeprüfte Annahme. Oberfläche vorerst deutsch und metrisch; Englisch und Gallonen folgen.
 
 ## Offen
 
-- kcal-Werte DE (in der Vorratstabelle nicht als Tageswert genannt)
 - AT: aktuelle Empfehlung des Zivilschutzverbands
 - CH: Wassermenge laut Rechner-Ergebnis
 - Jodtabletten: je Land nur als Verweis auf die Behörde, keine Einnahmeempfehlung

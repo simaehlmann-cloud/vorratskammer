@@ -158,7 +158,7 @@ const moreCampfireRecipes = <Recipe>[
         'Äpfel entkernen, in Spalten schneiden und mit dem Zimt in den Dutch '
             'Oven geben. Am besten Backpapier unterlegen.',
         'Core the apples, cut them into wedges and put them in the Dutch '
-            'oven with the cinnamon. Lining it with baking paper helps.',
+            'oven with the cinnamon. Lining it with parchment paper helps.',
       ),
       Bi(
         'Haferflocken, Mehl, Zucker, Salz und Butter mit den Fingern zu '
@@ -218,7 +218,10 @@ const moreCampfireRecipes = <Recipe>[
       RecipeLine(
         Ingredient.corn,
         280,
-        Bi('1 Dose Mais (abgetropft 280 g)', '1 can corn (280 g drained)'),
+        Bi(
+          '1 Dose Mais (abgetropft 280 g)',
+          '1 can corn (280 g / 10 oz drained)',
+        ),
       ),
       RecipeLine(
         Ingredient.cannedTomatoes,
@@ -340,7 +343,7 @@ const moreCampfireRecipes = <Recipe>[
             'den Geschmack.',
         'Hang the kettle low over the flames. Heat the oil and fry the diced '
             'onions until golden. This takes 10 minutes and makes the '
-            'flavour.',
+            'flavor.',
       ),
       Bi(
         'Kessel kurz vom Feuer nehmen, Paprikapulver unterrühren (es wird '
@@ -484,7 +487,7 @@ const moreCampfireRecipes = <Recipe>[
       'Nudeln garen direkt in der Tomatensoße. Spart Wasser, Brennstoff und '
           'Abwasch.',
       'The pasta cooks right in the tomato sauce. Saves water, fuel and '
-          'washing up.',
+          'washing dishes.',
     ),
     energy: {CookingEnergy.fire, CookingEnergy.camping, CookingEnergy.stove},
     portions: 4,

@@ -17,7 +17,7 @@ const waterFilterSteps = [
   Bi(
     'Den Boden einer 1,5-Liter-Flasche abschneiden, die Flasche umgedreht '
         'aufhängen und einen Becher darunterstellen. Deckel ab.',
-    'Cut the bottom off a 1.5 litre bottle, hang it upside down and put a '
+    'Cut the bottom off a 1.5 liter bottle, hang it upside down and put a '
         'cup underneath. Take the cap off.',
   ),
   Bi(
@@ -29,7 +29,7 @@ const waterFilterSteps = [
   Bi(
     'Eine Schicht zerstoßene Holzkohle aus dem Lagerfeuer, keine '
         'Grillbriketts mit Zusätzen. Sie bindet Geruch und Geschmack.',
-    'A layer of crushed charcoal from a campfire, not barbecue briquettes '
+    'A layer of crushed charcoal from a campfire, not charcoal briquettes '
         'with additives. It binds smell and taste.',
   ),
   Bi(
@@ -61,6 +61,6 @@ const waterFilterSteps = [
 ];
 
 const waterFilterSource = Bi(
-  'Quellen: WHO, Boil water (2015); BBK, Ratgeber Notfallvorsorge.',
+  'Quellen: WHO, Boil water (2015); BBK, Ratgeber „Vorsorgen für Krisen und Katastrophen“.',
   'Sources: WHO, Boil water (2015); CDC, Making water safe in an emergency.',
 );

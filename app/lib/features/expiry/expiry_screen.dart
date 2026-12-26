@@ -6,6 +6,7 @@ import '../../domain/inventory/expiry.dart';
 import '../../state/providers.dart';
 import '../batches/batch_editor.dart';
 import '../detail_card/category_info.dart';
+import '../common/page_layout.dart';
 
 /// Bald ablaufende und abgelaufene Chargen.
 final expiringProvider = Provider<List<ExpiringBatch>>((ref) {
@@ -88,7 +89,10 @@ class ExpiryScreen extends ConsumerWidget {
               ),
             )
           : ListView(
-              padding: const EdgeInsets.only(bottom: 32),
+              padding: readingInsets(
+                context,
+                const EdgeInsets.only(bottom: 32),
+              ),
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),

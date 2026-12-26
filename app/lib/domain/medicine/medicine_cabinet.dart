@@ -61,15 +61,13 @@ const cabinetItems = <CabinetItem>[
     id: 'dressings',
     shelf: CabinetShelf.top,
     icon: 'medical_services',
-    name: Bi(
-      'Verbandpäckchen und Mullbinden',
-      'Wound dressings and gauze rolls',
-    ),
+    name: Bi('Verband und Binden', 'Dressings and gauze'),
     what: Bi(
-      'Sterile Wundauflagen und Binden decken größere Wunden ab und stillen '
-          'Blutungen mit leichtem Druck.',
-      'Sterile pads and bandages cover larger wounds and help stop bleeding '
-          'with gentle pressure.',
+      'Sterile Wundauflagen und Binden decken größere Wunden ab. Bei '
+          'starker Blutung sofort fest auf die Wunde drücken und einen '
+          'Druckverband anlegen.',
+      'Sterile pads and bandages cover larger wounds. For heavy bleeding, '
+          'press firmly on the wound at once and apply a pressure bandage.',
     ),
     tip: Bi(
       'Ein fertiger Verbandkasten nach DIN 13157 (Betrieb) oder DIN 13164 '

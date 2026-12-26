@@ -10,6 +10,7 @@ import '../../domain/inventory/custom_item.dart';
 import '../../l10n/strings.dart';
 import '../../state/providers.dart';
 import 'scanner_screen.dart';
+import '../common/page_layout.dart';
 
 /// Öffnet das Formular für einen neuen oder vorhandenen eigenen Artikel.
 Future<void> showCustomItemScreen(
@@ -50,7 +51,7 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
   final _formKey = GlobalKey<FormState>();
   final _barcode = TextEditingController();
   final _name = TextEditingController();
-  late final _unit = TextEditingController(text: _s.defaultUnit);
+  final _unit = TextEditingController();
   final _liters = TextEditingController();
   final _kcal = TextEditingController();
   final _target = TextEditingController(text: '1');
@@ -68,6 +69,9 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
   @override
   void initState() {
     super.initState();
+    // Hier und nicht erst beim Zeichnen: Rucksack und Dokumente zeigen das
+    // Feld nie, und beim Aufräumen wäre `ref` schon ungültig.
+    _unit.text = _s.defaultUnit;
     _category = widget.initialCategory ?? Category.food;
     final e = widget.existing;
     if (e != null) _load(e);
@@ -241,7 +245,7 @@ class _CustomItemScreenState extends ConsumerState<CustomItemScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: readingInsets(context, const EdgeInsets.all(16)),
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

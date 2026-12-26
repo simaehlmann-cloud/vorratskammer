@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../state/providers.dart';
 import '../common/collapsible_card.dart';
 import '../common/night_dim.dart';
+import '../common/page_layout.dart';
 
 /// Ein antippbarer Platz in einem gerenderten Nebenraum (Küche, draußen).
 class SceneSpot {
@@ -117,7 +118,7 @@ class SceneRoom extends StatelessWidget {
                         top: spot.rect.top * size.height,
                         width: spot.rect.width * size.width,
                         height: spot.rect.height * size.height,
-                        child: _SpotHotspot(spot: spot),
+                        child: _SpotHotspot(spot: spot, sceneWidth: size.width),
                       ),
                     if (onFullscreen case final open?)
                       // Links unten: Rechts unten liegen in den Szenen oft
@@ -144,9 +145,12 @@ class SceneRoom extends StatelessWidget {
 }
 
 class _SpotHotspot extends StatelessWidget {
-  const _SpotHotspot({required this.spot});
+  const _SpotHotspot({required this.spot, required this.sceneWidth});
 
   final SceneSpot spot;
+
+  /// Breite des ganzen Bildes, bestimmt die Schriftgröße der Schilder.
+  final double sceneWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -162,13 +166,30 @@ class _SpotHotspot extends StatelessWidget {
           onTap: spot.onTap,
           child: LayoutBuilder(
             builder: (context, box) {
-              // Schmale Plätze (Handy): nur das Symbol, der Name steht im
-              // Tooltip und im Label für Screenreader.
-              final compact = box.maxWidth < 72;
+              // Auf großen Bildern (iPad) darf die Schrift mitwachsen.
+              final fontSize = sceneWidth > 640 ? 13.0 : 11.0;
+              final style = TextStyle(
+                color: const Color(0xFF2F3B2E),
+                fontSize: fontSize,
+                height: 1.15,
+                fontWeight: FontWeight.w700,
+              );
+              // Der Name steht nur da, wenn er ohne Verkleinern in höchstens
+              // zwei Zeilen passt. Sonst genügt das Symbol; der Name steht
+              // dann im Tooltip und im Label für Screenreader.
+              final labelWidth = box.maxWidth - 8 - 16 - 19;
+              final compact = !textFits(
+                context,
+                spot.label,
+                style,
+                width: labelWidth,
+                maxLines: 2,
+                maxHeight: box.maxHeight - 12,
+              );
               return Align(
                 alignment: Alignment.topCenter,
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 4),
+                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
                   child: Tooltip(
                     message: spot.label,
                     child: FittedBox(
@@ -191,12 +212,15 @@ class _SpotHotspot extends StatelessWidget {
                             Icon(spot.icon, size: 15, color: AppColors.seed),
                             if (!compact) ...[
                               const SizedBox(width: 4),
-                              Text(
-                                spot.label,
-                                style: const TextStyle(
-                                  color: Color(0xFF2F3B2E),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: labelWidth,
+                                ),
+                                child: Text(
+                                  spot.label,
+                                  maxLines: 2,
+                                  textWidthBasis: TextWidthBasis.longestLine,
+                                  style: style,
                                 ),
                               ),
                             ],
@@ -245,13 +269,15 @@ class SceneScaffold extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     void fullscreen() => showSceneFullscreen(context, room, title: title);
-    final children = [
+    List<Widget> below({required bool roomy}) => [
       Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(intro)),
       CollapsibleCard(
         id: 'scene-list',
         title: s.sceneListTitle,
         leading: Icons.list_alt_outlined,
         count: tiles.length,
+        // Auf dem iPad ist neben oder unter dem Bild Platz genug.
+        initiallyExpanded: roomy,
         expandLabel: s.expand,
         collapseLabel: s.collapse,
         children: tiles,
@@ -259,7 +285,7 @@ class SceneScaffold extends ConsumerWidget {
       ...footer,
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: FittedTitle(title)),
       body: SafeArea(
         top: false,
         child: LayoutBuilder(
@@ -281,7 +307,10 @@ class SceneScaffold extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 16),
-                    Expanded(flex: 2, child: ListView(children: children)),
+                    Expanded(
+                      flex: 2,
+                      child: ListView(children: below(roomy: true)),
+                    ),
                   ],
                 ),
               );
@@ -295,7 +324,7 @@ class SceneScaffold extends ConsumerWidget {
                   fullscreenTooltip: s.sceneFullscreen,
                 ),
                 const SizedBox(height: 12),
-                ...children,
+                ...below(roomy: box.maxWidth >= 700),
               ],
             );
           },
@@ -410,7 +439,7 @@ class SceneAreaTile extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-      title: Text(title),
+      title: FittedTitle(title),
       subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
       trailing: const Icon(Icons.chevron_right),
       onTap: onTap,

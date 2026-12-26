@@ -43,6 +43,17 @@ class PdfDocuments {
   /// nicht mehr.
   static const _maxPages = 1000;
 
+  /// Emojis aus eigenen Artikelnamen und Lagerorten kennt die PDF-Schrift
+  /// nicht und druckt dafür Kästchen; im Ausdruck fallen sie deshalb weg.
+  static String printable(String text) {
+    final clean = String.fromCharCodes(
+      text.runes.where(
+        (r) => r < 0x2190 && r != 0x200D || (r >= 0x2C60 && r < 0xD800),
+      ),
+    ).replaceAll(RegExp(r'\s+'), ' ').trim();
+    return clean.isEmpty ? '–' : clean;
+  }
+
   /// Einkaufs- und Lückenliste zum Abhaken.
   Future<Uint8List> shoppingList(List<Gap> gaps) {
     final doc = _doc(_s.shoppingList);
@@ -99,7 +110,7 @@ class PdfDocuments {
           final status = b.statusOn(today);
           rows.add([
             _s.category(c),
-            item.name,
+            printable(item.name),
             '${_s.qty(b.quantity)} ${item.unitFor(b.quantity)}',
             b.bestBefore == null
                 ? '–'
@@ -109,7 +120,7 @@ class PdfDocuments {
                           : status == BestBeforeStatus.soon
                           ? ' (${_s.soonShort})'
                           : ''),
-            b.location ?? '–',
+            printable(b.location ?? '–'),
           ]);
         }
       }
@@ -211,7 +222,10 @@ class PdfDocuments {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              pw.Text(title, style: const pw.TextStyle(fontSize: 11)),
+              pw.Text(
+                printable(title),
+                style: const pw.TextStyle(fontSize: 11),
+              ),
               pw.Text(
                 hint,
                 style: const pw.TextStyle(

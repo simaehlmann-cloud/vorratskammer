@@ -8,6 +8,7 @@ import '../pro/pro_sheet.dart';
 import '../settings/language_flag.dart';
 import 'legal_page.dart';
 import 'legal_texts.dart';
+import '../common/page_layout.dart';
 
 /// Versionsnummer der installierten App, z. B. „1.0.0 (1)“. In Tests per
 /// Override ersetzbar, weil `PackageInfo` dort keine Plattform hat.
@@ -45,7 +46,10 @@ class AboutAppScreen extends ConsumerWidget {
         actions: const [LanguageFlagButton()],
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: readingInsets(
+          context,
+          const EdgeInsets.symmetric(vertical: 16),
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

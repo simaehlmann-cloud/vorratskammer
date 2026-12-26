@@ -6,6 +6,7 @@ import '../../domain/kitchen/recipes.dart';
 import '../../state/providers.dart';
 import '../outdoor/dutch_oven_calculator.dart';
 import 'kitchen_screen.dart';
+import '../common/page_layout.dart';
 
 Future<void> showRecipe(BuildContext context, Recipe recipe) => Navigator.of(
   context,
@@ -33,10 +34,20 @@ class RecipeScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(recipe.title.of(s))),
+      appBar: AppBar(title: FittedTitle(recipe.title.of(s))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: readingInsets(
+          context,
+          const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        ),
         children: [
+          RoundedPicture(
+            key: const Key('recipe-picture'),
+            asset: recipeAsset(recipe.id),
+            aspectRatio: 1.6,
+            semanticLabel: recipe.title.of(s),
+          ),
+          const SizedBox(height: 12),
           Text(recipe.summary.of(s)),
           const SizedBox(height: 12),
           RecipeBadges(recipe: recipe, s: s),

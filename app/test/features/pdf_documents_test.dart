@@ -31,6 +31,13 @@ void main() {
   bool isPdf(List<int> bytes) =>
       bytes.length > 500 && ascii.decode(bytes.sublist(0, 5)) == '%PDF-';
 
+  test('Emojis fallen im Ausdruck weg, Umlaute und Zeichen bleiben', () {
+    expect(PdfDocuments.printable('🥫 Suppe'), 'Suppe');
+    expect(PdfDocuments.printable('👨‍👩‍👧'), '–');
+    expect(PdfDocuments.printable('Öl ½ l – 3 €'), 'Öl ½ l – 3 €');
+    expect(PdfDocuments.printable('Żurek łódź'), 'Żurek łódź');
+  });
+
   test('Einkaufsliste: leer und voll', () async {
     final docs = docsFor(const []);
     final gaps = computeGaps(

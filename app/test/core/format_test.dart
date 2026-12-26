@@ -16,4 +16,14 @@ void main() {
     expect(formatDate(DateTime(2027, 1, 5)), '05.01.2027');
     expect(isoDate(DateTime(2027, 1, 5, 23)), '2027-01-05');
   });
+
+  test('Zahl und Einheit bleiben beim Umbruch zusammen', () {
+    expect(keepUnits('500 g Mehl'), '500\u00A0g Mehl');
+    expect(keepUnits('20 × 20 cm'), '20\u00A0×\u00A020\u00A0cm');
+    expect(keepUnits('121 °C'), '121\u00A0°C');
+    // Kein Zusammenkleben normaler Wörter.
+    expect(keepUnits('2 große Töpfe'), '2 große Töpfe');
+    expect(keepUnits('3 Gläser'), '3 Gläser');
+    expect(keepUnits('10 gute Tipps'), '10 gute Tipps');
+  });
 }

@@ -81,11 +81,19 @@ const _classicRecipes = <Recipe>[
         1000,
         Bi(
           '1 kg feste Birnen (geschält, entkernt gewogen)',
-          '1 kg firm pears (weighed peeled and cored)',
+          '1 kg (2.2 lb) firm pears (weighed peeled and cored)',
         ),
       ),
-      RecipeLine(Ingredient.sugar, 150, Bi('150 g Zucker', '150 g sugar')),
-      RecipeLine(Ingredient.water, 500, Bi('500 ml Wasser', '500 ml water')),
+      RecipeLine(
+        Ingredient.sugar,
+        150,
+        Bi('150 g Zucker', '150 g (5.3 oz) sugar'),
+      ),
+      RecipeLine(
+        Ingredient.water,
+        500,
+        Bi('500 ml Wasser', '500 ml (2 cups) water'),
+      ),
       RecipeLine(
         Ingredient.lemonJuice,
         30,
@@ -154,14 +162,21 @@ const _classicRecipes = <Recipe>[
         1500,
         Bi(
           '1,5 kg Äpfel (geschält, entkernt gewogen)',
-          '1.5 kg apples (weighed peeled and cored)',
+          '1.5 kg (3.3 lb) apples (weighed peeled and cored)',
         ),
       ),
-      RecipeLine(Ingredient.water, 150, Bi('150 ml Wasser', '150 ml water')),
+      RecipeLine(
+        Ingredient.water,
+        150,
+        Bi('150 ml Wasser', '150 ml (⅔ cup) water'),
+      ),
       RecipeLine(
         Ingredient.sugar,
         50,
-        Bi('50 g Zucker, je nach Säure der Äpfel', '50 g sugar, to taste'),
+        Bi(
+          '50 g Zucker, je nach Säure der Äpfel',
+          '50 g (1.8 oz) sugar, to taste',
+        ),
       ),
       RecipeLine(
         Ingredient.lemonJuice,
@@ -208,9 +223,16 @@ const _classicRecipes = <Recipe>[
       RecipeLine(
         Ingredient.plums,
         2000,
-        Bi('2 kg reife Zwetschgen, entsteint', '2 kg ripe plums, pitted'),
+        Bi(
+          '2 kg reife Zwetschgen, entsteint',
+          '2 kg (4.4 lb) ripe plums, pitted',
+        ),
       ),
-      RecipeLine(Ingredient.sugar, 200, Bi('200 g Zucker', '200 g sugar')),
+      RecipeLine(
+        Ingredient.sugar,
+        200,
+        Bi('200 g Zucker', '200 g (7 oz) sugar'),
+      ),
       RecipeLine(
         Ingredient.spices,
         0,
@@ -251,12 +273,12 @@ const _classicRecipes = <Recipe>[
     ],
     keeps: keepsJar,
     history: Bi(
-      'Zwetschgenmus, in Süddeutschland und Österreich auch Powidl oder '
-          'Latwerge genannt, wurde früher im großen Kupferkessel im Hof '
+      'Zwetschgenmus, in Österreich auch Powidl und in Hessen und der '
+          'Pfalz Latwerge genannt, wurde früher im großen Kupferkessel im Hof '
           'gekocht. Oft rührte die ganze Familie abwechselnd einen ganzen '
           'Tag lang. Viel Zucker hatte man nicht, deshalb wurde das Mus so '
           'lange eingekocht, bis es dick genug war, um sich zu halten.',
-      'Plum butter, known as Powidl in Austria and Bavaria, used to be '
+      'Plum butter, known as Powidl in Austria, used to be '
           'cooked in a large copper kettle in the yard, with the whole '
           'family taking turns stirring for a full day. Sugar was scarce, so '
           'the fruit was cooked down until it was thick enough to keep.',
@@ -280,7 +302,10 @@ const _classicRecipes = <Recipe>[
       RecipeLine(
         Ingredient.cucumbers,
         2000,
-        Bi('2 kg kleine Einlegegurken', '2 kg small pickling cucumbers'),
+        Bi(
+          '2 kg kleine Einlegegurken',
+          '2 kg (4.4 lb) small pickling cucumbers',
+        ),
       ),
       RecipeLine(
         Ingredient.onion,
@@ -292,11 +317,19 @@ const _classicRecipes = <Recipe>[
         750,
         Bi(
           '750 ml Branntweinessig (5 % Säure)',
-          '750 ml white vinegar (5 % acidity)',
+          '750 ml (3 cups plus 2 tbsp) white vinegar (5 % acidity)',
         ),
       ),
-      RecipeLine(Ingredient.water, 750, Bi('750 ml Wasser', '750 ml water')),
-      RecipeLine(Ingredient.sugar, 100, Bi('100 g Zucker', '100 g sugar')),
+      RecipeLine(
+        Ingredient.water,
+        750,
+        Bi('750 ml Wasser', '750 ml (3 cups plus 2 tbsp) water'),
+      ),
+      RecipeLine(
+        Ingredient.sugar,
+        100,
+        Bi('100 g Zucker', '100 g (3.5 oz) sugar'),
+      ),
       RecipeLine(Ingredient.salt, 45, Bi('3 EL Salz', '3 tbsp salt')),
       RecipeLine(
         Ingredient.spices,
@@ -355,14 +388,14 @@ const _classicRecipes = <Recipe>[
       RecipeLine(
         Ingredient.oats,
         200,
-        Bi('200 g zarte Haferflocken', '200 g rolled oats'),
+        Bi('200 g zarte Haferflocken', '200 g (7 oz) rolled oats'),
       ),
       RecipeLine(
         Ingredient.peanutButter,
         150,
         Bi(
           '150 g Erdnuss- oder anderes Nussmus',
-          '150 g peanut butter or other nut butter',
+          '150 g (5.3 oz) peanut butter or other nut butter',
         ),
       ),
       RecipeLine(
@@ -370,18 +403,21 @@ const _classicRecipes = <Recipe>[
         100,
         Bi(
           '100 g Honig (oder Reis- bzw. Ahornsirup)',
-          '100 g honey (or rice or maple syrup)',
+          '100 g (3.5 oz) honey (or rice or maple syrup)',
         ),
       ),
       RecipeLine(
         Ingredient.dates,
         100,
-        Bi('100 g Datteln, klein gehackt', '100 g dates, finely chopped'),
+        Bi(
+          '100 g Datteln, klein gehackt',
+          '100 g (3.5 oz) dates, finely chopped',
+        ),
       ),
       RecipeLine(
         Ingredient.sunflowerSeeds,
         50,
-        Bi('50 g Sonnenblumenkerne', '50 g sunflower seeds'),
+        Bi('50 g Sonnenblumenkerne', '50 g (1.8 oz) sunflower seeds'),
       ),
       RecipeLine(Ingredient.salt, 1, Bi('1 Prise Salz', '1 pinch of salt')),
     ],
@@ -430,11 +466,27 @@ const _classicRecipes = <Recipe>[
     portions: 8,
     portionLabel: Bi('Riegel', 'bar'),
     lines: [
-      RecipeLine(Ingredient.oats, 200, Bi('200 g Haferflocken', '200 g oats')),
-      RecipeLine(Ingredient.butter, 50, Bi('50 g Butter', '50 g butter')),
-      RecipeLine(Ingredient.sugar, 80, Bi('80 g Zucker', '80 g sugar')),
-      RecipeLine(Ingredient.honey, 60, Bi('60 g Honig', '60 g honey')),
-      RecipeLine(Ingredient.raisins, 50, Bi('50 g Rosinen', '50 g raisins')),
+      RecipeLine(
+        Ingredient.oats,
+        200,
+        Bi('200 g Haferflocken', '200 g (7 oz) oats'),
+      ),
+      RecipeLine(
+        Ingredient.butter,
+        50,
+        Bi('50 g Butter', '50 g (1.8 oz) butter'),
+      ),
+      RecipeLine(
+        Ingredient.sugar,
+        80,
+        Bi('80 g Zucker', '80 g (2.8 oz) sugar'),
+      ),
+      RecipeLine(Ingredient.honey, 60, Bi('60 g Honig', '60 g (2.1 oz) honey')),
+      RecipeLine(
+        Ingredient.raisins,
+        50,
+        Bi('50 g Rosinen', '50 g (1.8 oz) raisins'),
+      ),
     ],
     steps: [
       Bi(
@@ -488,28 +540,32 @@ const _classicRecipes = <Recipe>[
       RecipeLine(
         Ingredient.oats,
         250,
-        Bi('250 g kernige Haferflocken', '250 g old-fashioned oats'),
+        Bi('250 g kernige Haferflocken', '250 g (9 oz) old-fashioned oats'),
       ),
       RecipeLine(
         Ingredient.nuts,
         100,
-        Bi('100 g gehackte Nüsse', '100 g chopped nuts'),
+        Bi('100 g gehackte Nüsse', '100 g (3.5 oz) chopped nuts'),
       ),
       RecipeLine(
         Ingredient.raisins,
         100,
         Bi(
           '100 g Rosinen oder anderes Trockenobst',
-          '100 g raisins or other dried fruit',
+          '100 g (3.5 oz) raisins or other dried fruit',
         ),
       ),
-      RecipeLine(Ingredient.butter, 100, Bi('100 g Butter', '100 g butter')),
+      RecipeLine(
+        Ingredient.butter,
+        100,
+        Bi('100 g Butter', '100 g (3.5 oz) butter'),
+      ),
       RecipeLine(
         Ingredient.brownSugar,
         100,
-        Bi('100 g brauner Zucker', '100 g brown sugar'),
+        Bi('100 g brauner Zucker', '100 g (3.5 oz) brown sugar'),
       ),
-      RecipeLine(Ingredient.honey, 80, Bi('80 g Honig', '80 g honey')),
+      RecipeLine(Ingredient.honey, 80, Bi('80 g Honig', '80 g (2.8 oz) honey')),
     ],
     steps: [
       Bi(
@@ -571,7 +627,10 @@ const _classicRecipes = <Recipe>[
       RecipeLine(
         Ingredient.flour,
         500,
-        Bi('500 g Weizenmehl (Type 405 oder 550)', '500 g all-purpose flour'),
+        Bi(
+          '500 g Weizenmehl (Type 405 oder 550)',
+          '500 g (18 oz) all-purpose flour',
+        ),
       ),
       RecipeLine(
         Ingredient.water,
@@ -579,7 +638,7 @@ const _classicRecipes = <Recipe>[
         Bi(
           'etwa 200 ml Wasser',
           'about '
-              '200 ml water',
+              '200 ml (generous ¾ cup) water',
         ),
       ),
       RecipeLine(Ingredient.salt, 5, Bi('1 TL Salz', '1 tsp salt')),

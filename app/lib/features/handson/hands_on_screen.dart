@@ -12,6 +12,7 @@ import 'first_aid_screen.dart';
 import 'knot_screen.dart';
 import 'trap_screen.dart';
 import 'water_filter_screen.dart';
+import '../common/page_layout.dart';
 
 Future<void> showHandsOn(BuildContext context) =>
     Navigator.of(context)
@@ -40,7 +41,10 @@ class HandsOnScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(HandsOnTexts.title.of(s))),
       body: ListView(
         key: const ValueKey('hands-on'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: readingInsets(
+          context,
+          const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        ),
         children: [
           Text(HandsOnTexts.intro.of(s)),
           const SizedBox(height: 12),

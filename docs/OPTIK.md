@@ -97,6 +97,27 @@ Hinweis: `box(…, rot=…)` dreht Quader seit Dezember 2026 um ihre eigene Mitt
 
 Das Skript schreibt neben das Bild eine JSON-Datei mit den Klickflächen je Zone (Raster 1000 × 700). Die Werte stehen, von Hand so beschnitten, dass sich Plätze kaum überlappen, in `scene_layouts.dart`; spätere Einträge liegen im Vordergrund. Umwandeln in WebP mit Pillow (`quality=80`), jedes Bild unter 400 KB.
 
+## Rezeptbilder
+
+Jedes Rezept hat ein Bild des fertigen Gerichts: `app/assets/recipes/<rezept-id>.webp`
+(800 × 600, 20 bis 30 KB). Sie entstehen aus einem Skript mit kleinen
+Bausteinen (Glas, Schale, Topf, Pfanne, Kessel am Dreibein, Stücke streuen):
+
+```
+python art/blender/build_rezepte.py -- /tmp/rezepte            # alle, etwa 15 Minuten auf 4 Kernen
+python art/blender/build_rezepte.py -- /tmp/rezepte pears      # nur eines
+VORSCHAU=50 python art/blender/build_rezepte.py -- /tmp/rezepte  # schnelle Vorschau
+python art/blender/rezepte_zu_webp.py /tmp/rezepte
+```
+
+Neues Rezept: in `build_rezepte.py` eine Funktion mit der Rezept-ID als Namen
+schreiben und in `GERICHTE` eintragen. `test/features/pictures_test.dart`
+schlägt fehl, solange ein Rezept kein Bild hat.
+
+Die Detailseiten (Küche, Draußen, Auto, Wald) brauchen keine eigenen Bilder:
+Sie zeigen den passenden Ausschnitt aus dem Raumbild, berechnet aus den
+Klickflächen in `scene_layouts.dart` (`PictureCrop`).
+
 ## Nächste Schritte
 
 - Eigene Nacht-Variante statt Overlay und Lichtschein für den Stromausfall.

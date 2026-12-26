@@ -46,7 +46,8 @@ void main() {
     });
 
     test('markiert ungeprüfte Werte', () {
-      expect(standard.unverifiedValues, contains('energy'));
+      expect(standard.unverifiedValues, isNot(contains('energy')));
+      expect(standard.unverifiedValues, contains('memberFactors'));
       expect(standard.unverifiedValues, isNot(contains('water')));
     });
 

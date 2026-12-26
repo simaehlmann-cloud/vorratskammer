@@ -16,6 +16,7 @@ import '../scene/scene_room.dart';
 import 'car_screen.dart';
 import 'dutch_oven_calculator.dart';
 import 'firewood_calculator.dart';
+import '../common/page_layout.dart';
 
 Future<void> showOutdoor(BuildContext context) =>
     Navigator.of(context)
@@ -111,11 +112,23 @@ class OutdoorSpotScreen extends ConsumerWidget {
       ],
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(spot.title.of(s))),
+      appBar: AppBar(title: FittedTitle(spot.title.of(s))),
       body: ListView(
         key: ValueKey('outdoor-${spot.id}'),
-        padding: const EdgeInsets.only(top: 16, bottom: 32),
+        padding: readingInsets(
+          context,
+          const EdgeInsets.only(top: 16, bottom: 32),
+        ),
         children: [
+          if (spotPicture(spot) case (final asset, final rect)?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: RoundedPicture(
+                asset: asset,
+                aspectRatio: 2,
+                crop: PictureCrop(rect, sceneAspectRatio),
+              ),
+            ),
           for (final p in spot.text)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -143,7 +156,11 @@ class OutdoorSpotScreen extends ConsumerWidget {
                 child: HandsOnTile(guide: handsOnById(id), s: s),
               ),
           ],
+          // Eintragen vor dem Ratgeber, damit man dafür nicht erst durch
+          // lange Texte scrollt.
+          if (!spot.firewoodCalculator && kind == null) ...items,
           if (spot.sections.isNotEmpty) ...[
+            if (kind == null) const SizedBox(height: 12),
             if (kind != null) heading(s.outdoorMore),
             for (final section in spot.sections)
               Padding(
@@ -151,7 +168,7 @@ class OutdoorSpotScreen extends ConsumerWidget {
                 child: GuideSectionView(section: section, s: s),
               ),
           ],
-          if (!spot.firewoodCalculator) ...items,
+          if (kind != null) ...items,
         ],
       ),
     );

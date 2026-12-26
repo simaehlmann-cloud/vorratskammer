@@ -9,6 +9,7 @@ import '../detail_card/category_info.dart';
 import '../detail_card/detail_sheet.dart';
 import '../export_pdf/pdf_export.dart';
 import '../gaps/gaps_card.dart';
+import '../common/page_layout.dart';
 
 Future<void> showShoppingList(BuildContext context) => Navigator.of(context)
     .push(MaterialPageRoute<void>(builder: (_) => const ShoppingListScreen()));
@@ -107,7 +108,10 @@ class ShoppingListScreen extends ConsumerWidget {
               ),
             )
           : ListView(
-              padding: const EdgeInsets.only(bottom: 32),
+              padding: readingInsets(
+                context,
+                const EdgeInsets.only(bottom: 32),
+              ),
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),

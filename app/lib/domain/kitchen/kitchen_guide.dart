@@ -131,8 +131,8 @@ const kitchenSafety = GuideSection(
       'Das Gift sieht, riecht und schmeckt man nicht. Gläser mit gelöstem '
           'oder gewölbtem Deckel, aufsteigenden Bläschen, Schaum oder '
           'Trübung deshalb nicht probieren, sondern entsorgen. Selbst '
-          'eingekochtes säurearmes Gemüse vor dem Essen gründlich kochend '
-          'heiß erhitzen: Das zerstört das Gift.',
+          'eingekochtes säurearmes Gemüse vor dem Essen 10 Minuten '
+          'sprudelnd kochen: Das zerstört das Gift.',
       'You can’t see, smell or taste the toxin. So don’t taste jars with a '
           'loose or bulging lid, rising bubbles, foam or cloudiness; throw '
           'them away. Boil home-canned low-acid foods for 10 minutes before '
@@ -229,6 +229,21 @@ const kitchenFerment = GuideSection(
   ],
 );
 
+/// Phasin (Lektin) in rohen Bohnen: BfR „Krank durch Lektine in
+/// Pflanzenkost“ (mindestens 5 Stunden einweichen, Wasser weggießen), FDA
+/// (30 Minuten sprudelnd kochen). Die Kochkiste allein wird nicht heiß genug.
+const driedBeansNote = Bi(
+  'Getrocknete Bohnen sind roh giftig. Mindestens fünf Stunden einweichen, '
+      'das Wasser weggießen und in frischem Wasser 30 Minuten sprudelnd '
+      'kochen. Erst danach dürfen sie in der Kochkiste fertig garen, denn '
+      'dort wird es dafür nicht heiß genug. Bohnen aus der Dose sind schon '
+      'gegart.',
+  'Dried beans are toxic when raw. Soak them for at least five hours, pour '
+      'the water away and boil them hard in fresh water for 30 minutes. Only '
+      'then may they finish in the hay box, which does not get hot enough '
+      'on its own. Canned beans are already cooked.',
+);
+
 const kitchenNoPower = GuideSection(
   id: 'no_power',
   title: Bi('Energie sparen beim Kochen', 'Saving energy when cooking'),
@@ -251,6 +266,7 @@ const kitchenNoPower = GuideSection(
           'finish cooking wrapped thickly in a box with blankets. It works '
           'with rice, potatoes, stews and porridge.',
     ),
+    driedBeansNote,
     Bi(
       'Campingkocher drinnen nur, wenn der Hersteller es erlaubt, mit '
           'offenem Fenster und nie unbeaufsichtigt. Grills, Holzkohle und '

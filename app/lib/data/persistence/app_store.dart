@@ -155,31 +155,34 @@ class SharedPrefsStore implements AppStore {
 
   @override
   Future<PersistedState> load() async {
-    final raw = await _read(key);
+    final (raw, failed) = await _read(key);
     final state = _tryDecode(raw);
     if (state != null) {
       if (state.onboarded) await _write(backupKey, raw!);
       return state;
     }
     if (raw != null && raw.isNotEmpty) await _write(brokenKey, raw);
-    final backup = _tryDecode(await _read(backupKey));
+    final backup = _tryDecode((await _read(backupKey)).$1);
     if (backup != null) {
       return backup.copyWith(problem: LoadProblem.restoredBackup);
     }
-    // Ohne Daten und ohne Sicherung ist es schlicht der erste Start.
-    return raw == null || raw.isEmpty
+    // Ohne Daten und ohne Sicherung ist es schlicht der erste Start, es sei
+    // denn, der Speicher ließ sich gar nicht lesen.
+    return !failed && (raw == null || raw.isEmpty)
         ? const PersistedState()
         : const PersistedState(problem: LoadProblem.unreadable);
   }
 
   /// Ein Lesefehler darf den Start nicht verhindern: `load` läuft vor
-  /// `runApp`, eine Ausnahme ließe den Bildschirm leer.
-  Future<String?> _read(String key) async {
-    try {
-      return await _prefs.getString(key);
-    } catch (_) {
-      return null;
+  /// `runApp`, eine Ausnahme ließe den Bildschirm leer. Der zweite Wert
+  /// sagt, ob das Lesen auch im zweiten Anlauf scheiterte.
+  Future<(String?, bool)> _read(String key) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        return (await _prefs.getString(key), false);
+      } catch (_) {}
     }
+    return (null, true);
   }
 
   /// Sicherungen sind Zugabe: Ist der Speicher voll, startet die App

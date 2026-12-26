@@ -65,6 +65,21 @@ void main() {
     bestBefore: DateTime(2026, 12, 4),
   );
 
+  testWidgets('eigener Artikel ohne Einheitenfeld schließt sauber', (
+    tester,
+  ) async {
+    // Rucksack und Dokumente haben kein Feld „Einheit“.
+    await pump(
+      tester,
+      const PersistedState(onboarded: true),
+      page: const CustomItemScreen(initialCategory: Category.goBag),
+    );
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomItemScreen), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('nach Tagen im Hintergrund stimmt das Datum', (tester) async {
     final c = await pump(
       tester,

@@ -21,6 +21,14 @@ import 'package:vorratskammer/state/providers.dart';
 import '../helpers.dart';
 
 /// Küche, Draußen und Hausapotheke: Türen und Schrank im Vorratsraum.
+/// Scrollt [finder] ins Bild und tippt darauf.
+Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   final appData = loadTestAppData();
 
@@ -79,19 +87,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Einmachregal'), findsOneWidget);
     expect(find.text('Eingekochte Birnen'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('recipe-pears')));
+    await tapVisible(tester, find.byKey(const ValueKey('recipe-pears')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('recipe-kcal')), 200);
     expect(find.text('Zutaten'), findsOneWidget);
     expect(
-      find.text('Insgesamt ca. 1.158 kcal, ergibt 4 × Glas (500 ml)'),
+      find.text('Insgesamt ca. 1.158 kcal, ergibt 4 × Glas (500\u00A0ml)'),
       findsOneWidget,
     );
     // Wasserbad und Deckelkontrolle werden als Schritte ergänzt.
     await tester.scrollUntilVisible(
-      find.textContaining('Auf 90 °C erhitzen'),
+      find.textContaining('Auf 90\u00A0°C erhitzen'),
       200,
     );
-    expect(find.textContaining('30 Minuten'), findsWidgets);
+    expect(find.textContaining('30\u00A0Minuten'), findsWidgets);
     await tester.tap(find.byType(BackButton).last);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
@@ -151,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Feuerstelle'), findsOneWidget);
     expect(find.text('Stockbrot'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('recipe-stick_bread')));
+    await tapVisible(tester, find.byKey(const ValueKey('recipe-stick_bread')));
     await tester.pumpAndSettle();
     expect(find.text('offenes Feuer'), findsOneWidget);
     await tester.tap(find.byType(BackButton).last);
@@ -377,8 +386,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('door-kitchen')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('collapsible-scene-list')));
-    await tester.pumpAndSettle();
+    // Neben dem Bild ist Platz: Die Liste ist gleich ausgeklappt.
     final room = tester.getRect(find.byKey(const ValueKey('scene-preserve')));
     final tile = tester.getRect(find.byKey(const ValueKey('area-preserve')));
     expect(tile.left, greaterThan(room.right - 1));
@@ -448,7 +456,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('scene-fuel')));
     await tester.pumpAndSettle();
     expect(find.text('Benzin- und Dieselkanister'), findsOneWidget);
-    await tester.scrollUntilVisible(find.textContaining('240 Liter'), 300);
+    await tester.scrollUntilVisible(find.textContaining('240\u00A0Liter'), 300);
     await tester.tap(find.byType(BackButton).last);
     await tester.pumpAndSettle();
 
@@ -950,18 +958,20 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.byKey(const ValueKey('wood-spruce')));
+    await tapVisible(tester, find.byKey(const ValueKey('wood-spruce')));
     await tester.pumpAndSettle();
     expect(kwh(), '2.690 kWh');
-    await tester.tap(find.byKey(const ValueKey('unit-loose')));
+    await tapVisible(tester, find.byKey(const ValueKey('unit-loose')));
     await tester.pumpAndSettle();
     // Gleiche Holzmenge: 2 rm ≈ 3 srm.
     expect(find.text('3 srm'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('wood-more')));
+    await tapVisible(tester, find.byKey(const ValueKey('wood-more')));
     await tester.pumpAndSettle();
     expect(find.text('3,5 srm'), findsOneWidget);
 
     // Nasses Holz: Hinweis auf die 1. BImSchV.
+    await tester.ensureVisible(find.byKey(const ValueKey('wood-moisture')));
+    await tester.pumpAndSettle();
     await tester.drag(
       find.byKey(const ValueKey('wood-moisture')),
       const Offset(400, 0),
@@ -983,7 +993,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('scene-woodpile')));
     await tester.pumpAndSettle();
     expect(find.text('Firewood calculator'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('unit-cord')));
+    await tapVisible(tester, find.byKey(const ValueKey('unit-cord')));
     await tester.pumpAndSettle();
     // 2 stacked m³ ≈ half a cord.
     expect(find.text('0.5 cord'), findsOneWidget);
@@ -1002,6 +1012,8 @@ void main() {
     // Standard: Raummeter, Plus zählt halbe Raummeter.
     final plus = find.byTooltip('Brennholz für vorhandenen Kaminofen erhöhen');
     await tester.scrollUntilVisible(plus, 300);
+    await tester.ensureVisible(plus);
+    await tester.pumpAndSettle();
     await tester.tap(plus);
     await tester.tap(plus);
     await tester.pumpAndSettle();
@@ -1048,15 +1060,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('scene-woodpile')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('wood-oak')));
+    await tapVisible(tester, find.byKey(const ValueKey('wood-oak')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const ValueKey('unit-loose')));
-    await tester.tap(find.byKey(const ValueKey('unit-loose')));
+    await tapVisible(tester, find.byKey(const ValueKey('unit-loose')));
     await tester.pumpAndSettle();
     final save = find.byKey(const ValueKey('wood-save-stock'));
-    await tester.ensureVisible(save);
-    await tester.tap(save);
-    await tester.pumpAndSettle();
+    await tapVisible(tester, save);
     final h = c.read(householdProvider);
     expect(h.firewoodUnit.name, 'loose');
     expect(h.firewoodSpecies.name, 'oak');
@@ -1082,6 +1092,8 @@ void main() {
     // Kraftstoff in Litern, Plus zählt 5 Liter.
     final fuelPlus = find.byTooltip('Kraftstoff im Reservekanister erhöhen');
     await tester.scrollUntilVisible(fuelPlus, 300);
+    await tester.ensureVisible(fuelPlus);
+    await tester.pumpAndSettle();
     await tester.tap(fuelPlus);
     await tester.tap(fuelPlus);
     await tester.pumpAndSettle();
@@ -1101,7 +1113,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.read(householdProvider).unitChoices['fuel_canister'], 'can5');
     expect(quantityOf(c.read(inventoryProvider), 'fuel_canister'), 2);
-    expect(find.text('2 × 5 l', findRichText: true), findsOneWidget);
+    expect(find.text('2 ×\u00A05\u00A0l', findRichText: true), findsOneWidget);
     expect(find.textContaining('reicht ca. 10 h im Aggregat'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
@@ -1111,6 +1123,8 @@ void main() {
       'Powerstation (Akku), ggf. mit Solarpanel erhöhen',
     );
     await tester.scrollUntilVisible(psPlus, 300);
+    await tester.ensureVisible(psPlus);
+    await tester.pumpAndSettle();
     for (var i = 0; i < 5; i++) {
       await tester.tap(psPlus);
     }

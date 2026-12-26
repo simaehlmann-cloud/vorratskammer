@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../domain/handson/hands_on.dart';
 import '../../l10n/bi.dart';
 import '../../state/providers.dart';
+import '../common/page_layout.dart';
 
 /// Zeichnet ein Bild zum Schritt [step] (-1 = vor dem ersten Schritt).
 /// [t]: 0..1, wie weit der Übergang in diesen Schritt ist. [loop]: läuft
@@ -293,7 +294,7 @@ class ExerciseScaffold extends ConsumerWidget {
     final s = ref.watch(stringsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: FittedTitle(title),
         actions: [
           if (info.isNotEmpty)
             IconButton(

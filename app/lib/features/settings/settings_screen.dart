@@ -9,6 +9,8 @@ import '../legal/about_app_screen.dart';
 import '../pro/pro_sheet.dart';
 import '../reminders/reminders_sheet.dart';
 import '../sync/sync_sheet.dart';
+import '../common/page_layout.dart';
+import '../shopping/shopping_list_screen.dart';
 
 /// Öffnet die Einstellungen.
 Future<void> showSettings(BuildContext context) =>
@@ -84,7 +86,7 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(s.settingsTitle)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: readingInsets(context, const EdgeInsets.only(bottom: 24)),
         children: [
           header(s.settingsAppearance),
           choice<ThemeChoice>(
@@ -228,6 +230,7 @@ class SettingsScreen extends ConsumerWidget {
                 return;
               }
               resetApp(ref);
+              ref.read(shoppingCheckedProvider.notifier).clear();
               // Zurück zur Startseite, die jetzt die Einrichtung zeigt.
               if (context.mounted) {
                 Navigator.of(context).popUntil((r) => r.isFirst);

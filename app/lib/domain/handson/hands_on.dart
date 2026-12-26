@@ -66,7 +66,7 @@ const handsOnGuides = <HandsOnGuide>[
   HandsOnGuide(
     id: 'first_aid',
     icon: 'medical_services',
-    title: Bi('Erste Hilfe üben', 'Practise first aid'),
+    title: Bi('Erste Hilfe üben', 'Practice first aid'),
     subtitle: Bi(
       'Herzdruckmassage im richtigen Takt, Notruf 112 und stabile '
           'Seitenlage.',
@@ -109,7 +109,7 @@ abstract final class HandsOnTexts {
         'Üben, solange alles ruhig ist: Im Notfall sitzen nur Handgriffe, die '
         'man schon einmal gemacht hat.',
     'Guides to follow along, ideally with a piece of cord in your hand. '
-        'Practise while things are calm: in an emergency only the moves you '
+        'Practice while things are calm: in an emergency only the moves you '
         'have done before come naturally.',
   );
   static const openAll = Bi(
